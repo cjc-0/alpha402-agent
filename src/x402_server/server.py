@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""x402 v2 / B402 Paid Intelligence API Server (MVP) for the 50U AI Agent Project.
+"""x402 v2 / B402 Paid Intelligence API Server for the 50U AI Agent Project.
 
 Implements HTTP 402 Payment Required flow compatible with `baw x402-payment`:
 - Returns HTTP 402 + base64 `PAYMENT-REQUIRED` header (x402Version=2) when unpaid.
-- Accepts `PAYMENT-SIGNATURE` header, verifies via pluggable Facilitator verifier,
+- Accepts `PAYMENT-SIGNATURE` header, verifies via pluggable Facilitator verifier
+  (production HTTP `/verify` + `/settle` with strict requirement matching & replay
+  protection, or local structural verifier for deterministic dev/unit tests),
   and returns HTTP 200 + base64 `PAYMENT-RESPONSE` settlement header.
 - Zero third-party dependencies (Python stdlib only) for fast, portable deployment.
 """
@@ -11,14 +13,20 @@ Implements HTTP 402 Payment Required flow compatible with `baw x402-payment`:
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import sys
+import threading
+import time
 from datetime import datetime, timezone
+from decimal import Decimal
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
+from urllib.request import Request, urlopen
 
 BSC_USDT = "0x55d398326f99059fF775485246999027B3197955"
 BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
@@ -42,8 +50,6 @@ def build_payment_requirements(
 ) -> dict[str, Any]:
     """Build x402 v2 PaymentRequired payload accepting BSC USDT and Base USDC."""
     # BSC USDT has 18 decimals; Base USDC has 6 decimals.
-    from decimal import Decimal
-
     usd = Decimal(price_usd)
     bsc_amount = str(int(usd * Decimal("1000000000000000000")))
     base_amount = str(int(usd * Decimal("1000000")))
@@ -76,13 +82,199 @@ def build_payment_requirements(
     }
 
 
-def default_facilitator_verifier(payment_signature_header: str) -> dict[str, Any]:
-    """Verify x402 PAYMENT-SIGNATURE payload.
+class ReplayGuard:
+    """Thread-safe TTL cache preventing reuse of identical PAYMENT-SIGNATURE tokens."""
 
-    In production, forward `payment_signature_header` to a B402 / x402 Facilitator
-    endpoint for on-chain EIP-3009 / Permit2 settlement verification.
-    Here we validate structural integrity so local MVP & tests work deterministically.
+    def __init__(self, ttl_seconds: int = 86400) -> None:
+        self.ttl_seconds = ttl_seconds
+        self._lock = threading.Lock()
+        self._seen: dict[str, float] = {}
+
+    def check_and_mark(self, fingerprint: str, now: float | None = None) -> bool:
+        """Return True if fresh (and mark seen); return False if replayed."""
+        ts = now if now is not None else time.time()
+        with self._lock:
+            expired = [k for k, exp in self._seen.items() if exp <= ts]
+            for k in expired:
+                del self._seen[k]
+            if fingerprint in self._seen:
+                return False
+            self._seen[fingerprint] = ts + self.ttl_seconds
+            return True
+
+
+def _match_accepted_requirement(
+    accepted: dict[str, Any],
+    requirements: dict[str, Any],
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Validate that the payer's `accepted` terms strictly satisfy server requirements."""
+    network = str(accepted.get("network") or "")
+    scheme = str(accepted.get("scheme") or "exact")
+    if scheme != "exact":
+        return None, "unsupported_scheme"
+
+    matched_req: dict[str, Any] | None = None
+    for req in requirements.get("accepts") or []:
+        if req.get("network") == network:
+            matched_req = req
+            break
+    if not matched_req:
+        return None, f"unsupported_network:{network}"
+
+    req_asset = str(matched_req["asset"]).lower()
+    req_pay_to = str(matched_req["payTo"]).lower()
+    req_amount = int(matched_req["amount"])
+
+    acc_asset = str(accepted.get("asset") or "").lower()
+    if acc_asset and acc_asset != req_asset:
+        return None, "asset_mismatch"
+
+    acc_pay_to = str(accepted.get("payTo") or "").lower()
+    if acc_pay_to and acc_pay_to != req_pay_to:
+        return None, "pay_to_mismatch"
+
+    if "amount" in accepted and accepted["amount"] is not None:
+        try:
+            acc_amount = int(str(accepted["amount"]))
+        except ValueError:
+            return None, "invalid_amount"
+        if acc_amount < req_amount:
+            return None, "insufficient_amount"
+
+    return matched_req, None
+
+
+def _http_post_json(
+    url: str,
+    payload: dict[str, Any],
+    *,
+    timeout: float = 10.0,
+    headers: dict[str, str] | None = None,
+) -> tuple[int, dict[str, Any]]:
+    data = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    req_headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "Alpha402-x402-Server/2.0",
+    }
+    if headers:
+        req_headers.update(headers)
+    req = Request(url, data=data, headers=req_headers, method="POST")
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8")
+            return resp.status, json.loads(raw) if raw else {}
+    except HTTPError as err:
+        raw = err.read().decode("utf-8", errors="replace")
+        try:
+            body = json.loads(raw) if raw else {}
+        except json.JSONDecodeError:
+            body = {"raw": raw}
+        return err.code, body
+    except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+        return 0, {"error": str(exc)}
+
+
+class ProductionFacilitatorVerifier:
+    """Production x402 v2 / B402 Facilitator verifier with strict matching & replay guard.
+
+    Calls `{facilitator_url}/verify` followed by `{facilitator_url}/settle` (fail-closed).
     """
+
+    def __init__(
+        self,
+        *,
+        facilitator_url: str,
+        pay_to: str,
+        price_usd: str = "0.02",
+        api_key: str | None = None,
+        timeout: float = 10.0,
+        replay_guard: ReplayGuard | None = None,
+    ) -> None:
+        self.facilitator_url = facilitator_url.rstrip("/")
+        self.pay_to = pay_to
+        self.price_usd = price_usd
+        self.api_key = api_key
+        self.timeout = timeout
+        self.replay_guard = replay_guard or ReplayGuard()
+
+    def _auth_headers(self) -> dict[str, str]:
+        if not self.api_key:
+            return {}
+        return {"Authorization": f"Bearer {self.api_key}"}
+
+    def __call__(self, payment_signature_header: str) -> dict[str, Any]:
+        try:
+            decoded = b64_decode_json(payment_signature_header)
+        except Exception as exc:
+            return {"verified": False, "reason": f"invalid_base64_json: {exc}"}
+
+        if decoded.get("x402Version") != 2:
+            return {"verified": False, "reason": "unsupported_x402_version"}
+        if not decoded.get("payload") or not isinstance(decoded.get("accepted"), dict):
+            return {"verified": False, "reason": "missing_payload_or_accepted"}
+
+        # Enforce server-side payment requirements before touching Facilitator
+        requirements = build_payment_requirements(
+            resource_url=str((decoded.get("resource") or {}).get("url") or "https://alpha402.windleaf.ai/api/v1/prediction/endgame-signals"),
+            pay_to=self.pay_to,
+            price_usd=self.price_usd,
+        )
+        matched_req, err_reason = _match_accepted_requirement(decoded["accepted"], requirements)
+        if err_reason or not matched_req:
+            return {"verified": False, "reason": err_reason or "requirement_mismatch"}
+
+        # Strict requirement: production mode must specify payTo, asset, and amount explicitly
+        if not decoded["accepted"].get("payTo") or not decoded["accepted"].get("asset") or decoded["accepted"].get("amount") is None:
+            return {"verified": False, "reason": "incomplete_accepted_fields"}
+
+        # Replay protection (compute fingerprint over raw header)
+        fingerprint = hashlib.sha256(payment_signature_header.encode("utf-8")).hexdigest()
+        if not self.replay_guard.check_and_mark(fingerprint):
+            return {"verified": False, "reason": "replayed_payment_signature"}
+
+        fac_payload = {
+            "x402Version": 2,
+            "paymentPayload": decoded,
+            "paymentRequirements": matched_req,
+        }
+
+        # Step 1: /verify
+        v_status, v_body = _http_post_json(
+            f"{self.facilitator_url}/verify",
+            fac_payload,
+            timeout=self.timeout,
+            headers=self._auth_headers(),
+        )
+        if v_status != 200 or not v_body.get("isValid"):
+            reason = v_body.get("invalidReason") or v_body.get("error") or f"facilitator_verify_http_{v_status}"
+            return {"verified": False, "reason": str(reason)}
+
+        # Step 2: /settle
+        s_status, s_body = _http_post_json(
+            f"{self.facilitator_url}/settle",
+            fac_payload,
+            timeout=self.timeout,
+            headers=self._auth_headers(),
+        )
+        if s_status != 200 or not s_body.get("success"):
+            reason = s_body.get("errorReason") or s_body.get("error") or f"facilitator_settle_http_{s_status}"
+            return {"verified": False, "reason": str(reason)}
+
+        return {
+            "verified": True,
+            "settlement": {
+                "success": True,
+                "network": s_body.get("network") or matched_req["network"],
+                "txHash": s_body.get("transaction") or s_body.get("txHash") or "",
+                "payer": s_body.get("payer") or v_body.get("payer") or "",
+                "settledAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            },
+        }
+
+
+def default_facilitator_verifier(payment_signature_header: str) -> dict[str, Any]:
+    """Local deterministic x402 PAYMENT-SIGNATURE verifier for MVP & unit tests."""
     try:
         decoded = b64_decode_json(payment_signature_header)
     except Exception as exc:
@@ -109,6 +301,7 @@ def make_handler(
     pay_to: str,
     price_usd: str = "0.02",
     verifier: Callable[[str], dict[str, Any]] = default_facilitator_verifier,
+    verifier_mode: str = "local_mock",
 ) -> type[BaseHTTPRequestHandler]:
     class X402Handler(BaseHTTPRequestHandler):
         def _send_json(
@@ -138,7 +331,10 @@ def make_handler(
                     {
                         "status": "ok",
                         "service": "agentguard-alpha402",
+                        "agentId": os.environ.get("ALPHA402_AGENT_ID", "windleaf.ai"),
                         "x402Version": 2,
+                        "verifierMode": verifier_mode,
+                        "priceUsd": price_usd,
                         "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     },
                 )
@@ -146,7 +342,8 @@ def make_handler(
 
             if parsed.path == "/api/v1/prediction/endgame-signals":
                 sig = self.headers.get("PAYMENT-SIGNATURE")
-                resource_url = f"http://{self.headers.get('Host', 'localhost')}{parsed.path}"
+                proto = self.headers.get("X-Forwarded-Proto", "http")
+                resource_url = f"{proto}://{self.headers.get('Host', 'localhost')}{parsed.path}"
 
                 if not sig:
                     req_obj = build_payment_requirements(
@@ -217,18 +414,44 @@ def create_server(
     port: int = 8402,
     pay_to: str | None = None,
     price_usd: str = "0.02",
+    facilitator_url: str | None = None,
+    facilitator_api_key: str | None = None,
 ) -> ThreadingHTTPServer:
     recipient = pay_to or os.environ.get(
-        "X402_PAY_TO", "0x000000000000000000000000000000000000dEaD"
+        "X402_PAY_TO", "0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3"
     )
-    handler = make_handler(pay_to=recipient, price_usd=price_usd)
+    fac_url = facilitator_url if facilitator_url is not None else os.environ.get("X402_FACILITATOR_URL")
+    fac_key = facilitator_api_key if facilitator_api_key is not None else os.environ.get("X402_FACILITATOR_API_KEY")
+
+    if fac_url:
+        verifier: Callable[[str], dict[str, Any]] = ProductionFacilitatorVerifier(
+            facilitator_url=fac_url,
+            pay_to=recipient,
+            price_usd=price_usd,
+            api_key=fac_key,
+        )
+        mode = "facilitator_http"
+    else:
+        verifier = default_facilitator_verifier
+        mode = "local_mock"
+
+    handler = make_handler(
+        pay_to=recipient,
+        price_usd=price_usd,
+        verifier=verifier,
+        verifier_mode=mode,
+    )
     return ThreadingHTTPServer((host, port), handler)
 
 
 def main() -> int:
-    port = int(os.environ.get("X402_PORT", "8402"))
-    server = create_server(port=port)
-    print(f"Alpha402 x402 v2 server listening on http://127.0.0.1:{port}", flush=True)
+    port_env = os.environ.get("X402_PORT") or os.environ.get("PORT") or "8402"
+    default_host = "0.0.0.0" if (os.environ.get("X402_FACILITATOR_URL") or os.environ.get("PORT")) else "127.0.0.1"
+    host = os.environ.get("X402_HOST", default_host)
+    port = int(port_env)
+    server = create_server(host=host, port=port)
+    mode = "facilitator_http" if os.environ.get("X402_FACILITATOR_URL") else "local_mock"
+    print(f"Alpha402 x402 v2 server listening on http://{host}:{port} (mode={mode})", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -1,5 +1,31 @@
 {
-  "updated_at": "2026-11-25T05:05:00Z",
+  "updated_at": "2026-11-25T08:18:30Z",
+  "active_positions": [
+    {
+      "position_id": 27096449,
+      "topic_id": 9020312,
+      "market": "Will Sabah FK win on 2026-11-25?",
+      "side": "BUY No",
+      "token_id": "52430520454279338918847531789521502073259539676103387258496361605720256621749",
+      "cost_usd": 2.0,
+      "shares": 2.06,
+      "to_win_usd": 2.06,
+      "end_date_ms": 1795635900000,
+      "redeemed": false
+    },
+    {
+      "position_id": 27108920,
+      "topic_id": 6303221,
+      "market": "Which company has the best AI model end of November? (Google)",
+      "side": "BUY Yes",
+      "token_id": "31101059282344972100789119963836193629389617608310864681760028608597443633909",
+      "cost_usd": 5.0,
+      "shares": 5.16,
+      "to_win_usd": 5.16,
+      "end_date_ms": 1796101140000,
+      "redeemed": false
+    }
+  ],
   "campaigns": [
     {
       "id": "campaign_a_prediction_202611",

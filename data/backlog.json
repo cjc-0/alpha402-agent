@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-25T06:13:00Z",
+  "updated_at": "2026-11-25T10:16:10Z",
   "owner": "AI-Leader",
   "tasks": [
     {
@@ -40,8 +40,9 @@
       "priority": "P1",
       "category": "campaign_b_hackathon",
       "title": "接入生产级 x402/B402 Facilitator 验签并准备公网演示端点与黑客松提交材料 (截止 12-09)",
-      "status": "pending",
-      "owner": "AI-Leader"
+      "status": "in_progress",
+      "owner": "AI-Leader",
+      "note": "已完成 ProductionFacilitatorVerifier (/verify + /settle fail-closed)、严格收款人/金额/资产匹配校验、ReplayGuard 防重放、云平台 PORT 适配、独立云端部署包 (src/x402_server/deploy/) 及黑客松提交文档初稿 (docs/2026-11-25-hackathon-dorahacks-submission.md)，25/25 测试通过；待推送公开仓库激活公网 URL 并部署合约。"
     },
     {
       "id": "T06",
@@ -50,6 +51,14 @@
       "title": "11-30 自动赎回持仓 #2 (Google best AI model Yes, $5.16) 并跟踪战役 A +$5~+$100 现货发奖入账",
       "status": "pending",
       "owner": "auto_patrol"
+    },
+    {
+      "id": "T07",
+      "priority": "P2",
+      "category": "governance_security",
+      "title": "每周例行合约授权巡检与撤销 (approvals revoke) 及周度/里程碑复盘报告归档",
+      "status": "pending",
+      "owner": "AI-Leader"
     }
   ]
 }

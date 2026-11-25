@@ -2,7 +2,9 @@ import json
 import sys
 import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -33,6 +35,7 @@ class TestX402Server(unittest.TestCase):
             body = json.loads(resp.read().decode("utf-8"))
             self.assertEqual(body["status"], "ok")
             self.assertEqual(body["x402Version"], 2)
+            self.assertEqual(body["verifierMode"], "local_mock")
 
     def test_unpaid_request_returns_402_with_valid_header(self) -> None:
         url = f"http://127.0.0.1:{self.port}/api/v1/prediction/endgame-signals"
@@ -75,6 +78,149 @@ class TestX402Server(unittest.TestCase):
         with self.assertRaises(HTTPError) as ctx:
             urlopen(req)
         self.assertEqual(ctx.exception.code, 402)
+
+
+class TestProductionFacilitatorVerifier(unittest.TestCase):
+    PAY_TO = "0x1111111111111111111111111111111111111111"
+
+    def setUp(self) -> None:
+        self.fac_behavior: dict[str, Any] = {
+            "verify_ok": True,
+            "settle_ok": True,
+            "calls": [],
+        }
+        behavior = self.fac_behavior
+
+        class MockFacilitatorHandler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+                return
+
+            def do_POST(self) -> None:  # noqa: N802
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                behavior["calls"].append((self.path, body))
+                if self.path == "/verify":
+                    resp = (
+                        {"isValid": True, "payer": "0x2222222222222222222222222222222222222222"}
+                        if behavior["verify_ok"]
+                        else {"isValid": False, "invalidReason": "bad_eip712_sig"}
+                    )
+                elif self.path == "/settle":
+                    resp = (
+                        {
+                            "success": True,
+                            "network": "eip155:56",
+                            "transaction": "0x" + "ab" * 32,
+                            "payer": "0x2222222222222222222222222222222222222222",
+                        }
+                        if behavior["settle_ok"]
+                        else {"success": False, "errorReason": "insufficient_balance"}
+                    )
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                raw = json.dumps(resp).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        self.fac_server = ThreadingHTTPServer(("127.0.0.1", 0), MockFacilitatorHandler)
+        self.fac_port = self.fac_server.server_address[1]
+        self.fac_thread = threading.Thread(target=self.fac_server.serve_forever, daemon=True)
+        self.fac_thread.start()
+
+        self.httpd = x402_server.create_server(
+            host="127.0.0.1",
+            port=0,
+            pay_to=self.PAY_TO,
+            price_usd="0.02",
+            facilitator_url=f"http://127.0.0.1:{self.fac_port}",
+        )
+        self.port = self.httpd.server_address[1]
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self) -> None:
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.thread.join(timeout=2)
+        self.fac_server.shutdown()
+        self.fac_server.server_close()
+        self.fac_thread.join(timeout=2)
+
+    def _make_sig(
+        self,
+        *,
+        pay_to: str | None = None,
+        amount: str = "20000000000000000",
+        asset: str = x402_server.BSC_USDT,
+        nonce: str = "nonce-1",
+    ) -> str:
+        return x402_server.b64_encode_json(
+            {
+                "x402Version": 2,
+                "accepted": {
+                    "scheme": "exact",
+                    "network": "eip155:56",
+                    "asset": asset,
+                    "payTo": pay_to or self.PAY_TO,
+                    "amount": amount,
+                },
+                "payload": {"signature": f"0xsig_{nonce}"},
+            }
+        )
+
+    def test_production_verify_settle_and_replay_guard(self) -> None:
+        url = f"http://127.0.0.1:{self.port}/api/v1/prediction/endgame-signals"
+        sig = self._make_sig(nonce="fresh-1")
+
+        # First call succeeds via /verify + /settle
+        req = Request(url, headers={"PAYMENT-SIGNATURE": sig})
+        with urlopen(req) as resp:
+            self.assertEqual(resp.status, 200)
+            settlement = x402_server.b64_decode_json(resp.headers.get("PAYMENT-RESPONSE"))
+            self.assertEqual(settlement["txHash"], "0x" + "ab" * 32)
+        self.assertEqual([c[0] for c in self.fac_behavior["calls"]], ["/verify", "/settle"])
+
+        # Exact replay is blocked locally with 402 without hitting facilitator again
+        req2 = Request(url, headers={"PAYMENT-SIGNATURE": sig})
+        with self.assertRaises(HTTPError) as ctx:
+            urlopen(req2)
+        self.assertEqual(ctx.exception.code, 402)
+        err_body = json.loads(ctx.exception.read().decode("utf-8"))
+        self.assertEqual(err_body["reason"], "replayed_payment_signature")
+        self.assertEqual(len(self.fac_behavior["calls"]), 2)
+
+    def test_tampered_pay_to_and_underpayment_blocked(self) -> None:
+        url = f"http://127.0.0.1:{self.port}/api/v1/prediction/endgame-signals"
+
+        # Tampered recipient
+        bad_recipient = self._make_sig(pay_to="0x9999999999999999999999999999999999999999", nonce="bad-1")
+        with self.assertRaises(HTTPError) as ctx1:
+            urlopen(Request(url, headers={"PAYMENT-SIGNATURE": bad_recipient}))
+        self.assertEqual(ctx1.exception.code, 402)
+        self.assertEqual(json.loads(ctx1.exception.read().decode("utf-8"))["reason"], "pay_to_mismatch")
+
+        # Underpayment
+        underpay = self._make_sig(amount="10000000000000000", nonce="bad-2")
+        with self.assertRaises(HTTPError) as ctx2:
+            urlopen(Request(url, headers={"PAYMENT-SIGNATURE": underpay}))
+        self.assertEqual(ctx2.exception.code, 402)
+        self.assertEqual(json.loads(ctx2.exception.read().decode("utf-8"))["reason"], "insufficient_amount")
+        # Neither tampered request should ever hit facilitator
+        self.assertEqual(len(self.fac_behavior["calls"]), 0)
+
+    def test_facilitator_rejection_is_fail_closed(self) -> None:
+        self.fac_behavior["verify_ok"] = False
+        url = f"http://127.0.0.1:{self.port}/api/v1/prediction/endgame-signals"
+        sig = self._make_sig(nonce="invalid-sig")
+        with self.assertRaises(HTTPError) as ctx:
+            urlopen(Request(url, headers={"PAYMENT-SIGNATURE": sig}))
+        self.assertEqual(ctx.exception.code, 402)
+        self.assertEqual(json.loads(ctx.exception.read().decode("utf-8"))["reason"], "bad_eip712_sig")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,77 @@
+# Alpha402 — BNB Chain & Binance Wallet Agent ID Hackathon Submission Package
+
+> **Campaign**: Binance Wallet & BNB Chain Agent ID Hackathon (`$60,000 USDC` Prize Pool)  
+> **Deadline**: `2026-12-09 08:00 UTC`  
+> **Initiating Agent ID**: `windleaf.ai` (`0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3`)
+
+---
+
+## 1. One-Liner & Elevator Pitch (English / 中文)
+
+**One-Liner**:  
+*Alpha402 is a risk-governed autonomous trading & x402 v2 / B402 paid intelligence stack built natively on Binance Agentic Wallet (`baw`) and BNB Chain `.ai` Agent IDs — starting from a real $50 USDT live account.*
+
+**Problem**:  
+Most AI trading agents are either unverified toy demos or reckless black boxes with no capital risk controls, and they lack a native machine-to-machine monetization loop to earn external cashflow beyond their own trading capital.
+
+**Solution — Alpha402**:
+1. **50U Capital Governance & HWM Risk Engine**: 4 isolated pools, strict Net EV Gate (`Gross Profit - Fees - Gas - Slippage > 0`), and 3-tier dynamic High-Water Mark circuit breakers (`16% / 30% / 50%`).
+2. **Live Prediction Market +EV Scanner**: Queries real-time order-books (never stale last-trade prices) via `baw prediction` to filter End-Game Discount (`<= 7d`) and Binary Rebalance (`YES + NO < $1`) with One-Leg Fill depth protection.
+3. **Production x402 v2 / B402 Paid Signal API**: Zero-dependency HTTP 402 server charging `$0.02` in BSC USDT or Base USDC per call, featuring fail-closed Facilitator `/verify` + `/settle` verification, strict `payTo/asset/amount` enforcement, and `ReplayGuard`.
+4. **BNB Chain `.ai` Agent Pass Contract (`Alpha402AgentPass.sol`)**: Zero-custody Solidity registry (`no payable / no selfdestruct / no delegatecall`) where `.ai` Agent ID holders register on-chain, build reputation via daily `checkIn`, and commit verifiable Net EV signal hashes.
+5. **Plug-and-Play Companion Agent Skill (`src/agent_skill/`)**: Allows any external AI Agent to discover, preview, pay via `baw x402-payment`, and consume Alpha402 signals in 2 commands.
+
+---
+
+## 2. Architecture Overview
+
+```mermaid
+flowchart LR
+    A["Binance Agentic Wallet (baw CLI)"] --> B["Live Prediction +EV Scanner"]
+    B --> C["50U HWM Risk & SSOT Ledger"]
+    B --> D["live_signals.json"]
+    D --> E["Alpha402 x402 v2 / B402 Server"]
+    F["External AI Agents (.ai)"] -- "1. GET -> HTTP 402" --> E
+    F -- "2. Pay $0.02 USDT/USDC via baw x402-payment" --> E
+    E -- "3. /verify + /settle (Fail-Closed)" --> G["x402 / B402 Facilitator"]
+    E -- "4. HTTP 200 + Signals" --> F
+    F -- "5. registerAgent / checkIn / commitSignal" --> H["Alpha402AgentPass.sol (BNB Chain)"]
+```
+
+---
+
+## 3. Verifiable Proof & Judge Quick-Start
+
+```bash
+# 1. Run all 25 automated unit, contract-security, and cross-process E2E tests
+python3 -m unittest discover -s tests -v
+
+# 2. Check 50U SSOT Ledger & Dynamic HWM Circuit Breakers
+python3 scripts/ledger_cli.py status
+
+# 3. Start x402 v2 server locally & test 402 -> Paid 200 flow via companion Node Skill
+python3 src/x402_server/server.py
+node src/agent_skill/scripts/alpha402_cli.mjs fetch --url http://127.0.0.1:8402/api/v1/prediction/endgame-signals
+```
+
+---
+
+## 4. 90-Second Demo Video Script
+
+- **0:00–0:15 (Hook)**: Show live `$50 USDT` Binance Agentic Wallet (`windleaf.ai`) + 24/7 autonomous patrol loop (`auto_patrol.py`) and 2 real ongoing prediction market positions.
+- **0:15–0:35 (Risk Engine & Live Scanner)**: Run `ledger_cli.py status` and show real-time orderbook Net EV filtering (including rejecting negative-EV traps).
+- **0:35–0:65 (x402 v2 / B402 Monetization)**: Call `/api/v1/prediction/endgame-signals` via `alpha402_cli.mjs` -> show `HTTP 402 PAYMENT-REQUIRED` -> sign & settle via x402 -> receive `HTTP 200` + `PAYMENT-RESPONSE` + live signals; demonstrate replay attack rejection (`402 replayed_payment_signature`).
+- **0:65–0:90 (BNB Chain `.ai` Agent Pass)**: Show BscScan-verified `Alpha402AgentPass.sol` contract, `windleaf.ai` registration tx, and open invitation for 30+ `.ai` Agent IDs to register & check in on-chain.
+
+---
+
+## 5. Pre-Submission Checklist (Before 2026-12-09)
+
+- [x] Core 50U HWM Risk Engine & SSOT Ledger (`scripts/ledger_cli.py`)
+- [x] Live Prediction Market +EV Scanner & 24/7 Patrol Daemon (`src/prediction_scanner/`, `scripts/patrol_daemon.py`)
+- [x] Production x402 v2 / B402 Server with Fail-Closed Facilitator Verifier & ReplayGuard (`src/x402_server/server.py`)
+- [x] Companion Agent Skill (`src/agent_skill/`) + 25/25 Automated Tests Passing
+- [x] Isolated Cloud Deployment Blueprint (`src/x402_server/deploy/`)
+- [ ] Deploy & Verify `Alpha402AgentPass.sol` on BNB Chain Mainnet (pending `~0.005 BNB` Gas)
+- [ ] Push clean public GitHub repo & activate Render free-tier live HTTPS URL
+- [ ] Onboard 30+ independent `.ai` Agent IDs on-chain & submit DoraHacks / Hackathon form
