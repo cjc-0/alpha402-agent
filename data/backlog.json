@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-25T10:16:10Z",
+  "updated_at": "2026-11-25T16:00:40Z",
   "owner": "AI-Leader",
   "tasks": [
     {
@@ -25,7 +25,7 @@
       "title": "为 Alpha402AgentPass.sol 准备 BNB Chain 编译、部署与 BscScan 开源验证脚本及测试用例",
       "status": "done",
       "owner": "AI-Leader",
-      "note": "已完成合约静态零托管安全测试、Node Skill <-> x402 Server 跨进程 E2E 联调测试及黑客松冲刺蓝图；待助手补 ~0.005 BNB Gas 后上链部署。"
+      "note": "已完成合约静态零托管安全测试、Node Skill <-> x402 Server 跨进程 E2E 联调测试及黑客松冲刺蓝图；已从 50U 安全垫自购 0.005587 BNB Gas 就绪（Order 26112500002100199467），下一步准备合约编译与 Developer Mode 上链部署。"
     },
     {
       "id": "T04",

@@ -58,6 +58,15 @@
       "prize_pool_usd": 60000.0,
       "target_project": "AgentGuard Alpha402 (50U HWM Risk Engine + Live Prediction +EV Scanner + x402/B402 Paid Signal API + Agent ID Skill)",
       "cost_usd": 0.0
+    },
+    {
+      "id": "campaign_c_black_friday_bonanza_202611",
+      "name": "The Big Binance Bonanza (Black Friday & Thanksgiving 1,000,000 USDC)",
+      "status": "DISCOVERED_PENDING_ASSISTANT",
+      "deadline_utc": "2026-12-08T23:59:59Z",
+      "prize_pool_usd": 1000000.0,
+      "max_expected_reward_usd": 100.0,
+      "cost_usd": 0.0
     }
   ]
 }
