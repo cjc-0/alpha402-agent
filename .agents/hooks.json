@@ -1,0 +1,12 @@
+{
+  "alpha402-session-memory": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ../scripts/session_bootstrap_hook.py",
+        "timeout": 10
+      }
+    ]
+  }
+}
