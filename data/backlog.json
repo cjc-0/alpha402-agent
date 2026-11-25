@@ -23,8 +23,9 @@
       "priority": "P0",
       "category": "campaign_b_hackathon",
       "title": "为 Alpha402AgentPass.sol 准备 BNB Chain 编译、部署与 BscScan 开源验证脚本及测试用例",
-      "status": "pending",
-      "owner": "AI-Leader"
+      "status": "done",
+      "owner": "AI-Leader",
+      "note": "已完成合约静态零托管安全测试、Node Skill <-> x402 Server 跨进程 E2E 联调测试及黑客松冲刺蓝图；待助手补 ~0.005 BNB Gas 后上链部署。"
     },
     {
       "id": "T04",
