@@ -67,6 +67,42 @@ class TestPredictionScanner(unittest.TestCase):
         self.assertFalse(one_leg_risk["qualified"])
         self.assertEqual(one_leg_risk["reason"], "one_leg_fill_risk_low_depth")
 
+    def test_extract_binary_rebalance_candidates(self) -> None:
+        topics = [
+            {
+                "marketTopicId": 1001,
+                "title": "Arb Event",
+                "endDate": 9999999999999,
+                "l1Categories": ["crypto"],
+                "markets": [
+                    {
+                        "marketId": 2001,
+                        "question": "Will X happen?",
+                        "tradingStatus": "OPEN",
+                        "liquidity": 5000,
+                        "outcomes": [
+                            {"name": "Yes", "tokenId": "t1", "price": 0.46},
+                            {"name": "No", "tokenId": "t2", "price": 0.50},
+                        ],
+                    },
+                    {
+                        "marketId": 2002,
+                        "question": "No arb market",
+                        "tradingStatus": "OPEN",
+                        "liquidity": 5000,
+                        "outcomes": [
+                            {"name": "Yes", "tokenId": "t3", "price": 0.51},
+                            {"name": "No", "tokenId": "t4", "price": 0.50},
+                        ],
+                    },
+                ],
+            }
+        ]
+        pairs = scanner.extract_binary_rebalance_candidates(topics, now_ms=1000)
+        self.assertEqual(len(pairs), 1)
+        self.assertEqual(pairs[0]["marketId"], 2001)
+        self.assertAlmostEqual(pairs[0]["indicativeSum"], 0.96, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

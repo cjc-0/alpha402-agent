@@ -259,6 +259,112 @@ def extract_endgame_candidates(
     return candidates
 
 
+def extract_binary_rebalance_candidates(
+    topics: list[dict[str, Any]],
+    *,
+    now_ms: int | None = None,
+    min_liquidity_usd: float = 2000.0,
+    max_indicative_sum: Decimal = Decimal("0.995"),
+) -> list[dict[str, Any]]:
+    """Find binary markets where indicative outcome prices sum below `max_indicative_sum`."""
+    now = now_ms if now_ms is not None else int(time.time() * 1000)
+    pairs: list[dict[str, Any]] = []
+
+    for topic in topics:
+        end_ms = topic.get("endDate")
+        if end_ms and end_ms <= now:
+            continue
+        topic_id = topic.get("marketTopicId")
+        for m in topic.get("markets") or []:
+            if m.get("tradingStatus") != "OPEN":
+                continue
+            liq = float(m.get("liquidity") or 0)
+            if liq < min_liquidity_usd:
+                continue
+            outcomes = m.get("outcomes") or []
+            if len(outcomes) != 2:
+                continue
+            p0, p1 = outcomes[0].get("price"), outcomes[1].get("price")
+            if p0 is None or p1 is None:
+                continue
+            d0, d1 = d(p0), d(p1)
+            if d0 <= 0 or d1 <= 0:
+                continue
+            total = d0 + d1
+            if total <= max_indicative_sum:
+                pairs.append(
+                    {
+                        "marketTopicId": topic_id,
+                        "marketId": m.get("marketId"),
+                        "topicTitle": topic.get("title"),
+                        "question": m.get("question"),
+                        "liquidityUsd": round(liq, 2),
+                        "indicativeSum": float(q4(total)),
+                        "legA": {
+                            "outcome": outcomes[0].get("name"),
+                            "tokenId": outcomes[0].get("tokenId"),
+                            "indicativePrice": float(d0),
+                        },
+                        "legB": {
+                            "outcome": outcomes[1].get("name"),
+                            "tokenId": outcomes[1].get("tokenId"),
+                            "indicativePrice": float(d1),
+                        },
+                        "categories": topic.get("l1Categories") or [],
+                    }
+                )
+
+    pairs.sort(key=lambda x: (x["indicativeSum"], -x["liquidityUsd"]))
+    return pairs
+
+
+def enrich_binary_rebalance(
+    pairs: list[dict[str, Any]],
+    *,
+    max_checks: int = 4,
+) -> list[dict[str, Any]]:
+    """Query both legs' live order-books and evaluate One-Leg-guarded binary rebalance Net EV."""
+    signals: list[dict[str, Any]] = []
+    for pair in pairs[:max_checks]:
+        ob_a = run_baw(
+            [
+                "prediction",
+                "market",
+                "order-book",
+                "--marketId",
+                str(pair["marketId"]),
+                "--tokenId",
+                str(pair["legA"]["tokenId"]),
+            ]
+        )
+        ob_b = run_baw(
+            [
+                "prediction",
+                "market",
+                "order-book",
+                "--marketId",
+                str(pair["marketId"]),
+                "--tokenId",
+                str(pair["legB"]["tokenId"]),
+            ]
+        )
+        if not ob_a.get("success") or not ob_b.get("success"):
+            continue
+        ask_a, size_a = parse_best_ask(ob_a)
+        ask_b, size_b = parse_best_ask(ob_b)
+        if ask_a is None or ask_b is None:
+            continue
+        ev = evaluate_binary_rebalance(
+            yes_ask=ask_a,
+            yes_size=size_a,
+            no_ask=ask_b,
+            no_size=size_b,
+        )
+        if ev.get("qualified"):
+            signals.append({**pair, "rebalance_eval": ev})
+    return signals
+
+
 def enrich_with_orderbook(
     candidates: list[dict[str, Any]],
     *,
@@ -311,12 +417,16 @@ def main() -> int:
     if args.enrich:
         cands = extract_endgame_candidates(result["markets"])
         signals = enrich_with_orderbook(cands, max_checks=6)
+        rebal_cands = extract_binary_rebalance_candidates(result["markets"])
+        rebal_signals = enrich_binary_rebalance(rebal_cands, max_checks=4)
         payload = {
             "scanned_at": result["scanned_at"],
             "category": args.category or "all",
             "topics_scanned": result["count"],
             "candidates_found": len(cands),
             "signals": signals,
+            "rebalance_candidates_found": len(rebal_cands),
+            "rebalance_signals": rebal_signals,
         }
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
