@@ -1,0 +1,13 @@
+{
+  "webhook_url": "http://127.0.0.1:5678/webhook/your-wechat-notify-path",
+  "method": "POST",
+  "auth_header_name": "",
+  "auth_header_value": "",
+  "payload_template": {
+    "title": "{title}",
+    "content": "{message}",
+    "level": "{level}",
+    "source": "50u-ai-agent"
+  },
+  "timeout_seconds": 10
+}

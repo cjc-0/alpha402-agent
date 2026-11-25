@@ -1,0 +1,37 @@
+{
+  "updated_at": "2026-11-25T05:05:00Z",
+  "campaigns": [
+    {
+      "id": "campaign_a_prediction_202611",
+      "name": "Binance Agentic Wallet Prediction Market Campaign",
+      "status": "SUBMITTED_AWAITING_REWARD",
+      "deadline_utc": "2026-12-03T08:15:00Z",
+      "expected_payout_window": "Within 14 business days after 2026-12-03",
+      "min_expected_reward_usd": 5.0,
+      "max_expected_reward_usd": 100.0,
+      "cost_usd": 0.0013,
+      "linked_order_id": "26112500002096984463",
+      "linked_position": {
+        "topic_id": 9020312,
+        "market": "Will Sabah FK win on 2026-11-25?",
+        "side": "BUY No",
+        "cost_usd": 2.0,
+        "shares": 2.06,
+        "to_win_usd": 2.06,
+        "redeemed": false
+      },
+      "announcement_url": "https://www.binance.com/en/support/announcement/detail/25e018b13a394e609d25cf66a0db0faa",
+      "x_post_url": "https://x.com/BinanceWallet/status/2124775232120737829",
+      "survey_url": "https://app.binance.com/uni-qr/user-survey/92ace60bd2964cbab136a900a9684cd7"
+    },
+    {
+      "id": "campaign_b_agent_id_hackathon_202611",
+      "name": "Binance Wallet & BNB Chain Agent ID Hackathon",
+      "status": "IN_PROGRESS",
+      "deadline_utc": "2026-12-09T23:59:59Z",
+      "prize_pool_usd": 60000.0,
+      "target_project": "AgentGuard Alpha402 (50U HWM Risk Engine + Live Prediction +EV Scanner + x402/B402 Paid Signal API + Agent ID Skill)",
+      "cost_usd": 0.0
+    }
+  ]
+}

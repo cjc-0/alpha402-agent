@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "initial_capital_usd": 50.0,
+  "pools": {
+    "safety_gas": {
+      "label": "安全垫与Gas储备池",
+      "target_ratio": 0.20,
+      "initial_usd": 10.0,
+      "allow_speculation": false
+    },
+    "steady_campaign": {
+      "label": "稳健周转与活动池",
+      "target_ratio": 0.50,
+      "initial_usd": 25.0,
+      "max_single_trade_usd": 5.0,
+      "max_concurrent_positions": 4
+    },
+    "satellite_high_rr": {
+      "label": "高赔率卫星博弈池",
+      "target_ratio": 0.20,
+      "initial_usd": 10.0,
+      "max_single_trade_usd": 5.0,
+      "take_profit_principal_out_pct": 1.0
+    },
+    "commercial_tools": {
+      "label": "商业化与工具预留池",
+      "target_ratio": 0.10,
+      "initial_usd": 5.0,
+      "max_daily_x402_usd": 2.0
+    }
+  },
+  "circuit_breakers": {
+    "yellow": {
+      "min_equity_usd": 42.0,
+      "max_drawdown_from_hwm": 0.16,
+      "action": "冻结高赔率卫星博弈池，仅允许确定性活动、只读研究与零本金开发变现"
+    },
+    "orange": {
+      "min_equity_usd": 35.0,
+      "max_drawdown_from_hwm": 0.30,
+      "action": "全面暂停主动链上交易，强制输出亏损归因复盘并重构参数"
+    },
+    "red": {
+      "min_equity_usd": 25.0,
+      "max_drawdown_from_hwm": 0.50,
+      "action": "停止一切消耗本金的交易操作，100% 切换至零本金外部现金流模式"
+    }
+  },
+  "profit_lock_milestones_usd": [100.0, 250.0, 500.0],
+  "profit_lock_ratio": 0.30,
+  "recommended_app_limits_50u": {
+    "dailyLimit": 20.0,
+    "predictionDailyLimit": 15.0,
+    "defiDailyLimit": 0.0,
+    "x402DailyLimit": 2.0,
+    "devModeEnabledDefault": false,
+    "abnormalTxnHandling": "NeedConfirmation"
+  }
+}

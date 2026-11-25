@@ -1,0 +1,28 @@
+{
+  "scanned_at": "2026-11-25T05:37:53Z",
+  "category": "sports",
+  "topics_scanned": 15,
+  "candidates_found": 1,
+  "signals": [
+    {
+      "marketTopicId": 9242282,
+      "marketId": 25284306,
+      "topicTitle": "Gamba Osaka vs. Port FC",
+      "question": "Will Port FC win on 2026-11-25?",
+      "outcome": "No",
+      "tokenId": "5127652922014370556124286138652815532337839123622682235196023404284248565901",
+      "indicativePrice": 0.89,
+      "liquidityUsd": 8829.81,
+      "daysRemaining": 0.2654,
+      "feeRateBps": 200,
+      "categories": [
+        "sports"
+      ],
+      "orderbook_eval": {
+        "qualified": false,
+        "reason": "insufficient_depth",
+        "depth_usd": 3.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "updated_at": "2026-11-25T06:13:00Z",
+  "owner": "AI-Leader",
+  "tasks": [
+    {
+      "id": "T01",
+      "priority": "P0",
+      "category": "campaign_a",
+      "title": "自动监控并赎回持仓 #1 (Sabah FK vs. FC Barcelona No, $2.06) 并记入 SSOT 账本",
+      "status": "in_progress",
+      "owner": "auto_patrol"
+    },
+    {
+      "id": "T02",
+      "priority": "P0",
+      "category": "campaign_b_hackathon",
+      "title": "构建伴生 AI Agent Skill (src/agent_skill/) 供外部 Agent 开箱调用 Alpha402 x402 付费 API",
+      "status": "done",
+      "owner": "AI-Leader"
+    },
+    {
+      "id": "T03",
+      "priority": "P0",
+      "category": "campaign_b_hackathon",
+      "title": "为 Alpha402AgentPass.sol 准备 BNB Chain 编译、部署与 BscScan 开源验证脚本及测试用例",
+      "status": "pending",
+      "owner": "AI-Leader"
+    },
+    {
+      "id": "T04",
+      "priority": "P1",
+      "category": "engine2_prediction",
+      "title": "持续扫描全品类预测市场 + 全网资讯认知差，在 B 池上限内捕捉第 3/4 笔高确定性 +EV 持仓",
+      "status": "pending",
+      "owner": "AI-Leader"
+    },
+    {
+      "id": "T05",
+      "priority": "P1",
+      "category": "campaign_b_hackathon",
+      "title": "接入生产级 x402/B402 Facilitator 验签并准备公网演示端点与黑客松提交材料 (截止 12-09)",
+      "status": "pending",
+      "owner": "AI-Leader"
+    },
+    {
+      "id": "T06",
+      "priority": "P2",
+      "category": "campaign_a",
+      "title": "11-30 自动赎回持仓 #2 (Google best AI model Yes, $5.16) 并跟踪战役 A +$5~+$100 现货发奖入账",
+      "status": "pending",
+      "owner": "auto_patrol"
+    }
+  ]
+}
