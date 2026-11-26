@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -23,6 +24,12 @@ from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from arb_engine import evaluate_monotonicity_pair  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_SIGNALS_PATH = PROJECT_ROOT / "data" / "live_signals.json"
@@ -512,6 +519,194 @@ def enrich_with_orderbook(
     return signals
 
 
+_UPPER_BARRIER_RE = re.compile(
+    r"\b(?:reach|hit\s*\(high\)|above|over|at\s+least|>=)\s*\$?([0-9][0-9,]*(?:\.[0-9]+)?)",
+    re.IGNORECASE,
+)
+_LOWER_BARRIER_RE = re.compile(
+    r"\b(?:dip\s+to|hit\s*\(low\)|below|under|drop\s+to|<=)\s*\$?([0-9][0-9,]*(?:\.[0-9]+)?)",
+    re.IGNORECASE,
+)
+_RANGE_EXCLUSION_RE = re.compile(r"\b(?:between|to\s+\$?[0-9]|and\s+\$?[0-9])\b|[0-9]\s*-\s*[0-9]", re.IGNORECASE)
+
+
+def _parse_directional_barrier(question: str) -> tuple[str, Decimal, str] | None:
+    """Parse a cumulative one-sided barrier question into (direction, strike, canonical_template).
+
+    Returns None for range/bucket questions so disjoint buckets are never confused with subsets.
+    """
+    q = (question or "").strip()
+    if not q or _RANGE_EXCLUSION_RE.search(q):
+        return None
+    for direction, pattern in (("upper", _UPPER_BARRIER_RE), ("lower", _LOWER_BARRIER_RE)):
+        matches = list(pattern.finditer(q))
+        if len(matches) == 1:
+            m = matches[0]
+            raw_num = m.group(1).replace(",", "")
+            try:
+                strike = Decimal(raw_num)
+            except Exception:
+                continue
+            template = (q[: m.start(1)] + "{NUM}" + q[m.end(1) :]).lower().strip()
+            return direction, strike, template
+    return None
+
+
+def extract_monotonicity_candidates(
+    topics: list[dict[str, Any]],
+    *,
+    now_ms: int | None = None,
+    max_days_to_end: Decimal = Decimal("10"),
+    min_liquidity_usd: Decimal = Decimal("1000"),
+    max_indicative_sum: Decimal = Decimal("1.02"),
+) -> list[dict[str, Any]]:
+    """Extract provable 2-leg subset monotonicity pairs (A ⊂ B) within the same marketTopicId.
+
+    - Upper barriers (reach/above $X): higher strike A implies lower strike B (A ⊂ B).
+    - Lower barriers (dip/below $X): lower strike A implies higher strike B (A ⊂ B).
+    Buying A_NO + B_YES guarantees >= $1.00 payout and pays $2.00 when outcome lands in B \\ A.
+    """
+    now = now_ms if now_ms is not None else int(time.time() * 1000)
+    pairs: list[dict[str, Any]] = []
+
+    for topic in topics:
+        end_ms = topic.get("endDate")
+        if not end_ms:
+            continue
+        days_rem = d(end_ms - now) / Decimal("86400000")
+        if days_rem <= 0 or days_rem > max_days_to_end:
+            continue
+
+        grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
+        for m in topic.get("markets") or []:
+            if m.get("tradingStatus") != "OPEN":
+                continue
+            liq = d(m.get("liquidity") or 0)
+            if liq < min_liquidity_usd:
+                continue
+            parsed = _parse_directional_barrier(str(m.get("question") or ""))
+            if not parsed:
+                continue
+            direction, strike, template = parsed
+            outcomes = m.get("outcomes") or []
+            if len(outcomes) != 2:
+                continue
+            yes_o = next((o for o in outcomes if str(o.get("name") or "").strip().lower() == "yes"), None)
+            no_o = next((o for o in outcomes if str(o.get("name") or "").strip().lower() == "no"), None)
+            if not yes_o or not no_o or not yes_o.get("tokenId") or not no_o.get("tokenId"):
+                continue
+            yes_p = d(yes_o.get("price") or 0)
+            no_p = d(no_o.get("price") or 0)
+            if not (0 < yes_p < 1 and 0 < no_p < 1):
+                continue
+            grouped.setdefault((direction, template), []).append(
+                {
+                    "marketId": m.get("marketId"),
+                    "question": m.get("question"),
+                    "strike": strike,
+                    "liquidityUsd": liq,
+                    "yes": {"tokenId": str(yes_o["tokenId"]), "price": yes_p},
+                    "no": {"tokenId": str(no_o["tokenId"]), "price": no_p},
+                }
+            )
+
+        for (direction, _template), items in grouped.items():
+            if len(items) < 2:
+                continue
+            # Sort so that for any i < j, items[i] ⊂ items[j] (strictly harder event first)
+            if direction == "upper":
+                items.sort(key=lambda x: -x["strike"])
+            else:
+                items.sort(key=lambda x: x["strike"])
+
+            for i in range(len(items)):
+                for j in range(i + 1, len(items)):
+                    leg_a = items[i]
+                    leg_b = items[j]
+                    if leg_a["strike"] == leg_b["strike"]:
+                        continue
+                    ind_sum = leg_a["no"]["price"] + leg_b["yes"]["price"]
+                    if ind_sum <= max_indicative_sum:
+                        pairs.append(
+                            {
+                                "marketTopicId": topic.get("marketTopicId"),
+                                "topicTitle": topic.get("title"),
+                                "direction": direction,
+                                "daysRemaining": float(q4(days_rem)),
+                                "feeRateBps": int(topic.get("feeRateBps") or 200),
+                                "indicativeSum": float(q4(ind_sum)),
+                                "liquidityUsd": float(min(leg_a["liquidityUsd"], leg_b["liquidityUsd"])),
+                                "legA_NO": {
+                                    "marketId": leg_a["marketId"],
+                                    "question": leg_a["question"],
+                                    "strike": float(leg_a["strike"]),
+                                    "tokenId": leg_a["no"]["tokenId"],
+                                    "indicativePrice": float(leg_a["no"]["price"]),
+                                },
+                                "legB_YES": {
+                                    "marketId": leg_b["marketId"],
+                                    "question": leg_b["question"],
+                                    "strike": float(leg_b["strike"]),
+                                    "tokenId": leg_b["yes"]["tokenId"],
+                                    "indicativePrice": float(leg_b["yes"]["price"]),
+                                },
+                                "categories": topic.get("l1Categories") or [],
+                            }
+                        )
+
+    pairs.sort(key=lambda x: (x["indicativeSum"], -x["liquidityUsd"]))
+    return pairs
+
+
+def enrich_monotonicity_arbs(
+    pairs: list[dict[str, Any]],
+    *,
+    max_checks: int = 4,
+) -> list[dict[str, Any]]:
+    """Query both legs' live order-books and run evaluate_monotonicity_pair with 3x depth guard."""
+    signals: list[dict[str, Any]] = []
+    for pair in pairs[:max_checks]:
+        ob_a = run_baw(
+            [
+                "prediction",
+                "market",
+                "order-book",
+                "--marketId",
+                str(pair["legA_NO"]["marketId"]),
+                "--tokenId",
+                str(pair["legA_NO"]["tokenId"]),
+            ]
+        )
+        ob_b = run_baw(
+            [
+                "prediction",
+                "market",
+                "order-book",
+                "--marketId",
+                str(pair["legB_YES"]["marketId"]),
+                "--tokenId",
+                str(pair["legB_YES"]["tokenId"]),
+            ]
+        )
+        if not ob_a.get("success") or not ob_b.get("success"):
+            continue
+        ask_a, size_a = parse_best_ask(ob_a)
+        ask_b, size_b = parse_best_ask(ob_b)
+        if ask_a is None or ask_b is None:
+            continue
+        ev = evaluate_monotonicity_pair(
+            a_no_ask=ask_a,
+            a_no_size=size_a,
+            b_yes_ask=ask_b,
+            b_yes_size=size_b,
+            fee_rate_bps=int(pair.get("feeRateBps") or 200),
+            days_remaining=d(pair["daysRemaining"]),
+        )
+        if ev.get("qualified"):
+            signals.append({**pair, "monotonicity_eval": ev})
+    return signals
+
+
 def merge_live_signals_payload(
     existing: dict[str, Any] | None,
     new_payload: dict[str, Any],
@@ -539,12 +734,14 @@ def merge_live_signals_payload(
         "candidates_found": int(new_payload.get("candidates_found") or 0),
         "signals": list(new_payload.get("signals") or []),
         "rebalance_signals": list(new_payload.get("rebalance_signals") or []),
+        "monotonicity_signals": list(new_payload.get("monotonicity_signals") or []),
         "event_radar": list(new_payload.get("event_radar") or []),
     }
 
     seen_sig: set[str] = set()
     merged_signals: list[dict[str, Any]] = []
     merged_rebal: list[dict[str, Any]] = []
+    merged_mono: list[dict[str, Any]] = []
     seen_radar: set[str] = set()
     merged_radar: list[dict[str, Any]] = []
 
@@ -557,6 +754,7 @@ def merge_live_signals_payload(
                 seen_sig.add(tid)
             merged_signals.append(s)
         merged_rebal.extend(slice_data.get("rebalance_signals") or [])
+        merged_mono.extend(slice_data.get("monotonicity_signals") or [])
         for r in slice_data.get("event_radar") or []:
             tid = str(r.get("tokenId") or "")
             if tid and tid in seen_radar:
@@ -582,6 +780,8 @@ def merge_live_signals_payload(
         "signals": merged_signals,
         "rebalance_candidates_found": len(merged_rebal),
         "rebalance_signals": merged_rebal,
+        "monotonicity_candidates_found": len(merged_mono),
+        "monotonicity_signals": merged_mono,
         "event_radar_count": len(merged_radar[:12]),
         "event_radar": merged_radar[:12],
         "by_category": by_cat,
@@ -606,6 +806,8 @@ def main() -> int:
         signals = enrich_with_orderbook(cands, max_checks=6)
         rebal_cands = extract_binary_rebalance_candidates(result["markets"])
         rebal_signals = enrich_binary_rebalance(rebal_cands, max_checks=4)
+        mono_cands = extract_monotonicity_candidates(result["markets"])
+        mono_signals = enrich_monotonicity_arbs(mono_cands, max_checks=4)
         event_radar = extract_event_radar_candidates(result["markets"])
         raw_payload = {
             "scanned_at": result["scanned_at"],
@@ -615,6 +817,8 @@ def main() -> int:
             "signals": signals,
             "rebalance_candidates_found": len(rebal_cands),
             "rebalance_signals": rebal_signals,
+            "monotonicity_candidates_found": len(mono_cands),
+            "monotonicity_signals": mono_signals,
             "event_radar_count": len(event_radar),
             "event_radar": event_radar,
         }

@@ -202,6 +202,101 @@ class TestPredictionScanner(unittest.TestCase):
         merged3 = scanner.merge_live_signals_payload(merged2, empty_econ, now_ts=1000.0 + 7 * 3600)
         self.assertEqual(len(merged3["signals"]), 0)
 
+    def test_extract_monotonicity_candidates_and_reject_ranges(self) -> None:
+        now = 1_700_000_000_000
+        topics = [
+            {
+                "marketTopicId": 8080166,
+                "title": "What price will Bitcoin hit in November?",
+                "endDate": now + 4 * 86400 * 1000,
+                "feeRateBps": 200,
+                "l1Categories": ["crypto"],
+                "markets": [
+                    {
+                        "marketId": 1,
+                        "question": "Will Bitcoin reach $100,000 in November?",
+                        "tradingStatus": "OPEN",
+                        "liquidity": 50000,
+                        "outcomes": [
+                            {"name": "Yes", "tokenId": "y100", "price": 0.25},
+                            {"name": "No", "tokenId": "n100", "price": 0.75},
+                        ],
+                    },
+                    {
+                        "marketId": 2,
+                        "question": "Will Bitcoin reach $95,000 in November?",
+                        "tradingStatus": "OPEN",
+                        "liquidity": 50000,
+                        "outcomes": [
+                            {"name": "Yes", "tokenId": "y95", "price": 0.20},
+                            {"name": "No", "tokenId": "n95", "price": 0.80},
+                        ],
+                    },
+                    {
+                        "marketId": 3,
+                        "question": "Will Bitcoin dip to $30,000 in November?",
+                        "tradingStatus": "OPEN",
+                        "liquidity": 50000,
+                        "outcomes": [
+                            {"name": "Yes", "tokenId": "y30", "price": 0.15},
+                            {"name": "No", "tokenId": "n30", "price": 0.85},
+                        ],
+                    },
+                    {
+                        "marketId": 4,
+                        "question": "Will Bitcoin dip to $50,000 in November?",
+                        "tradingStatus": "OPEN",
+                        "liquidity": 50000,
+                        "outcomes": [
+                            {"name": "Yes", "tokenId": "y50", "price": 0.10},
+                            {"name": "No", "tokenId": "n50", "price": 0.90},
+                        ],
+                    },
+                ],
+            },
+            {
+                "marketTopicId": 9434810,
+                "title": "Disjoint Range Buckets Must Never Pair",
+                "endDate": now + 3 * 86400 * 1000,
+                "l1Categories": ["politics"],
+                "markets": [
+                    {
+                        "marketId": 10,
+                        "question": "Will Vox receive between 20% and 22% of the vote?",
+                        "tradingStatus": "OPEN",
+                        "liquidity": 20000,
+                        "outcomes": [
+                            {"name": "Yes", "tokenId": "ry1", "price": 0.10},
+                            {"name": "No", "tokenId": "rn1", "price": 0.90},
+                        ],
+                    },
+                    {
+                        "marketId": 11,
+                        "question": "Will Vox receive between 22% and 24% of the vote?",
+                        "tradingStatus": "OPEN",
+                        "liquidity": 20000,
+                        "outcomes": [
+                            {"name": "Yes", "tokenId": "ry2", "price": 0.05},
+                            {"name": "No", "tokenId": "rn2", "price": 0.95},
+                        ],
+                    },
+                ],
+            },
+        ]
+        pairs = scanner.extract_monotonicity_candidates(topics, now_ms=now)
+        self.assertEqual(len(pairs), 2)
+        dirs = {p["direction"]: p for p in pairs}
+        self.assertIn("upper", dirs)
+        self.assertIn("lower", dirs)
+        # Upper: $100k ⊂ $95k => A_NO(n100) + B_YES(y95) = 0.75 + 0.20 = 0.95
+        self.assertEqual(dirs["upper"]["legA_NO"]["tokenId"], "n100")
+        self.assertEqual(dirs["upper"]["legB_YES"]["tokenId"], "y95")
+        self.assertAlmostEqual(dirs["upper"]["indicativeSum"], 0.95, places=4)
+        # Lower: dip $30k ⊂ dip $50k => A_NO(n30) + B_YES(y50) = 0.85 + 0.10 = 0.95
+        self.assertEqual(dirs["lower"]["legA_NO"]["tokenId"], "n30")
+        self.assertEqual(dirs["lower"]["legB_YES"]["tokenId"], "y50")
+        self.assertAlmostEqual(dirs["lower"]["indicativeSum"], 0.95, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()
