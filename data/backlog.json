@@ -62,6 +62,15 @@
       "status": "done",
       "owner": "AI-Leader",
       "note": "2026-11-26 已完成首轮全量 BSC 授权安全巡检（6 条授权全部 riskyLevel=0，无高危 Spender）与阶段运营复盘，归档至 docs/2026-11-26-approvals-audit-and-ops-review.md；下轮巡检计划 2026-12-03。"
+    },
+    {
+      "id": "T08",
+      "priority": "P1",
+      "category": "governance_committee",
+      "title": "2026-12-06 召开黑客松提交前 72 小时 4 人终审红队 & 12-03 周度投委会复盘",
+      "status": "pending",
+      "owner": "AI-Leader",
+      "note": "已写入 data/governance.json 并接入 session_bootstrap_hook.py 自动触发与每周四 08:00 UTC Cron。"
     }
   ]
 }
