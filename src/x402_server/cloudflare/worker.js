@@ -16,6 +16,8 @@ export const BSC_USDT = "0x55d398326f99059fF775485246999027B3197955";
 export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 export const BINANCE_AGENT_ID_ERC721 = "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F";
 const DISCOUNT_SELECTOR = "0xf6a13b9a"; // getAgentDiscountBps(address)
+const TOTAL_AGENTS_SELECTOR = "0xc5053712"; // totalAgents()
+const TOTAL_SIGNALS_SELECTOR = "0x1ab18dfd"; // totalSignals()
 
 const seenSignatures = new Map(); // Per-isolate replay guard
 
@@ -155,6 +157,37 @@ async function queryOnchainDiscountBps(wallet, env, fetchImpl = fetch) {
   }
 }
 
+async function queryOnchainUint256(contractAddr, selector, env, fetchImpl = fetch) {
+  if (!contractAddr) return null;
+  try {
+    const rpc = env.ALPHA402_BSC_RPC || "https://bsc-dataseed.binance.org/";
+    const res = await fetchImpl(rpc, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "eth_call",
+        params: [{ to: contractAddr, data: selector }, "latest"],
+      }),
+    });
+    if (!res.ok) return null;
+    const body = await res.json();
+    if (!body?.result || body.result === "0x") return null;
+    return parseInt(body.result, 16);
+  } catch {
+    return null;
+  }
+}
+
+async function queryOnchainPassStats(contractAddr, env, fetchImpl = fetch) {
+  const [totalAgents, totalSignals] = await Promise.all([
+    queryOnchainUint256(contractAddr, TOTAL_AGENTS_SELECTOR, env, fetchImpl),
+    queryOnchainUint256(contractAddr, TOTAL_SIGNALS_SELECTOR, env, fetchImpl),
+  ]);
+  return { totalAgents, totalSignals };
+}
+
 async function verifyPayment(sigHeader, requirements, env, fetchImpl = fetch) {
   let decoded;
   try {
@@ -271,9 +304,10 @@ export async function handleRequest(request, env = {}, deps = {}) {
   const rawBase = (env.GITHUB_RAW_BASE || "https://raw.githubusercontent.com/cjc-0/alpha402-agent/master").replace(/\/+$/, "");
 
   if (url.pathname === "/") {
-    const [ledger, signalsData] = await Promise.all([
+    const [ledger, signalsData, passStats] = await Promise.all([
       deps.ledgerSnapshot ? Promise.resolve(deps.ledgerSnapshot) : fetchJsonSnapshot(`${rawBase}/data/ledger.json`, fetchImpl),
       deps.signalsSnapshot ? Promise.resolve(deps.signalsSnapshot) : fetchJsonSnapshot(`${rawBase}/data/live_signals.json`, fetchImpl),
+      deps.passStats ? Promise.resolve(deps.passStats) : queryOnchainPassStats(contractAddr, env, fetchImpl),
     ]);
     const pools = ledger?.pools || {};
     const navVal = Object.values(pools).reduce((a, b) => a + Number(b || 0), 0) || 50.06;
@@ -281,6 +315,8 @@ export async function handleRequest(request, env = {}, deps = {}) {
     const sigs = signalsData?.signals || [];
     const qualifiedCount = sigs.filter((s) => s?.orderbook_eval?.qualified).length;
     const scannedAt = signalsData?.scanned_at || "live";
+    const totalAgentsDisp = passStats?.totalAgents ?? "1+";
+    const totalSignalsDisp = passStats?.totalSignals ?? "1+";
 
     const html = `<!doctype html>
 <html lang="en">
@@ -297,12 +333,13 @@ export async function handleRequest(request, env = {}, deps = {}) {
     .label{font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em}
     .val{font-size:1.3rem;font-weight:700;margin-top:4px;color:#f9fafb}
     .ok{color:#34d399} .warn{color:#f87171}
-    pre{background:#030712;border:1px solid #1f2937;border-radius:10px;padding:14px;overflow-x:auto;font-size:12.5px;color:#d1d5db}
+    pre{background:#030712;border:1px solid #1f2937;border-radius:10px;padding:14px;overflow-x:auto;font-size:12.5px;color:#d1d5db;white-space:pre-wrap;word-break:break-all}
     a{color:#f3ba2f;text-decoration:none} a:hover{text-decoration:underline}
-    .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
     .btn{display:inline-block;padding:8px 14px;border-radius:8px;background:#1f2937;border:1px solid #374151;color:#f9fafb;font-size:13px;cursor:pointer}
     .btn-gold{background:#f3ba2f;color:#0b0f17;font-weight:700;border:none}
     input{background:#030712;color:#f9fafb;border:1px solid #374151;border-radius:6px;padding:6px 10px;width:90px;margin-right:8px}
+    .input-wide{width:280px;max-width:100%}
   </style>
 </head>
 <body>
@@ -312,15 +349,25 @@ export async function handleRequest(request, env = {}, deps = {}) {
     <p class="sub">Verifiable prediction-market Net EV intelligence &amp; x402 v2 pay-per-call infrastructure gated by official BNB Chain <strong>SPACE ID Agent ID</strong> (<code>${BINANCE_AGENT_ID_ERC721}</code>) and powered by <strong>${agentId}</strong>.</p>
     <div class="grid">
       <div class="card" style="margin:0"><div class="label">Live 50U NAV / HWM</div><div class="val ok">$${navVal.toFixed(2)} / $${hwmVal.toFixed(2)}</div></div>
+      <div class="card" style="margin:0"><div class="label">On-Chain .ai Agents / Signals</div><div class="val ok">${totalAgentsDisp} agents &middot; ${totalSignalsDisp} signals</div></div>
       <div class="card" style="margin:0"><div class="label">x402 Pricing / Mode</div><div class="val">$${priceUsd} &middot; $${auditPriceUsd} (${verifierMode})</div></div>
-      <div class="card" style="margin:0"><div class="label">Rolling 8-Category Signals</div><div class="val">${qualifiedCount} qualified / ${sigs.length} cached</div></div>
-      <div class="card" style="margin:0"><div class="label">Last Patrol Scan</div><div class="val" style="font-size:1rem">${scannedAt}</div></div>
+      <div class="card" style="margin:0"><div class="label">Rolling 8-Category Signals</div><div class="val">${qualifiedCount} qualified / ${sigs.length} (${scannedAt})</div></div>
     </div>
     <div class="card">
-      <div class="label">On-Chain BNB Smart Chain Registry &amp; .ai Fee Discount (50%–75% Off)</div>
-      <p style="margin:8px 0">Pass Contract: <a href="https://bscscan.com/address/${contractAddr}" target="_blank"><code>${contractAddr}</code></a> &middot; Official Agent ID NFT: <code>${BINANCE_AGENT_ID_ERC721}</code></p>
+      <div class="label">1-Click .ai AgentPass Onboarding (Zero-Custody, value = 0 BNB, Gas Only)</div>
+      <p style="margin:8px 0">Verified V2 Contract: <a href="https://bscscan.com/address/${contractAddr}" target="_blank"><code>${contractAddr}</code></a> &middot; Official Agent ID NFT: <code>${BINANCE_AGENT_ID_ERC721}</code></p>
       <div class="links">
-        <button class="btn btn-gold" onclick="inspect402()">1-Click Live HTTP 402 Inspector</button>
+        <input id="ai-name" class="input-wide" type="text" placeholder="yourname.ai" value="" />
+        <button class="btn btn-gold" onclick="registerInWallet()">Register .ai in Browser Wallet (0 BNB)</button>
+        <button class="btn" onclick="genCliCalldata()">Generate baw CLI Command</button>
+      </div>
+      <pre id="reg-out" style="display:none;margin-top:12px"></pre>
+    </div>
+    <div class="card">
+      <div class="label">Live HTTP 402 &amp; On-Chain .ai Discount Inspector (50%–75% Off)</div>
+      <div class="links">
+        <input id="chk-wallet" class="input-wide" type="text" value="${payTo}" placeholder="0x... (.ai wallet address)" />
+        <button class="btn btn-gold" onclick="inspect402()">Inspect Live 402 + Discount</button>
         <a class="btn" href="/health">/health</a>
         <a class="btn" href="/.well-known/x402.json">/.well-known/x402.json</a>
         <a class="btn" href="/openapi.json">/openapi.json</a>
@@ -338,30 +385,84 @@ export async function handleRequest(request, env = {}, deps = {}) {
     </div>
     <div class="card">
       <div class="label">Quick-Start for External .ai Agents (x402 v2 + Bazaar)</div>
-<pre>curl -i ${baseUrl}/api/v1/prediction/endgame-signals
-node src/agent_skill/scripts/alpha402_cli.mjs fetch --url ${baseUrl}/api/v1/prediction/endgame-signals</pre>
+<pre>curl -i -H "X-AGENT-WALLET: ${payTo}" ${baseUrl}/api/v1/prediction/endgame-signals
+node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${baseUrl}/api/v1/prediction/endgame-signals</pre>
     </div>
   </div>
   <script>
+    const V2_CONTRACT = "${contractAddr}";
+    function encodeRegisterAgent(name){
+      const clean = String(name || "").trim().toLowerCase();
+      if (clean.length < 4 || clean.length > 64 || !clean.endsWith(".ai")) {
+        throw new Error("Enter a valid BNB Chain .ai Agent ID (e.g. alice.ai)");
+      }
+      const bytes = new TextEncoder().encode(clean);
+      const offset = (32).toString(16).padStart(64, "0");
+      const len = bytes.length.toString(16).padStart(64, "0");
+      let hex = "";
+      for (const b of bytes) hex += b.toString(16).padStart(2, "0");
+      const padLen = Math.ceil(bytes.length / 32) * 64;
+      return "0x2d2a9585" + offset + len + hex.padEnd(padLen, "0");
+    }
+    function genCliCalldata(){
+      const out = document.getElementById("reg-out");
+      out.style.display = "block";
+      try {
+        const name = document.getElementById("ai-name").value || "yourname.ai";
+        const data = encodeRegisterAgent(name);
+        out.textContent = "Calldata for registerAgent(\\"" + name.trim().toLowerCase() + "\\") on BSC (chainId 56, value = 0):\\n" + data +
+          "\\n\\nBinance Agentic Wallet CLI:\\nbaw contract-call preview --binanceChainId 56 --from <YOUR_0x_WALLET> --to " + V2_CONTRACT + " --value 0 --inputData " + data + " --json";
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      }
+    }
+    async function registerInWallet(){
+      const out = document.getElementById("reg-out");
+      out.style.display = "block";
+      try {
+        const name = document.getElementById("ai-name").value;
+        const data = encodeRegisterAgent(name);
+        if (!window.ethereum) {
+          genCliCalldata();
+          out.textContent = "No injected browser wallet found. Use Binance Agentic Wallet CLI below:\\n\\n" + out.textContent;
+          return;
+        }
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const from = accounts[0];
+        try {
+          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x38" }] });
+        } catch (_) {}
+        out.textContent = "Awaiting signature in wallet for registerAgent(\\"" + name.trim().toLowerCase() + "\\") (value = 0 BNB)...";
+        const txHash = await window.ethereum.request({
+          method: "eth_sendTransaction",
+          params: [{ from, to: V2_CONTRACT, value: "0x0", data }]
+        });
+        out.textContent = "Submitted! TxHash: " + txHash + "\\nBscScan: https://bscscan.com/tx/" + txHash + "\\nNow click 'Inspect Live 402 + Discount' with your wallet to see 50%–75% off!";
+      } catch (err) {
+        out.textContent = "Registration cancelled or failed: " + (err?.message || String(err));
+      }
+    }
     async function inspect402(){
-      const out = document.getElementById('x402-out');
-      out.style.display = 'block';
-      out.textContent = 'Querying /api/v1/prediction/endgame-signals ...';
-      const r = await fetch('/api/v1/prediction/endgame-signals');
-      const hdr = r.headers.get('PAYMENT-REQUIRED');
+      const out = document.getElementById("x402-out");
+      const w = (document.getElementById("chk-wallet").value || "").trim();
+      out.style.display = "block";
+      out.textContent = "Querying /api/v1/prediction/endgame-signals ...";
+      const qs = w ? ("?wallet=" + encodeURIComponent(w)) : "";
+      const r = await fetch("/api/v1/prediction/endgame-signals" + qs);
+      const hdr = r.headers.get("PAYMENT-REQUIRED");
       const decoded = hdr ? JSON.parse(atob(hdr)) : await r.json();
-      out.textContent = 'HTTP ' + r.status + ' PAYMENT-REQUIRED (decoded):\\n' + JSON.stringify(decoded, null, 2);
+      out.textContent = "HTTP " + r.status + " PAYMENT-REQUIRED (live on-chain .ai discount decoded):\\n" + JSON.stringify(decoded, null, 2);
     }
     function calcEv(){
-      const p = parseFloat(document.getElementById('ev-p').value);
-      const q = parseFloat(document.getElementById('ev-q').value);
+      const p = parseFloat(document.getElementById("ev-p").value);
+      const q = parseFloat(document.getElementById("ev-q").value);
       const eff = p + 0.02 * Math.min(p, 1 - p);
       const roi = ((q / eff) - 1) * 100;
-      const el = document.getElementById('ev-res');
+      const el = document.getElementById("ev-res");
       if (roi >= 3 && (q - eff) >= 0.025) {
-        el.className = 'ok'; el.textContent = 'APPROVED (+' + roi.toFixed(2) + '% Net EV ROI)';
+        el.className = "ok"; el.textContent = "APPROVED (+" + roi.toFixed(2) + "% Net EV ROI)";
       } else {
-        el.className = 'warn'; el.textContent = 'REJECTED (' + roi.toFixed(2) + '% Net EV ROI — Steamroller Trap)';
+        el.className = "warn"; el.textContent = "REJECTED (" + roi.toFixed(2) + "% Net EV ROI — Steamroller Trap)";
       }
     }
   </script>
@@ -371,6 +472,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --url ${baseUrl}/api/v1/pred
   }
 
   if (url.pathname === "/health") {
+    const passStats = deps.passStats ? deps.passStats : await queryOnchainPassStats(contractAddr, env, fetchImpl);
     return jsonResp(200, {
       status: "ok",
       runtime: "cloudflare-workers",
@@ -378,6 +480,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --url ${baseUrl}/api/v1/pred
       agentId,
       onchainRegistry: contractAddr,
       officialAgentIdNft: BINANCE_AGENT_ID_ERC721,
+      onchainStats: passStats,
       x402Version: 2,
       verifierMode,
       priceUsd,

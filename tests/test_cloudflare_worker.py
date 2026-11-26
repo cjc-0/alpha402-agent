@@ -24,16 +24,17 @@ const env = {{
 const deps = {{
   ledgerSnapshot: {{ high_water_mark: 50.06, pools: {{ a: 50.06 }} }},
   signalsSnapshot: {{ scanned_at: "2026-11-26T16:00:00Z", signals: [{{ tokenId: "t1", orderbook_eval: {{ qualified: true }} }}] }},
+  passStats: {{ totalAgents: 7, totalSignals: 3 }},
   discountLookup: async (w) => (w.toLowerCase().startsWith("0xa6bc") ? 5000 : 0),
 }};
 
 const rRoot = await handleRequest(new Request("https://alpha402.workers.dev/"), env, deps);
 const html = await rRoot.text();
-if (rRoot.status !== 200 || !html.includes("AgentGuard Alpha402")) throw new Error("root_failed");
+if (rRoot.status !== 200 || !html.includes("AgentGuard Alpha402") || !html.includes("7 agents") || !html.includes("registerInWallet")) throw new Error("root_failed");
 
 const rHealth = await handleRequest(new Request("https://alpha402.workers.dev/health"), env, deps);
 const health = await rHealth.json();
-if (health.runtime !== "cloudflare-workers") throw new Error("health_failed");
+if (health.runtime !== "cloudflare-workers" || health.onchainStats?.totalAgents !== 7) throw new Error("health_failed");
 
 const r402 = await handleRequest(
   new Request("https://alpha402.workers.dev/api/v1/prediction/endgame-signals", {{
