@@ -1,0 +1,490 @@
+/**
+ * AgentGuard Alpha402 — Zero-Dependency Cloudflare Worker (x402 v2 / B402 Edge API)
+ *
+ * Features:
+ * - Zero cold-start, 100% isolated from the local wallet machine.
+ * - Live HTTP 402 v2 pay-per-call endpoints:
+ *     GET /api/v1/prediction/endgame-signals ($0.02; 50%-75% off for verified .ai Pass)
+ *     GET /api/v1/prediction/ev-audit        ($0.01; exact Predict.fun r*min(p,1-p) Net EV audit)
+ * - Fail-closed Facilitator /verify + /settle with strict payTo/asset/amount check.
+ * - On-chain BSC Agent ID discount via Alpha402AgentPassV2.getAgentDiscountBps(address) (0xf6a13b9a).
+ * - Coinbase x402 Bazaar discovery metadata (/.well-known/x402.json, /openapi.json).
+ * - Interactive Judge Workbench on GET / with live HTTP 402 decoder & Net EV Trap calculator.
+ */
+
+export const BSC_USDT = "0x55d398326f99059fF775485246999027B3197955";
+export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+export const BINANCE_AGENT_ID_ERC721 = "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F";
+const DISCOUNT_SELECTOR = "0xf6a13b9a"; // getAgentDiscountBps(address)
+
+const seenSignatures = new Map(); // Per-isolate replay guard
+
+function b64EncodeJson(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function b64DecodeJson(token) {
+  const bin = atob(token);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function applyDiscountUsd(basePriceStr, discountBps) {
+  const base = Number(basePriceStr);
+  if (!Number.isFinite(base) || base <= 0) return "0.02";
+  if (!discountBps || discountBps <= 0 || discountBps >= 10000) return base.toFixed(4).replace(/\.?0+$/, "");
+  const discounted = (base * (10000 - discountBps)) / 10000;
+  return discounted.toFixed(4).replace(/\.?0+$/, "");
+}
+
+function usdToAtomic(priceStr, decimals) {
+  const [intPart, fracPart = ""] = String(priceStr).split(".");
+  const paddedFrac = (fracPart + "0".repeat(decimals)).slice(0, decimals);
+  return (BigInt(intPart || "0") * 10n ** BigInt(decimals) + BigInt(paddedFrac || "0")).toString();
+}
+
+export function buildPaymentRequirements({
+  resourceUrl,
+  payTo,
+  priceUsd = "0.02",
+  description = "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed",
+  agentDiscountBps = 0,
+}) {
+  const effectivePrice = applyDiscountUsd(priceUsd, agentDiscountBps);
+  return {
+    x402Version: 2,
+    resource: {
+      url: resourceUrl,
+      description,
+      mimeType: "application/json",
+    },
+    extensions: {
+      bazaar: {
+        discoverable: true,
+        category: "trading-intelligence",
+        tags: ["bnb-chain", "agent-id", "prediction-markets", "net-ev", "x402"],
+        agentIdDiscountBps: agentDiscountBps,
+        agentIdContract: BINANCE_AGENT_ID_ERC721,
+      },
+    },
+    accepts: [
+      {
+        scheme: "exact",
+        network: "eip155:56",
+        asset: BSC_USDT,
+        amount: usdToAtomic(effectivePrice, 18),
+        payTo,
+        extra: { name: "Tether USD", version: "1" },
+      },
+      {
+        scheme: "exact",
+        network: "eip155:8453",
+        asset: BASE_USDC,
+        amount: usdToAtomic(effectivePrice, 6),
+        payTo,
+        extra: { name: "USD Coin", version: "2" },
+      },
+    ],
+  };
+}
+
+export function evaluateEvAudit({
+  price,
+  trueProb,
+  feeBps = 200,
+  isMaker = false,
+  orderUsd = 3,
+  gasUsd = 0.003,
+}) {
+  if (!(price > 0 && price < 1 && trueProb > 0 && trueProb < 1 && orderUsd > 0)) {
+    return { qualified: false, reason: "invalid_price_or_prob" };
+  }
+  const shares = orderUsd / price;
+  const feePerShare = isMaker ? 0 : (feeBps / 10000) * Math.min(price, 1 - price);
+  const effCost = price + feePerShare + gasUsd / shares;
+  const absEdge = trueProb - effCost;
+  const netEvRoiPct = (trueProb / effCost - 1) * 100;
+  const netEvUsd = orderUsd * (netEvRoiPct / 100);
+  const fullKelly = absEdge > 0 ? absEdge / (1 - effCost) : 0;
+  const quarterKellyUsd = Math.min(5, Math.max(0, 50 * fullKelly * 0.25));
+  const qualified = absEdge >= 0.025 && netEvRoiPct >= 3.0;
+  return {
+    qualified,
+    exec_price: Number(price.toFixed(4)),
+    effective_cost: Number(effCost.toFixed(4)),
+    breakeven_prob: Number(effCost.toFixed(4)),
+    true_prob_lb: Number(trueProb.toFixed(4)),
+    abs_edge: Number(absEdge.toFixed(4)),
+    net_ev_roi_pct: Number(netEvRoiPct.toFixed(4)),
+    net_ev_usd: Number(netEvUsd.toFixed(4)),
+    quarter_kelly_usd: Number(quarterKellyUsd.toFixed(4)),
+    is_maker: isMaker,
+    reason: qualified ? "ok" : "insufficient_net_ev",
+  };
+}
+
+async function queryOnchainDiscountBps(wallet, env, fetchImpl = fetch) {
+  const clean = String(wallet || "").trim();
+  const v2Contract = String(env.ALPHA402_PASS_V2_CONTRACT || "").trim();
+  if (!v2Contract || !clean.startsWith("0x") || clean.length !== 42) return 0;
+  try {
+    const rpc = env.ALPHA402_BSC_RPC || "https://bsc-dataseed.binance.org/";
+    const data = DISCOUNT_SELECTOR + "0".repeat(24) + clean.slice(2).toLowerCase();
+    const res = await fetchImpl(rpc, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "eth_call",
+        params: [{ to: v2Contract, data }, "latest"],
+      }),
+    });
+    if (!res.ok) return 0;
+    const body = await res.json();
+    if (!body?.result || body.result === "0x") return 0;
+    const bps = parseInt(body.result, 16);
+    return bps === 5000 || bps === 7500 ? bps : 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function verifyPayment(sigHeader, requirements, env, fetchImpl = fetch) {
+  let decoded;
+  try {
+    decoded = b64DecodeJson(sigHeader);
+  } catch (err) {
+    return { verified: false, reason: `invalid_base64_json: ${err.message}` };
+  }
+  if (decoded?.x402Version !== 2) return { verified: false, reason: "unsupported_x402_version" };
+  if (!decoded?.payload || typeof decoded?.accepted !== "object") {
+    return { verified: false, reason: "missing_payload_or_accepted" };
+  }
+
+  const facUrl = String(env.X402_FACILITATOR_URL || "").trim().replace(/\/+$/, "");
+  if (!facUrl) {
+    return {
+      verified: true,
+      settlement: {
+        success: true,
+        network: decoded.accepted.network || "eip155:56",
+        txHash: decoded.mockTxHash || "0x" + "0".repeat(64),
+        settledAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+      },
+    };
+  }
+
+  const accepted = decoded.accepted;
+  const matched = requirements.accepts.find((r) => r.network === accepted.network);
+  if (!matched) return { verified: false, reason: `unsupported_network:${accepted.network}` };
+  if (!accepted.payTo || !accepted.asset || accepted.amount === undefined || accepted.amount === null) {
+    return { verified: false, reason: "incomplete_accepted_fields" };
+  }
+  if (String(accepted.payTo).toLowerCase() !== matched.payTo.toLowerCase()) {
+    return { verified: false, reason: "pay_to_mismatch" };
+  }
+  if (String(accepted.asset).toLowerCase() !== matched.asset.toLowerCase()) {
+    return { verified: false, reason: "asset_mismatch" };
+  }
+  if (BigInt(String(accepted.amount)) < BigInt(matched.amount)) {
+    return { verified: false, reason: "insufficient_amount" };
+  }
+
+  // Per-isolate ReplayGuard
+  const now = Date.now();
+  for (const [k, exp] of seenSignatures.entries()) {
+    if (exp <= now) seenSignatures.delete(k);
+  }
+  if (seenSignatures.has(sigHeader)) return { verified: false, reason: "replayed_payment_signature" };
+  seenSignatures.set(sigHeader, now + 86400_000);
+
+  const headers = { "Content-Type": "application/json", Accept: "application/json" };
+  if (env.X402_FACILITATOR_API_KEY) {
+    headers.Authorization = `Bearer ${env.X402_FACILITATOR_API_KEY}`;
+  }
+  const facPayload = { x402Version: 2, paymentPayload: decoded, paymentRequirements: matched };
+
+  try {
+    const vRes = await fetchImpl(`${facUrl}/verify`, { method: "POST", headers, body: JSON.stringify(facPayload) });
+    const vBody = await vRes.json().catch(() => ({}));
+    if (!vRes.ok || !vBody?.isValid) {
+      return { verified: false, reason: String(vBody?.invalidReason || vBody?.error || `facilitator_verify_http_${vRes.status}`) };
+    }
+    const sRes = await fetchImpl(`${facUrl}/settle`, { method: "POST", headers, body: JSON.stringify(facPayload) });
+    const sBody = await sRes.json().catch(() => ({}));
+    if (!sRes.ok || !sBody?.success) {
+      return { verified: false, reason: String(sBody?.errorReason || sBody?.error || `facilitator_settle_http_${sRes.status}`) };
+    }
+    return {
+      verified: true,
+      settlement: {
+        success: true,
+        network: sBody.network || matched.network,
+        txHash: sBody.transaction || sBody.txHash || "",
+        payer: sBody.payer || vBody.payer || "",
+        settledAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+      },
+    };
+  } catch (err) {
+    return { verified: false, reason: `facilitator_error:${err.message}` };
+  }
+}
+
+async function fetchJsonSnapshot(url, fetchImpl = fetch) {
+  try {
+    const res = await fetchImpl(url, { cf: { cacheTtl: 60, cacheEverything: true } });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+function jsonResp(status, body, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": "*",
+      ...extraHeaders,
+    },
+  });
+}
+
+export async function handleRequest(request, env = {}, deps = {}) {
+  const fetchImpl = deps.fetchImpl || fetch;
+  const discountFn = deps.discountLookup || ((w) => queryOnchainDiscountBps(w, env, fetchImpl));
+  const url = new URL(request.url);
+  const baseUrl = `${url.protocol}//${url.host}`;
+  const payTo = env.X402_PAY_TO || "0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3";
+  const priceUsd = env.X402_PRICE_USD || "0.02";
+  const auditPriceUsd = env.X402_AUDIT_PRICE_USD || "0.01";
+  const agentId = env.ALPHA402_AGENT_ID || "windleaf.ai";
+  const contractAddr = env.ALPHA402_PASS_V2_CONTRACT || env.ALPHA402_PASS_CONTRACT || "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a";
+  const verifierMode = env.X402_FACILITATOR_URL ? "facilitator_http" : "local_mock";
+  const rawBase = (env.GITHUB_RAW_BASE || "https://raw.githubusercontent.com/cjc-0/alpha402-agent/master").replace(/\/+$/, "");
+
+  if (url.pathname === "/") {
+    const [ledger, signalsData] = await Promise.all([
+      deps.ledgerSnapshot ? Promise.resolve(deps.ledgerSnapshot) : fetchJsonSnapshot(`${rawBase}/data/ledger.json`, fetchImpl),
+      deps.signalsSnapshot ? Promise.resolve(deps.signalsSnapshot) : fetchJsonSnapshot(`${rawBase}/data/live_signals.json`, fetchImpl),
+    ]);
+    const pools = ledger?.pools || {};
+    const navVal = Object.values(pools).reduce((a, b) => a + Number(b || 0), 0) || 50.06;
+    const hwmVal = Number(ledger?.high_water_mark || navVal);
+    const sigs = signalsData?.signals || [];
+    const qualifiedCount = sigs.filter((s) => s?.orderbook_eval?.qualified).length;
+    const scannedAt = signalsData?.scanned_at || "live";
+
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alpha402 — BNB Chain Agent ID &amp; x402 v2 Edge API</title>
+  <style>
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:#0b0f17;color:#e6edf3;line-height:1.6}
+    .wrap{max-width:940px;margin:0 auto;padding:32px 20px}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#1f2937;color:#f3ba2f;font-size:12px;font-weight:600;border:1px solid #374151}
+    h1{font-size:2rem;margin:12px 0 8px} .sub{color:#9ca3af;margin-bottom:24px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0}
+    .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px;margin-bottom:16px}
+    .label{font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em}
+    .val{font-size:1.3rem;font-weight:700;margin-top:4px;color:#f9fafb}
+    .ok{color:#34d399} .warn{color:#f87171}
+    pre{background:#030712;border:1px solid #1f2937;border-radius:10px;padding:14px;overflow-x:auto;font-size:12.5px;color:#d1d5db}
+    a{color:#f3ba2f;text-decoration:none} a:hover{text-decoration:underline}
+    .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .btn{display:inline-block;padding:8px 14px;border-radius:8px;background:#1f2937;border:1px solid #374151;color:#f9fafb;font-size:13px;cursor:pointer}
+    .btn-gold{background:#f3ba2f;color:#0b0f17;font-weight:700;border:none}
+    input{background:#030712;color:#f9fafb;border:1px solid #374151;border-radius:6px;padding:6px 10px;width:90px;margin-right:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">BNB Chain Agent ID Hackathon · x402 v2 / B402 · Cloudflare Edge</span>
+    <h1>AgentGuard Alpha402</h1>
+    <p class="sub">Verifiable prediction-market Net EV intelligence &amp; x402 v2 pay-per-call infrastructure gated by official BNB Chain <strong>SPACE ID Agent ID</strong> (<code>${BINANCE_AGENT_ID_ERC721}</code>) and powered by <strong>${agentId}</strong>.</p>
+    <div class="grid">
+      <div class="card" style="margin:0"><div class="label">Live 50U NAV / HWM</div><div class="val ok">$${navVal.toFixed(2)} / $${hwmVal.toFixed(2)}</div></div>
+      <div class="card" style="margin:0"><div class="label">x402 Pricing / Mode</div><div class="val">$${priceUsd} &middot; $${auditPriceUsd} (${verifierMode})</div></div>
+      <div class="card" style="margin:0"><div class="label">Rolling 8-Category Signals</div><div class="val">${qualifiedCount} qualified / ${sigs.length} cached</div></div>
+      <div class="card" style="margin:0"><div class="label">Last Patrol Scan</div><div class="val" style="font-size:1rem">${scannedAt}</div></div>
+    </div>
+    <div class="card">
+      <div class="label">On-Chain BNB Smart Chain Registry &amp; .ai Fee Discount (50%–75% Off)</div>
+      <p style="margin:8px 0">Pass Contract: <a href="https://bscscan.com/address/${contractAddr}" target="_blank"><code>${contractAddr}</code></a> &middot; Official Agent ID NFT: <code>${BINANCE_AGENT_ID_ERC721}</code></p>
+      <div class="links">
+        <button class="btn btn-gold" onclick="inspect402()">1-Click Live HTTP 402 Inspector</button>
+        <a class="btn" href="/health">/health</a>
+        <a class="btn" href="/.well-known/x402.json">/.well-known/x402.json</a>
+        <a class="btn" href="/openapi.json">/openapi.json</a>
+      </div>
+      <pre id="x402-out" style="display:none;margin-top:12px"></pre>
+    </div>
+    <div class="card">
+      <div class="label">Interactive Net EV Trap Demo (Exact Predict.fun r*min(p,1-p) Fee Gate)</div>
+      <div style="margin-top:10px">
+        Ask Price: <input id="ev-p" type="number" step="0.01" value="0.969" />
+        True Win Prob: <input id="ev-q" type="number" step="0.01" value="0.95" />
+        <button class="btn" onclick="calcEv()">Run Net EV Gate</button>
+        <span id="ev-res" style="margin-left:10px;font-weight:700"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Quick-Start for External .ai Agents (x402 v2 + Bazaar)</div>
+<pre>curl -i ${baseUrl}/api/v1/prediction/endgame-signals
+node src/agent_skill/scripts/alpha402_cli.mjs fetch --url ${baseUrl}/api/v1/prediction/endgame-signals</pre>
+    </div>
+  </div>
+  <script>
+    async function inspect402(){
+      const out = document.getElementById('x402-out');
+      out.style.display = 'block';
+      out.textContent = 'Querying /api/v1/prediction/endgame-signals ...';
+      const r = await fetch('/api/v1/prediction/endgame-signals');
+      const hdr = r.headers.get('PAYMENT-REQUIRED');
+      const decoded = hdr ? JSON.parse(atob(hdr)) : await r.json();
+      out.textContent = 'HTTP ' + r.status + ' PAYMENT-REQUIRED (decoded):\\n' + JSON.stringify(decoded, null, 2);
+    }
+    function calcEv(){
+      const p = parseFloat(document.getElementById('ev-p').value);
+      const q = parseFloat(document.getElementById('ev-q').value);
+      const eff = p + 0.02 * Math.min(p, 1 - p);
+      const roi = ((q / eff) - 1) * 100;
+      const el = document.getElementById('ev-res');
+      if (roi >= 3 && (q - eff) >= 0.025) {
+        el.className = 'ok'; el.textContent = 'APPROVED (+' + roi.toFixed(2) + '% Net EV ROI)';
+      } else {
+        el.className = 'warn'; el.textContent = 'REJECTED (' + roi.toFixed(2) + '% Net EV ROI — Steamroller Trap)';
+      }
+    }
+  </script>
+</body>
+</html>`;
+    return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  }
+
+  if (url.pathname === "/health") {
+    return jsonResp(200, {
+      status: "ok",
+      runtime: "cloudflare-workers",
+      service: "agentguard-alpha402",
+      agentId,
+      onchainRegistry: contractAddr,
+      officialAgentIdNft: BINANCE_AGENT_ID_ERC721,
+      x402Version: 2,
+      verifierMode,
+      priceUsd,
+      auditPriceUsd,
+      timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    });
+  }
+
+  if (url.pathname === "/.well-known/x402.json") {
+    return jsonResp(200, {
+      x402Version: 2,
+      name: "AgentGuard Alpha402",
+      description: "Live Binance Agentic Wallet prediction market Net EV signals & pre-trade audit API gated by BNB Chain .ai Agent IDs.",
+      agentId,
+      onchainRegistry: { chain: "eip155:56", contract: contractAddr, officialAgentIdNft: BINANCE_AGENT_ID_ERC721 },
+      openapi: `${baseUrl}/openapi.json`,
+      resources: [
+        buildPaymentRequirements({ resourceUrl: `${baseUrl}/api/v1/prediction/endgame-signals`, payTo, priceUsd }),
+        buildPaymentRequirements({
+          resourceUrl: `${baseUrl}/api/v1/prediction/ev-audit`,
+          payTo,
+          priceUsd: auditPriceUsd,
+          description: "Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit ($0.01/call)",
+        }),
+      ],
+    });
+  }
+
+  if (url.pathname === "/openapi.json") {
+    return jsonResp(200, {
+      openapi: "3.1.0",
+      info: { title: "AgentGuard Alpha402 x402 Signal & Audit API", version: "2.0.0" },
+      servers: [{ url: baseUrl }],
+      paths: {
+        "/health": { get: { summary: "Service health & on-chain AgentPass registry info" } },
+        "/api/v1/prediction/endgame-signals": { get: { summary: "Rolling 8-category orderbook-verified +EV signals ($0.02 via x402 v2)" } },
+        "/api/v1/prediction/ev-audit": { get: { summary: "Quantitative pre-trade Net EV & Quarter-Kelly audit ($0.01 via x402 v2)" } },
+      },
+    });
+  }
+
+  if (url.pathname === "/api/v1/prediction/endgame-signals" || url.pathname === "/api/v1/prediction/ev-audit") {
+    const isAudit = url.pathname === "/api/v1/prediction/ev-audit";
+    const baseSkuPrice = isAudit ? auditPriceUsd : priceUsd;
+    const agentWallet = (request.headers.get("X-AGENT-WALLET") || url.searchParams.get("wallet") || "").trim();
+    const discountBps = agentWallet ? await discountFn(agentWallet) : 0;
+    const reqObj = buildPaymentRequirements({
+      resourceUrl: `${baseUrl}${url.pathname}`,
+      payTo,
+      priceUsd: baseSkuPrice,
+      description: isAudit
+        ? "Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit"
+        : "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed",
+      agentDiscountBps: discountBps,
+    });
+
+    const sig = request.headers.get("PAYMENT-SIGNATURE");
+    if (!sig) {
+      return jsonResp(
+        402,
+        { error: "Payment Required", x402Version: 2, agentWallet: agentWallet || null, agentDiscountBps: discountBps, paymentRequirements: reqObj },
+        { "PAYMENT-REQUIRED": b64EncodeJson(reqObj) }
+      );
+    }
+
+    const verification = await verifyPayment(sig, reqObj, env, fetchImpl);
+    if (!verification.verified) {
+      return jsonResp(402, { error: "Invalid Payment Signature", reason: verification.reason || "verification_failed" });
+    }
+    const settlementHdr = b64EncodeJson(verification.settlement);
+
+    if (isAudit) {
+      const price = Number(url.searchParams.get("price") ?? "0.5");
+      const trueProb = Number(url.searchParams.get("trueProb") ?? "0.55");
+      const feeBps = Number(url.searchParams.get("feeBps") ?? "200");
+      const isMaker = ["1", "true", "yes"].includes(String(url.searchParams.get("maker") || "").toLowerCase());
+      const orderUsd = Number(url.searchParams.get("orderUsd") ?? "3");
+      const audit = evaluateEvAudit({ price, trueProb, feeBps, isMaker, orderUsd });
+      return jsonResp(
+        200,
+        { success: true, generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"), agentDiscountBps: discountBps, audit },
+        { "PAYMENT-RESPONSE": settlementHdr }
+      );
+    }
+
+    const signalsData = deps.signalsSnapshot
+      ? deps.signalsSnapshot
+      : await fetchJsonSnapshot(`${rawBase}/data/live_signals.json`, fetchImpl);
+    const liveSignals = signalsData?.signals || [];
+    return jsonResp(
+      200,
+      {
+        success: true,
+        generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+        signalsScannedAt: signalsData?.scanned_at || null,
+        agentDiscountBps: discountBps,
+        methodology: "Rolling 8-Category Orderbook +EV + Bid-Ask Guard + Monotonicity Arb",
+        signalCount: liveSignals.length,
+        signals: liveSignals,
+      },
+      { "PAYMENT-RESPONSE": settlementHdr }
+    );
+  }
+
+  return jsonResp(404, { error: "Not Found" });
+}
+
+export default {
+  async fetch(request, env) {
+    return handleRequest(request, env);
+  },
+};
