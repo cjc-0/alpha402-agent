@@ -42,7 +42,7 @@ class TestSessionBootstrapHook(unittest.TestCase):
         self.assertEqual(len(out["injectSteps"]), 1)
         msg = out["injectSteps"][0]["systemMessage"]["systemMessage"]
         self.assertIn("50U AI-Leader", msg)
-        self.assertIn("T01", msg)
+        self.assertIn("未完成 Backlog 作战队列", msg)
         self.assertIn("notify_wechat.py", msg)
 
 

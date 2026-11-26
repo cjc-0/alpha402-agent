@@ -13,8 +13,12 @@ An open-source, risk-first autonomous trading and **x402 / B402** monetization f
    - Detects End-Game Discount (`<= 7d` expiry) and Binary Rebalance (`YES + NO < $1`) with One-Leg Fill depth protection.
 3. **x402 v2 / B402 Paid Signal Server ([src/x402_server/server.py](./src/x402_server/server.py))**
    - Zero-dependency HTTP 402 v2 server monetizing live prediction signals at `$0.02/call` on BSC (`USDT`) and Base (`USDC`).
+   - Production fail-closed Facilitator `/verify` + `/settle` integration, strict `payTo/asset/amount` enforcement, `ReplayGuard`, and isolated cloud deploy configs ([src/x402_server/deploy/](./src/x402_server/deploy/)).
 4. **BNB Chain Agent ID On-Chain Pass ([src/contracts/Alpha402AgentPass.sol](./src/contracts/Alpha402AgentPass.sol))**
    - Non-custodial, zero-fund-risk Solidity registry allowing `.ai` Agent ID wallets to register, check in, and commit verifiable Net EV signal hashes on-chain.
+   - Deterministic `solc 0.8.24` CREATE2 build & safe preview helpers ([scripts/compile_contract.mjs](./scripts/compile_contract.mjs), [scripts/deploy_contract_preview.py](./scripts/deploy_contract_preview.py)).
+5. **Companion AI Agent Skill ([src/agent_skill/](./src/agent_skill/SKILL.md))**
+   - Plug-and-play Node CLI enabling any external Agent to consume Alpha402 signals via `baw x402-payment`.
 
 ## Directory Layout
 

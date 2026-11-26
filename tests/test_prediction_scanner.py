@@ -103,6 +103,33 @@ class TestPredictionScanner(unittest.TestCase):
         self.assertEqual(pairs[0]["marketId"], 2001)
         self.assertAlmostEqual(pairs[0]["indicativeSum"], 0.96, places=4)
 
+    def test_extract_event_radar_candidates(self) -> None:
+        now = 1_700_000_000_000
+        topics = [
+            {
+                "marketTopicId": 3001,
+                "title": "Macro Rate Decision",
+                "endDate": now + 5 * 86400 * 1000,
+                "l1Categories": ["economy"],
+                "markets": [
+                    {
+                        "marketId": 4001,
+                        "question": "Will Fed hold rates?",
+                        "tradingStatus": "OPEN",
+                        "liquidity": 25000,
+                        "outcomes": [
+                            {"name": "Yes", "tokenId": "r1", "price": 0.78},
+                            {"name": "No", "tokenId": "r2", "price": 0.22},
+                        ],
+                    }
+                ],
+            }
+        ]
+        radar = scanner.extract_event_radar_candidates(topics, now_ms=now)
+        self.assertEqual(len(radar), 1)
+        self.assertEqual(radar[0]["outcome"], "Yes")
+        self.assertAlmostEqual(radar[0]["indicativePrice"], 0.78, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

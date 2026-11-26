@@ -259,6 +259,57 @@ def extract_endgame_candidates(
     return candidates
 
 
+def extract_event_radar_candidates(
+    topics: list[dict[str, Any]],
+    *,
+    now_ms: int | None = None,
+    max_days: Decimal = Decimal("14"),
+    min_liquidity_usd: float = 10000.0,
+) -> list[dict[str, Any]]:
+    """Surface high-liquidity mid-probability outcomes [0.65, 0.88) for news/info-edge research."""
+    now = now_ms if now_ms is not None else int(time.time() * 1000)
+    radar: list[dict[str, Any]] = []
+
+    for topic in topics:
+        end_ms = topic.get("endDate")
+        if not end_ms or end_ms <= now:
+            continue
+        days_rem = d(end_ms - now) / d(86400 * 1000)
+        if days_rem <= 0 or days_rem > max_days:
+            continue
+
+        topic_id = topic.get("marketTopicId")
+        for m in topic.get("markets") or []:
+            if m.get("tradingStatus") != "OPEN":
+                continue
+            liq = float(m.get("liquidity") or 0)
+            if liq < min_liquidity_usd:
+                continue
+            for o in m.get("outcomes") or []:
+                p = o.get("price")
+                if p is None:
+                    continue
+                pd = d(p)
+                if Decimal("0.65") <= pd < Decimal("0.88"):
+                    radar.append(
+                        {
+                            "marketTopicId": topic_id,
+                            "marketId": m.get("marketId"),
+                            "topicTitle": topic.get("title"),
+                            "question": m.get("question"),
+                            "outcome": o.get("name"),
+                            "tokenId": o.get("tokenId"),
+                            "indicativePrice": float(pd),
+                            "liquidityUsd": round(liq, 2),
+                            "daysRemaining": float(q4(days_rem)),
+                            "categories": topic.get("l1Categories") or [],
+                        }
+                    )
+
+    radar.sort(key=lambda x: (-x["liquidityUsd"], x["daysRemaining"]))
+    return radar[:8]
+
+
 def extract_binary_rebalance_candidates(
     topics: list[dict[str, Any]],
     *,
@@ -419,6 +470,7 @@ def main() -> int:
         signals = enrich_with_orderbook(cands, max_checks=6)
         rebal_cands = extract_binary_rebalance_candidates(result["markets"])
         rebal_signals = enrich_binary_rebalance(rebal_cands, max_checks=4)
+        event_radar = extract_event_radar_candidates(result["markets"])
         payload = {
             "scanned_at": result["scanned_at"],
             "category": args.category or "all",
@@ -427,6 +479,8 @@ def main() -> int:
             "signals": signals,
             "rebalance_candidates_found": len(rebal_cands),
             "rebalance_signals": rebal_signals,
+            "event_radar_count": len(event_radar),
+            "event_radar": event_radar,
         }
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)

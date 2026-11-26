@@ -24,7 +24,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 NOTIFY_STATE_PATH = ARTIFACTS_DIR / "notify_state.json"
 ALERT_COOLDOWN_SECONDS = 4 * 3600  # 4 hours dedupe window for repeated identical alerts
-SCAN_CATEGORIES = ["sports", "tech", "economy", "politics"]
+SCAN_CATEGORIES = ["sports", "tech", "economy", "politics", "crypto"]
 
 
 def run_cmd(cmd: list[str], timeout: int = 45) -> dict[str, Any]:
@@ -124,7 +124,7 @@ def main() -> int:
                 "--category",
                 category,
                 "--limit",
-                "12",
+                "25",
                 "--enrich",
             ],
             timeout=60,

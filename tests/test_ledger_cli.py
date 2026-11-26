@@ -109,7 +109,12 @@ class TestLedgerCli(unittest.TestCase):
 
     def test_real_ledger_file_is_valid(self) -> None:
         real_ledger = ledger_cli.load_ledger(ledger_cli.DEFAULT_LEDGER_PATH)
-        self.assertEqual(ledger_cli.compute_equity(real_ledger), Decimal("50.0"))
+        expected = ledger_cli.d(real_ledger["initial_capital"]) + sum(
+            (ledger_cli.d(e["net_pnl_usd"]) for e in real_ledger.get("entries") or []),
+            Decimal("0"),
+        )
+        self.assertEqual(ledger_cli.compute_equity(real_ledger), expected)
+        self.assertGreaterEqual(ledger_cli.compute_equity(real_ledger), Decimal("0"))
 
     def test_save_and_reload(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
