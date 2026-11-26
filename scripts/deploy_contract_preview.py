@@ -9,6 +9,7 @@ Strictly enforces AGENTS.md Section 5.4 & external-sign.md:
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import sys
@@ -16,7 +17,6 @@ from pathlib import Path
 from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-BUILD_PATH = PROJECT_ROOT / "artifacts" / "Alpha402AgentPass.build.json"
 DEFAULT_WALLET = "0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3"
 
 
@@ -36,12 +36,21 @@ def run_baw(args: list[str]) -> dict[str, Any]:
 
 
 def main() -> int:
-    if not BUILD_PATH.exists():
+    parser = argparse.ArgumentParser(description="Safe read-only contract-call preview helper")
+    parser.add_argument(
+        "--contract",
+        default="Alpha402AgentPassV2",
+        help="Compiled contract name under artifacts/<name>.build.json",
+    )
+    args = parser.parse_args()
+    build_path = PROJECT_ROOT / "artifacts" / f"{args.contract}.build.json"
+
+    if not build_path.exists():
         print(
             json.dumps(
                 {
                     "success": False,
-                    "error": f"Missing build artifact: {BUILD_PATH}. Run scripts/compile_contract.mjs first.",
+                    "error": f"Missing build artifact: {build_path}. Run scripts/compile_contract.mjs {args.contract} first.",
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -90,7 +99,7 @@ def main() -> int:
         return 3
 
     # Step 2: Load compiled CREATE2 payload
-    build = json.loads(BUILD_PATH.read_text(encoding="utf-8"))
+    build = json.loads(build_path.read_text(encoding="utf-8"))
     deployer = build["create2Deployer"]
     calldata = build["create2Calldata"]
 

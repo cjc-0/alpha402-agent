@@ -94,13 +94,63 @@ class TestX402Server(unittest.TestCase):
             manifest = json.loads(resp.read().decode("utf-8"))
             self.assertEqual(manifest["x402Version"], 2)
             self.assertEqual(manifest["onchainRegistry"]["contract"], "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a")
-            self.assertEqual(len(manifest["resources"]), 1)
+            self.assertEqual(len(manifest["resources"]), 2)
+            self.assertTrue(manifest["resources"][0]["extensions"]["bazaar"]["discoverable"])
 
         with urlopen(f"http://127.0.0.1:{self.port}/openapi.json") as resp:
             self.assertEqual(resp.status, 200)
             spec = json.loads(resp.read().decode("utf-8"))
             self.assertEqual(spec["openapi"], "3.1.0")
             self.assertIn("/api/v1/prediction/endgame-signals", spec["paths"])
+            self.assertIn("/api/v1/prediction/ev-audit", spec["paths"])
+
+    def test_ev_audit_paid_sku_and_onchain_agent_discount(self) -> None:
+        # Spin up a server with mocked 50% (5000 bps) verified .ai Agent ID discount
+        srv = x402_server.create_server(
+            host="127.0.0.1",
+            port=0,
+            pay_to="0x1111111111111111111111111111111111111111",
+            price_usd="0.02",
+            discount_lookup=lambda w: 5000 if w.lower().startswith("0xa6bc") else 0,
+        )
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            # 1. Unpaid request from verified .ai wallet gets 50% off ($0.01 instead of $0.02)
+            req = Request(
+                f"http://127.0.0.1:{port}/api/v1/prediction/endgame-signals",
+                headers={"X-AGENT-WALLET": "0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3"},
+            )
+            with self.assertRaises(HTTPError) as ctx:
+                urlopen(req)
+            self.assertEqual(ctx.exception.code, 402)
+            decoded = x402_server.b64_decode_json(ctx.exception.headers.get("PAYMENT-REQUIRED"))
+            self.assertEqual(decoded["accepts"][0]["amount"], "10000000000000000")
+            self.assertEqual(decoded["extensions"]["bazaar"]["agentIdDiscountBps"], 5000)
+
+            # 2. Paid $0.01 EV audit endpoint evaluates Predict.fun exact fee & returns JSON
+            sig = x402_server.b64_encode_json(
+                {
+                    "x402Version": 2,
+                    "accepted": {"scheme": "exact", "network": "eip155:56"},
+                    "payload": {"signature": "0xmock"},
+                }
+            )
+            audit_req = Request(
+                f"http://127.0.0.1:{port}/api/v1/prediction/ev-audit?price=0.56&trueProb=0.63&maker=true&orderUsd=4",
+                headers={"PAYMENT-SIGNATURE": sig},
+            )
+            with urlopen(audit_req) as resp:
+                self.assertEqual(resp.status, 200)
+                body = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(body["success"])
+                self.assertTrue(body["audit"]["qualified"])
+                self.assertGreater(body["audit"]["net_ev_roi_pct"], 10.0)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            t.join(timeout=2)
 
 
 class TestProductionFacilitatorVerifier(unittest.TestCase):

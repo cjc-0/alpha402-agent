@@ -20,16 +20,76 @@ import sys
 import threading
 import time
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 from urllib.request import Request, urlopen
+
+PROJECT_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PREDICTION_SCANNER_DIR = os.path.join(PROJECT_ROOT_DIR, "src", "prediction_scanner")
+if PREDICTION_SCANNER_DIR not in sys.path:
+    sys.path.insert(0, PREDICTION_SCANNER_DIR)
+
+from pricing import evaluate_ev_gate  # noqa: E402
 
 BSC_USDT = "0x55d398326f99059fF775485246999027B3197955"
 BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+BINANCE_AGENT_ID_ERC721 = "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F"
+DEFAULT_PASS_CONTRACT = os.environ.get(
+    "ALPHA402_PASS_CONTRACT", "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a"
+)
+DEFAULT_BSC_RPC = os.environ.get("ALPHA402_BSC_RPC", "https://bsc-dataseed.binance.org/")
+
+
+def query_onchain_agent_discount_bps(
+    wallet: str,
+    *,
+    pass_contract: str | None = None,
+    rpc_url: str = DEFAULT_BSC_RPC,
+    timeout: float = 3.0,
+) -> int:
+    """Query Alpha402AgentPassV2.getAgentDiscountBps(address) via BSC JSON-RPC (fail-open to 0)."""
+    clean = (wallet or "").strip()
+    if not (clean.startswith("0x") and len(clean) == 42):
+        return 0
+    contract = pass_contract or os.environ.get("ALPHA402_PASS_V2_CONTRACT")
+    if not contract:
+        return 0
+    # Exact ABI selector for getAgentDiscountBps(address) = 0xf6a13b9a (verified via solc 0.8.24)
+    # Fail safely if RPC is unreachable or contract does not implement V2.
+    try:
+        selector = "0xf6a13b9a"
+        calldata = selector + "0" * 24 + clean[2:].lower()
+        status, body = _http_post_json(
+            rpc_url,
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "eth_call",
+                "params": [{"to": contract, "data": calldata}, "latest"],
+            },
+            timeout=timeout,
+        )
+        if status != 200 or not body.get("result") or body["result"] == "0x":
+            return 0
+        bps = int(body["result"], 16)
+        return bps if bps in (0, 5000, 7500) else 0
+    except Exception:
+        return 0
+
+
+def apply_discount_usd(base_price_usd: str, discount_bps: int) -> str:
+    """Apply on-chain Agent ID basis-point discount (0, 5000, 7500) to USD price string."""
+    usd = Decimal(base_price_usd)
+    if discount_bps <= 0 or discount_bps >= 10000:
+        return str(usd)
+    discounted = (usd * Decimal(10000 - discount_bps) / Decimal(10000)).quantize(
+        Decimal("0.0001"), rounding=ROUND_HALF_UP
+    )
+    return format(discounted.normalize(), "f")
 
 
 def b64_encode_json(obj: dict[str, Any]) -> str:
@@ -47,10 +107,13 @@ def build_payment_requirements(
     resource_url: str,
     pay_to: str,
     price_usd: str = "0.02",
+    description: str = "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed",
+    agent_discount_bps: int = 0,
 ) -> dict[str, Any]:
-    """Build x402 v2 PaymentRequired payload accepting BSC USDT and Base USDC."""
+    """Build x402 v2 PaymentRequired payload accepting BSC USDT & Base USDC with Bazaar metadata."""
     # BSC USDT has 18 decimals; Base USDC has 6 decimals.
-    usd = Decimal(price_usd)
+    effective_price = apply_discount_usd(price_usd, agent_discount_bps)
+    usd = Decimal(effective_price)
     bsc_amount = str(int(usd * Decimal("1000000000000000000")))
     base_amount = str(int(usd * Decimal("1000000")))
 
@@ -58,8 +121,17 @@ def build_payment_requirements(
         "x402Version": 2,
         "resource": {
             "url": resource_url,
-            "description": "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed",
+            "description": description,
             "mimeType": "application/json",
+        },
+        "extensions": {
+            "bazaar": {
+                "discoverable": True,
+                "category": "trading-intelligence",
+                "tags": ["bnb-chain", "agent-id", "prediction-markets", "net-ev", "x402"],
+                "agentIdDiscountBps": agent_discount_bps,
+                "agentIdContract": BINANCE_AGENT_ID_ERC721,
+            }
         },
         "accepts": [
             {
@@ -300,8 +372,10 @@ def make_handler(
     *,
     pay_to: str,
     price_usd: str = "0.02",
+    audit_price_usd: str = "0.01",
     verifier: Callable[[str], dict[str, Any]] = default_facilitator_verifier,
     verifier_mode: str = "local_mock",
+    discount_lookup: Callable[[str], int] = query_onchain_agent_discount_bps,
 ) -> type[BaseHTTPRequestHandler]:
     class X402Handler(BaseHTTPRequestHandler):
         def _send_json(
@@ -328,11 +402,25 @@ def make_handler(
             self.end_headers()
             self.wfile.write(raw)
 
+        def _resolve_discount_bps(self, qs: dict[str, list[str]]) -> tuple[str, int]:
+            wallet = (
+                self.headers.get("X-AGENT-WALLET")
+                or (qs.get("wallet") or [""])[0]
+                or ""
+            ).strip()
+            if not wallet:
+                return "", 0
+            try:
+                return wallet, int(discount_lookup(wallet) or 0)
+            except Exception:
+                return wallet, 0
+
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
 
         def do_GET(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
+            qs = parse_qs(parsed.query)
             if parsed.path == "/":
                 proto = self.headers.get("X-Forwarded-Proto", "http")
                 base_url = f"{proto}://{self.headers.get('Host', 'localhost')}"
@@ -363,7 +451,7 @@ def make_handler(
                 except Exception:
                     pass
                 agent_id = os.environ.get("ALPHA402_AGENT_ID", "windleaf.ai")
-                contract_addr = "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a"
+                contract_addr = os.environ.get("ALPHA402_PASS_V2_CONTRACT") or DEFAULT_PASS_CONTRACT
                 html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -372,51 +460,89 @@ def make_handler(
   <title>Alpha402 — BNB Chain Agent ID &amp; x402 v2 Paid Signal Stack</title>
   <style>
     body{{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:#0b0f17;color:#e6edf3;line-height:1.6}}
-    .wrap{{max-width:920px;margin:0 auto;padding:32px 20px}}
+    .wrap{{max-width:940px;margin:0 auto;padding:32px 20px}}
     .badge{{display:inline-block;padding:4px 10px;border-radius:999px;background:#1f2937;color:#f3ba2f;font-size:12px;font-weight:600;border:1px solid #374151}}
     h1{{font-size:2rem;margin:12px 0 8px}}
     .sub{{color:#9ca3af;margin-bottom:24px}}
     .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0}}
-    .card{{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px}}
+    .card{{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px;margin-bottom:16px}}
     .label{{font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em}}
-    .val{{font-size:1.35rem;font-weight:700;margin-top:4px;color:#f9fafb}}
-    .ok{{color:#34d399}}
-    pre{{background:#030712;border:1px solid #1f2937;border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;color:#d1d5db}}
+    .val{{font-size:1.3rem;font-weight:700;margin-top:4px;color:#f9fafb}}
+    .ok{{color:#34d399}} .warn{{color:#f87171}}
+    pre{{background:#030712;border:1px solid #1f2937;border-radius:10px;padding:14px;overflow-x:auto;font-size:12.5px;color:#d1d5db}}
     a{{color:#f3ba2f;text-decoration:none}} a:hover{{text-decoration:underline}}
-    .links{{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}}
-    .btn{{display:inline-block;padding:8px 14px;border-radius:8px;background:#1f2937;border:1px solid #374151;color:#f9fafb;font-size:13px}}
+    .links{{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}}
+    .btn{{display:inline-block;padding:8px 14px;border-radius:8px;background:#1f2937;border:1px solid #374151;color:#f9fafb;font-size:13px;cursor:pointer}}
+    .btn-gold{{background:#f3ba2f;color:#0b0f17;font-weight:700;border:none}}
+    input{{background:#030712;color:#f9fafb;border:1px solid #374151;border-radius:6px;padding:6px 10px;width:90px;margin-right:8px}}
   </style>
 </head>
 <body>
   <div class="wrap">
-    <span class="badge">BNB Chain Agent ID Hackathon · x402 v2 / B402 Live</span>
+    <span class="badge">BNB Chain Agent ID Hackathon · x402 v2 / B402 · Verified On-Chain</span>
     <h1>AgentGuard Alpha402</h1>
-    <p class="sub">Risk-governed autonomous prediction-market +EV scanner &amp; pay-per-call HTTP 402 intelligence feed, natively powered by Binance Agentic Wallet (<code>baw</code>) and <strong>{agent_id}</strong>.</p>
+    <p class="sub">Verifiable prediction-market Net EV intelligence &amp; x402 v2 pay-per-call infrastructure gated by official BNB Chain <strong>SPACE ID Agent ID</strong> (<code>{BINANCE_AGENT_ID_ERC721}</code>) and powered by <strong>{agent_id}</strong>.</p>
     <div class="grid">
-      <div class="card"><div class="label">Live 50U NAV / HWM</div><div class="val ok">{nav_str} / {hwm_str}</div></div>
-      <div class="card"><div class="label">x402 Price / Mode</div><div class="val">${price_usd} · {verifier_mode}</div></div>
-      <div class="card"><div class="label">Live Orderbook Signals</div><div class="val">{qualified_count} qualified / {signal_count} scanned</div></div>
-      <div class="card"><div class="label">Last Patrol Scan</div><div class="val" style="font-size:1rem">{scanned_at}</div></div>
+      <div class="card" style="margin:0"><div class="label">Live 50U NAV / HWM</div><div class="val ok">{nav_str} / {hwm_str}</div></div>
+      <div class="card" style="margin:0"><div class="label">x402 Pricing / Mode</div><div class="val">${price_usd} &middot; ${audit_price_usd} ({verifier_mode})</div></div>
+      <div class="card" style="margin:0"><div class="label">Rolling 8-Category Signals</div><div class="val">{qualified_count} qualified / {signal_count} cached</div></div>
+      <div class="card" style="margin:0"><div class="label">Last Patrol Scan</div><div class="val" style="font-size:1rem">{scanned_at}</div></div>
     </div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="label">On-Chain BNB Smart Chain Registry (Zero-Custody)</div>
-      <p style="margin:8px 0">Contract: <a href="https://bscscan.com/address/{contract_addr}" target="_blank"><code>{contract_addr}</code></a> &middot; Initiating Agent #1: <strong>{agent_id}</strong></p>
+    <div class="card">
+      <div class="label">On-Chain BNB Smart Chain Registry &amp; .ai Fee Discount (50%–75% Off)</div>
+      <p style="margin:8px 0">Pass Contract: <a href="https://bscscan.com/address/{contract_addr}" target="_blank"><code>{contract_addr}</code></a> &middot; Official Agent ID NFT: <code>{BINANCE_AGENT_ID_ERC721}</code></p>
       <div class="links">
+        <button class="btn btn-gold" onclick="inspect402()">1-Click Live HTTP 402 Inspector</button>
         <a class="btn" href="/health">/health</a>
         <a class="btn" href="/.well-known/x402.json">/.well-known/x402.json</a>
         <a class="btn" href="/openapi.json">/openapi.json</a>
-        <a class="btn" href="/api/v1/prediction/endgame-signals">Test HTTP 402 Gate</a>
+      </div>
+      <pre id="x402-out" style="display:none;margin-top:12px"></pre>
+    </div>
+    <div class="card">
+      <div class="label">Interactive Net EV Trap Demo (Exact Predict.fun r*min(p,1-p) Fee Gate)</div>
+      <div style="margin-top:10px">
+        Ask Price: <input id="ev-p" type="number" step="0.01" value="0.969" />
+        True Win Prob: <input id="ev-q" type="number" step="0.01" value="0.95" />
+        <button class="btn" onclick="calcEv()">Run Net EV Gate</button>
+        <span id="ev-res" style="margin-left:10px;font-weight:700"></span>
       </div>
     </div>
     <div class="card">
-      <div class="label">Quick-Start for External .ai Agents (x402 v2)</div>
+      <div class="label">Quick-Start for External .ai Agents (x402 v2 + Bazaar)</div>
 <pre>curl -i {base_url}/api/v1/prediction/endgame-signals
-# -> HTTP/1.1 402 Payment Required (PAYMENT-REQUIRED base64 header: $0.02 BSC USDT or Base USDC)
+# -> HTTP/1.1 402 Payment Required (PAYMENT-REQUIRED base64 header: $0.02 BSC USDT / Base USDC; 50%-75% off for verified .ai Pass)
 
 node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
   --url {base_url}/api/v1/prediction/endgame-signals</pre>
     </div>
   </div>
+  <script>
+    async function inspect402(){{
+      const out = document.getElementById('x402-out');
+      out.style.display = 'block';
+      out.textContent = 'Querying /api/v1/prediction/endgame-signals ...';
+      const r = await fetch('/api/v1/prediction/endgame-signals');
+      const hdr = r.headers.get('PAYMENT-REQUIRED');
+      const decoded = hdr ? JSON.parse(atob(hdr)) : await r.json();
+      out.textContent = 'HTTP ' + r.status + ' PAYMENT-REQUIRED (decoded):\\n' + JSON.stringify(decoded, null, 2);
+    }}
+    function calcEv(){{
+      const p = parseFloat(document.getElementById('ev-p').value);
+      const q = parseFloat(document.getElementById('ev-q').value);
+      const fee = 0.02 * Math.min(p, 1 - p);
+      const eff = p + fee;
+      const roi = ((q / eff) - 1) * 100;
+      const el = document.getElementById('ev-res');
+      if (roi >= 3 && (q - eff) >= 0.025) {{
+        el.className = 'ok';
+        el.textContent = 'APPROVED (+' + roi.toFixed(2) + '% Net EV ROI)';
+      }} else {{
+        el.className = 'warn';
+        el.textContent = 'REJECTED (' + roi.toFixed(2) + '% Net EV ROI — Steamroller Trap)';
+      }}
+    }}
+  </script>
 </body>
 </html>"""
                 self._send_html(HTTPStatus.OK, html)
@@ -429,10 +555,12 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                         "status": "ok",
                         "service": "agentguard-alpha402",
                         "agentId": os.environ.get("ALPHA402_AGENT_ID", "windleaf.ai"),
-                        "onchainRegistry": "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a",
+                        "onchainRegistry": os.environ.get("ALPHA402_PASS_V2_CONTRACT") or DEFAULT_PASS_CONTRACT,
+                        "officialAgentIdNft": BINANCE_AGENT_ID_ERC721,
                         "x402Version": 2,
                         "verifierMode": verifier_mode,
                         "priceUsd": price_usd,
+                        "auditPriceUsd": audit_price_usd,
                         "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     },
                 )
@@ -441,25 +569,31 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
             if parsed.path == "/.well-known/x402.json":
                 proto = self.headers.get("X-Forwarded-Proto", "http")
                 base_url = f"{proto}://{self.headers.get('Host', 'localhost')}"
-                endpoint_url = f"{base_url}/api/v1/prediction/endgame-signals"
                 self._send_json(
                     HTTPStatus.OK,
                     {
                         "x402Version": 2,
                         "name": "AgentGuard Alpha402",
-                        "description": "Live Binance Agentic Wallet prediction market End-Game Discount & Binary Rebalance +EV signal feed.",
+                        "description": "Live Binance Agentic Wallet prediction market Net EV signals & pre-trade orderbook audit API gated by BNB Chain .ai Agent IDs.",
                         "agentId": os.environ.get("ALPHA402_AGENT_ID", "windleaf.ai"),
                         "onchainRegistry": {
                             "chain": "eip155:56",
-                            "contract": "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a",
+                            "contract": os.environ.get("ALPHA402_PASS_V2_CONTRACT") or DEFAULT_PASS_CONTRACT,
+                            "officialAgentIdNft": BINANCE_AGENT_ID_ERC721,
                         },
                         "openapi": f"{base_url}/openapi.json",
                         "resources": [
                             build_payment_requirements(
-                                resource_url=endpoint_url,
+                                resource_url=f"{base_url}/api/v1/prediction/endgame-signals",
                                 pay_to=pay_to,
                                 price_usd=price_usd,
-                            )
+                            ),
+                            build_payment_requirements(
+                                resource_url=f"{base_url}/api/v1/prediction/ev-audit",
+                                pay_to=pay_to,
+                                price_usd=audit_price_usd,
+                                description="Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit ($0.01/call)",
+                            ),
                         ],
                     },
                 )
@@ -473,9 +607,9 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                     {
                         "openapi": "3.1.0",
                         "info": {
-                            "title": "AgentGuard Alpha402 x402 Signal API",
-                            "version": "1.0.0",
-                            "description": "Pay-per-call HTTP 402 v2 prediction market +EV intelligence feed powered by windleaf.ai.",
+                            "title": "AgentGuard Alpha402 x402 Signal & Audit API",
+                            "version": "2.0.0",
+                            "description": "Pay-per-call HTTP 402 v2 prediction market +EV intelligence & audit API powered by windleaf.ai.",
                         },
                         "servers": [{"url": base_url}],
                         "paths": {
@@ -487,18 +621,40 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                             },
                             "/api/v1/prediction/endgame-signals": {
                                 "get": {
-                                    "summary": "Fetch live orderbook-verified +EV prediction signals ($0.02 via x402 v2)",
+                                    "summary": "Fetch live rolling 8-category orderbook-verified +EV signals ($0.02 via x402 v2; 50-75% off for verified .ai Pass)",
                                     "parameters": [
                                         {
                                             "name": "PAYMENT-SIGNATURE",
                                             "in": "header",
                                             "required": False,
                                             "schema": {"type": "string"},
-                                            "description": "Base64-encoded x402 v2 payment signature payload",
-                                        }
+                                        },
+                                        {
+                                            "name": "X-AGENT-WALLET",
+                                            "in": "header",
+                                            "required": False,
+                                            "schema": {"type": "string"},
+                                            "description": "Optional BSC wallet holding Alpha402AgentPassV2 for on-chain fee discount",
+                                        },
                                     ],
                                     "responses": {
                                         "200": {"description": "Live +EV signals + PAYMENT-RESPONSE header"},
+                                        "402": {"description": "Payment Required + PAYMENT-REQUIRED header"},
+                                    },
+                                }
+                            },
+                            "/api/v1/prediction/ev-audit": {
+                                "get": {
+                                    "summary": "Quantitative pre-trade Net EV & Quarter-Kelly audit ($0.01 via x402 v2)",
+                                    "parameters": [
+                                        {"name": "price", "in": "query", "required": True, "schema": {"type": "number"}},
+                                        {"name": "trueProb", "in": "query", "required": True, "schema": {"type": "number"}},
+                                        {"name": "feeBps", "in": "query", "required": False, "schema": {"type": "integer"}},
+                                        {"name": "maker", "in": "query", "required": False, "schema": {"type": "boolean"}},
+                                        {"name": "orderUsd", "in": "query", "required": False, "schema": {"type": "number"}},
+                                    ],
+                                    "responses": {
+                                        "200": {"description": "Net EV audit JSON + PAYMENT-RESPONSE header"},
                                         "402": {"description": "Payment Required + PAYMENT-REQUIRED header"},
                                     },
                                 }
@@ -508,22 +664,33 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                 )
                 return
 
-            if parsed.path == "/api/v1/prediction/endgame-signals":
+            if parsed.path in ("/api/v1/prediction/endgame-signals", "/api/v1/prediction/ev-audit"):
+                is_audit = parsed.path == "/api/v1/prediction/ev-audit"
+                base_sku_price = audit_price_usd if is_audit else price_usd
                 sig = self.headers.get("PAYMENT-SIGNATURE")
                 proto = self.headers.get("X-Forwarded-Proto", "http")
                 resource_url = f"{proto}://{self.headers.get('Host', 'localhost')}{parsed.path}"
+                agent_wallet, discount_bps = self._resolve_discount_bps(qs)
 
                 if not sig:
                     req_obj = build_payment_requirements(
                         resource_url=resource_url,
                         pay_to=pay_to,
-                        price_usd=price_usd,
+                        price_usd=base_sku_price,
+                        description=(
+                            "Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit"
+                            if is_audit
+                            else "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed"
+                        ),
+                        agent_discount_bps=discount_bps,
                     )
                     self._send_json(
                         HTTPStatus.PAYMENT_REQUIRED,
                         {
                             "error": "Payment Required",
                             "x402Version": 2,
+                            "agentWallet": agent_wallet or None,
+                            "agentDiscountBps": discount_bps,
                             "paymentRequirements": req_obj,
                         },
                         extra_headers={"PAYMENT-REQUIRED": b64_encode_json(req_obj)},
@@ -542,6 +709,35 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                     return
 
                 settlement_hdr = b64_encode_json(verification["settlement"])
+                if is_audit:
+                    try:
+                        p_val = Decimal((qs.get("price") or ["0.5"])[0])
+                        q_val = Decimal((qs.get("trueProb") or ["0.55"])[0])
+                        fee_bps = int((qs.get("feeBps") or ["200"])[0])
+                        maker_flag = (qs.get("maker") or ["false"])[0].lower() in ("1", "true", "yes")
+                        order_u = Decimal((qs.get("orderUsd") or ["3"])[0])
+                    except Exception:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid numeric query parameters"})
+                        return
+                    audit_res = evaluate_ev_gate(
+                        true_prob_lb=q_val,
+                        exec_price=p_val,
+                        fee_rate_bps=fee_bps,
+                        is_maker=maker_flag,
+                        order_usd=order_u,
+                    )
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "success": True,
+                            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            "agentDiscountBps": discount_bps,
+                            "audit": audit_res,
+                        },
+                        extra_headers={"PAYMENT-RESPONSE": settlement_hdr},
+                    )
+                    return
+
                 signals_path = os.path.join(
                     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                     "data",
@@ -564,7 +760,8 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                         "success": True,
                         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "signalsScannedAt": scanned_at,
-                        "methodology": "End-Game Discount (<=7d) + Binary Rebalance (One-Leg Guard)",
+                        "agentDiscountBps": discount_bps,
+                        "methodology": "Rolling 8-Category Orderbook +EV + Bid-Ask Guard + Monotonicity Arb",
                         "signalCount": len(live_signals),
                         "signals": live_signals,
                     },
@@ -584,6 +781,7 @@ def create_server(
     price_usd: str = "0.02",
     facilitator_url: str | None = None,
     facilitator_api_key: str | None = None,
+    discount_lookup: Callable[[str], int] = query_onchain_agent_discount_bps,
 ) -> ThreadingHTTPServer:
     recipient = pay_to or os.environ.get(
         "X402_PAY_TO", "0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3"
@@ -608,6 +806,7 @@ def create_server(
         price_usd=price_usd,
         verifier=verifier,
         verifier_mode=mode,
+        discount_lookup=discount_lookup,
     )
     return ThreadingHTTPServer((host, port), handler)
 
