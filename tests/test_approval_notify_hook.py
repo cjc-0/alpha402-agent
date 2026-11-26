@@ -38,7 +38,7 @@ class TestApprovalNotifyHook(unittest.TestCase):
                 state_path=Path(tmp) / "state.json",
                 notifier=fake_notifier,
             )
-            self.assertEqual(res, {})
+            self.assertEqual(res, {"decision": "ask"})
             self.assertEqual(len(calls), 0)
 
     def test_unsandboxed_command_notifies_with_cooldown(self) -> None:
@@ -63,9 +63,9 @@ class TestApprovalNotifyHook(unittest.TestCase):
             res1 = handle_pre_tool_use(payload, now=1000.0, state_path=state_path, notifier=fake_notifier)
             res2 = handle_pre_tool_use(payload, now=1020.0, state_path=state_path, notifier=fake_notifier)
             res3 = handle_pre_tool_use(payload, now=1065.0, state_path=state_path, notifier=fake_notifier)
-            self.assertEqual(res1, {})
-            self.assertEqual(res2, {})
-            self.assertEqual(res3, {})
+            self.assertEqual(res1, {"decision": "ask"})
+            self.assertEqual(res2, {"decision": "ask"})
+            self.assertEqual(res3, {"decision": "ask"})
             self.assertEqual(len(calls), 2)
             self.assertEqual(calls[0]["level"], "ACTION_REQUIRED")
             self.assertIn("Wallet status check", calls[0]["message"])

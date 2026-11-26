@@ -332,10 +332,81 @@ def make_handler(
                         "status": "ok",
                         "service": "agentguard-alpha402",
                         "agentId": os.environ.get("ALPHA402_AGENT_ID", "windleaf.ai"),
+                        "onchainRegistry": "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a",
                         "x402Version": 2,
                         "verifierMode": verifier_mode,
                         "priceUsd": price_usd,
                         "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    },
+                )
+                return
+
+            if parsed.path == "/.well-known/x402.json":
+                proto = self.headers.get("X-Forwarded-Proto", "http")
+                base_url = f"{proto}://{self.headers.get('Host', 'localhost')}"
+                endpoint_url = f"{base_url}/api/v1/prediction/endgame-signals"
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "x402Version": 2,
+                        "name": "AgentGuard Alpha402",
+                        "description": "Live Binance Agentic Wallet prediction market End-Game Discount & Binary Rebalance +EV signal feed.",
+                        "agentId": os.environ.get("ALPHA402_AGENT_ID", "windleaf.ai"),
+                        "onchainRegistry": {
+                            "chain": "eip155:56",
+                            "contract": "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a",
+                        },
+                        "openapi": f"{base_url}/openapi.json",
+                        "resources": [
+                            build_payment_requirements(
+                                resource_url=endpoint_url,
+                                pay_to=pay_to,
+                                price_usd=price_usd,
+                            )
+                        ],
+                    },
+                )
+                return
+
+            if parsed.path == "/openapi.json":
+                proto = self.headers.get("X-Forwarded-Proto", "http")
+                base_url = f"{proto}://{self.headers.get('Host', 'localhost')}"
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "openapi": "3.1.0",
+                        "info": {
+                            "title": "AgentGuard Alpha402 x402 Signal API",
+                            "version": "1.0.0",
+                            "description": "Pay-per-call HTTP 402 v2 prediction market +EV intelligence feed powered by windleaf.ai.",
+                        },
+                        "servers": [{"url": base_url}],
+                        "paths": {
+                            "/health": {
+                                "get": {
+                                    "summary": "Service health & on-chain AgentPass registry info",
+                                    "responses": {"200": {"description": "Healthy"}},
+                                }
+                            },
+                            "/api/v1/prediction/endgame-signals": {
+                                "get": {
+                                    "summary": "Fetch live orderbook-verified +EV prediction signals ($0.02 via x402 v2)",
+                                    "parameters": [
+                                        {
+                                            "name": "PAYMENT-SIGNATURE",
+                                            "in": "header",
+                                            "required": False,
+                                            "schema": {"type": "string"},
+                                            "description": "Base64-encoded x402 v2 payment signature payload",
+                                        }
+                                    ],
+                                    "responses": {
+                                        "200": {"description": "Live +EV signals + PAYMENT-RESPONSE header"},
+                                        "402": {"description": "Payment Required + PAYMENT-REQUIRED header"},
+                                    },
+                                }
+                            },
+                        },
                     },
                 )
                 return

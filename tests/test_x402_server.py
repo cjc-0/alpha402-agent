@@ -79,6 +79,20 @@ class TestX402Server(unittest.TestCase):
             urlopen(req)
         self.assertEqual(ctx.exception.code, 402)
 
+    def test_discovery_and_openapi_endpoints(self) -> None:
+        with urlopen(f"http://127.0.0.1:{self.port}/.well-known/x402.json") as resp:
+            self.assertEqual(resp.status, 200)
+            manifest = json.loads(resp.read().decode("utf-8"))
+            self.assertEqual(manifest["x402Version"], 2)
+            self.assertEqual(manifest["onchainRegistry"]["contract"], "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a")
+            self.assertEqual(len(manifest["resources"]), 1)
+
+        with urlopen(f"http://127.0.0.1:{self.port}/openapi.json") as resp:
+            self.assertEqual(resp.status, 200)
+            spec = json.loads(resp.read().decode("utf-8"))
+            self.assertEqual(spec["openapi"], "3.1.0")
+            self.assertIn("/api/v1/prediction/endgame-signals", spec["paths"])
+
 
 class TestProductionFacilitatorVerifier(unittest.TestCase):
     PAY_TO = "0x1111111111111111111111111111111111111111"

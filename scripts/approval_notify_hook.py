@@ -77,13 +77,13 @@ def handle_pre_tool_use(
     tool_call = payload.get("toolCall") or payload.get("tool_call") or {}
     args = tool_call.get("args") or {}
     if not isinstance(args, dict):
-        return {}
+        return {"decision": "ask"}
 
     bypass = args.get("BypassSandbox")
     if bypass is None:
         bypass = args.get("bypassSandbox")
     if not bool(bypass):
-        return {}
+        return {"decision": "ask"}
 
     summary = str(args.get("toolSummary") or args.get("tool_summary") or "Unsandboxed command").strip()
     cmd = str(args.get("CommandLine") or args.get("commandLine") or "").strip()
@@ -92,7 +92,7 @@ def handle_pre_tool_use(
     ts = now if now is not None else time.time()
     fp = hashlib.sha256(f"{summary}|{cmd[:80]}".encode("utf-8")).hexdigest()[:16]
     if not _should_notify(fp, now=ts, cooldown_seconds=cooldown_seconds, state_path=state_path):
-        return {}
+        return {"decision": "ask"}
 
     msg = (
         f"任务: {summary}\n"
@@ -110,7 +110,7 @@ def handle_pre_tool_use(
         # Never block or crash tool execution if webhook is unreachable.
         pass
 
-    return {}
+    return {"decision": "ask"}
 
 
 def main() -> int:
