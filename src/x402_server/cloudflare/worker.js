@@ -266,7 +266,7 @@ export async function handleRequest(request, env = {}, deps = {}) {
   const priceUsd = env.X402_PRICE_USD || "0.02";
   const auditPriceUsd = env.X402_AUDIT_PRICE_USD || "0.01";
   const agentId = env.ALPHA402_AGENT_ID || "windleaf.ai";
-  const contractAddr = env.ALPHA402_PASS_V2_CONTRACT || env.ALPHA402_PASS_CONTRACT || "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a";
+  const contractAddr = env.ALPHA402_PASS_V2_CONTRACT || env.ALPHA402_PASS_CONTRACT || "0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba";
   const verifierMode = env.X402_FACILITATOR_URL ? "facilitator_http" : "local_mock";
   const rawBase = (env.GITHUB_RAW_BASE || "https://raw.githubusercontent.com/cjc-0/alpha402-agent/master").replace(/\/+$/, "");
 

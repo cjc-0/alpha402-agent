@@ -44,7 +44,7 @@
       "title": "冲刺 $60K Agent ID 黑客松（截止 12-09 08:00 UTC）+ $2K 推广奖 + x402 Micro-Grants",
       "status": "in_progress",
       "owner": "AI-Leader",
-      "note": "已链上核验官方 SPACE ID Agent ID 合约 0x60b9262456De011f7D15a54cdD8c48baAA8B022f（windleaf.ai 持仓=1）并编写强验权零托管 Alpha402AgentPassV2.sol；修复 live_signals.json 多品类滚动合并缓存；待用户提供 GitHub 仓库并短时开启 DevMode 后部署验证 V2、上线 Render 公网与真实 Facilitator 结算并启动 30+ .ai 合规互测拉新。"
+      "note": "已上线公网 Cloudflare Workers 自定义域名 https://api.windleaf.eu.cc 与公开仓库 https://github.com/cjc-0/alpha402-agent；已部署并 Sourcify 精准验证强验权零托管 Alpha402AgentPassV2.sol (0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba, matchId 60011563)，完成 windleaf.ai 注册与首条可验证信号哈希上链，激活 75% .ai 折扣；下一步执行主网 x402 实盘结算闭环、登记 x402scan.com 并冲刺 30+ .ai 互测拉新与 X 推广。"
     },
     {
       "id": "T06",

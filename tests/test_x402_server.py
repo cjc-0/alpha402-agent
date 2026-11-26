@@ -35,7 +35,7 @@ class TestX402Server(unittest.TestCase):
             self.assertIn("text/html", resp.headers.get("Content-Type", ""))
             html = resp.read().decode("utf-8")
             self.assertIn("AgentGuard Alpha402", html)
-            self.assertIn("0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a", html)
+            self.assertIn("0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba", html)
             self.assertIn("windleaf.ai", html)
 
     def test_health_endpoint(self) -> None:
@@ -93,7 +93,7 @@ class TestX402Server(unittest.TestCase):
             self.assertEqual(resp.status, 200)
             manifest = json.loads(resp.read().decode("utf-8"))
             self.assertEqual(manifest["x402Version"], 2)
-            self.assertEqual(manifest["onchainRegistry"]["contract"], "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a")
+            self.assertEqual(manifest["onchainRegistry"]["contract"], "0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba")
             self.assertEqual(len(manifest["resources"]), 2)
             self.assertTrue(manifest["resources"][0]["extensions"]["bazaar"]["discoverable"])
 

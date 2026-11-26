@@ -40,7 +40,7 @@ Building for the #BinanceWalletHackathon? Let's test each other's `.ai` contract
 >
 > Looking to do **legit mutual on-chain contract testing** with other `.ai` hackathon teams!
 > - Live Workbench: https://api.windleaf.eu.cc
-> - Verified V2 Contract: `<V2_CONTRACT_ADDRESS>` (call `registerAgent("yourname.ai")`, `value = 0`, ~`$0.03` gas)
+> - Verified V2 Contract: `0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba` (call `registerAgent("yourname.ai")`, `value = 0`, ~`$0.03` gas)
 > - GitHub: https://github.com/cjc-0/alpha402-agent
 >
 > Drop your verified BNB Chain contract link below and `windleaf.ai` will test yours right back!

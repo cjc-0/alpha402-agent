@@ -12,7 +12,7 @@
 // Verified via solc 0.8.24 methodIdentifiers for Alpha402AgentPass & Alpha402AgentPassV2
 const SELECTOR_REGISTER_AGENT = "2d2a9585"; // registerAgent(string)
 const SELECTOR_CHECK_IN = "183ff085"; // checkIn()
-const DEFAULT_PASS_CONTRACT = "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a";
+const DEFAULT_PASS_CONTRACT = "0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba";
 
 function parseArgs(argv) {
   const args = { command: argv[2] || "help" };

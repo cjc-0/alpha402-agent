@@ -77,5 +77,6 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --url http://127.0.0.1:8402/
 - [x] Deploy `Alpha402AgentPass.sol` on BNB Chain Mainnet (`0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a`, deploy Tx: `0x4150a496f3403bcf9c02927d83f680b17dcbe3a9370c170149160e9a3559bc6b`)
 - [x] Verify source on Sourcify Exact Match & BscScan (`matchId: 59991890`, `verifiedAt: 2026-11-26T10:39:30Z`)
 - [x] Push clean public GitHub repo (`https://github.com/cjc-0/alpha402-agent`) & activate Cloudflare Edge live HTTPS URL (`https://api.windleaf.eu.cc`)
-- [ ] Deploy & verify `Alpha402AgentPassV2.sol` (official SPACE ID ERC-721 gate) + run live real x402 settlement
+- [x] Deploy & verify `Alpha402AgentPassV2.sol` on BNB Chain Mainnet (`0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba`, official SPACE ID ERC-721 gate, Sourcify Exact Match `matchId: 60011563`, Deploy Tx: `0x1750ff4f03b5ab634021e913bc97330c3eccb99181b6b2fd8877bd37e38fadb8`, `windleaf.ai` Registration Tx: `0x22b38891a23d21bf93d2c3c3a76a48367197c8154cae597aa2bb9e4592fb03b6`, Signal #1 Commit Tx: `0xa107ca66e21896f248f71592589b781ec5874b1810198c88079cccd8932dc36d`)
+- [ ] Run live mainnet x402 settlement TxHash + register on `x402scan.com`
 - [ ] Onboard 30+ independent `.ai` Agent IDs on-chain & submit official Hackathon form before `2026-12-09 08:00 UTC`
