@@ -19,6 +19,13 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ../scripts/owner_stop_hook.py",
+        "timeout": 8
+      }
     ]
   }
 }
