@@ -56,6 +56,25 @@ class TestOwnerStopHook(unittest.TestCase):
         )
         self.assertEqual(res["decision"], "stop")
 
+    def test_blocks_stop_on_passive_deferral_phrase(self) -> None:
+        res = evaluate_stop(
+            {"terminationReason": "NO_TOOL_CALL", "continuationActive": False},
+            dirty_files=[],
+            patrol_age=300.0,
+            last_reply="已定位两个根因。要我现在就按这两点把 Hook 和扫描入口修干净吗？",
+        )
+        self.assertEqual(res["decision"], "continue")
+        self.assertIn("执行纪律", res["reason"])
+
+    def test_allows_legitimate_high_risk_capital_gate_confirmation(self) -> None:
+        res = evaluate_stop(
+            {"terminationReason": "NO_TOOL_CALL", "continuationActive": False},
+            dirty_files=[],
+            patrol_age=300.0,
+            last_reply="触发高危资金闸门（对外转账 10 USDT 至解析地址 0x1234...），请确认是否执行？",
+        )
+        self.assertEqual(res["decision"], "stop")
+
 
 if __name__ == "__main__":
     unittest.main()
