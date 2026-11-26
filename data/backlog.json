@@ -7,8 +7,9 @@
       "priority": "P0",
       "category": "campaign_a",
       "title": "自动监控并赎回持仓 #1 (Sabah FK vs. FC Barcelona No, $2.06) 并记入 SSOT 账本",
-      "status": "in_progress",
-      "owner": "auto_patrol"
+      "status": "done",
+      "owner": "auto_patrol",
+      "note": "Sabah FK 1-4 FC Barcelona 已结算并自动赎回入账 $2.0606 USDT（净盈利 +$0.0593，ROI +3.03%），已写入 data/ledger.json，HWM 刷新至 $50.06。"
     },
     {
       "id": "T02",

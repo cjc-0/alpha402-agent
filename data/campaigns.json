@@ -11,7 +11,7 @@
       "shares": 2.06,
       "to_win_usd": 2.06,
       "end_date_ms": 1795635900000,
-      "redeemed": false
+      "redeemed": true
     },
     {
       "position_id": 27108920,
@@ -44,7 +44,7 @@
         "cost_usd": 2.0,
         "shares": 2.06,
         "to_win_usd": 2.06,
-        "redeemed": false
+        "redeemed": true
       },
       "announcement_url": "https://www.binance.com/en/support/announcement/detail/25e018b13a394e609d25cf66a0db0faa",
       "x_post_url": "https://x.com/BinanceWallet/status/2124775232120737829",

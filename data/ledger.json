@@ -1,15 +1,30 @@
 {
   "schema_version": "1.0.0",
   "created_at": "2026-11-25T04:00:00Z",
-  "updated_at": "2026-11-25T04:00:00Z",
+  "updated_at": "2026-11-25T20:16:00Z",
   "currency": "USDT",
   "initial_capital": 50.0,
-  "high_water_mark": 50.0,
+  "high_water_mark": 50.06,
   "pools": {
     "safety_gas": 10.0,
-    "steady_campaign": 25.0,
+    "steady_campaign": 25.06,
     "satellite_high_rr": 10.0,
     "commercial_tools": 5.0
   },
-  "entries": []
+  "entries": [
+    {
+      "id": 1,
+      "timestamp": "2026-11-25T20:16:00Z",
+      "pool": "steady_campaign",
+      "engine": "engine2_prediction",
+      "direction": "REDEEM",
+      "chain": "BSC",
+      "contract_address": "0xf64b0b318aaf83bd9071110af24d24445719a07f",
+      "gross_pnl_usd": 0.06,
+      "fee_gas_cost_usd": 0.0,
+      "net_pnl_usd": 0.06,
+      "tx_or_order_id": "26112500002096984463",
+      "note": "Sabah FK 1-4 FC Barcelona: BUY No ($2.00 -> $2.0606), +3.03% ROI, settled & redeemed"
+    }
+  ]
 }
