@@ -125,6 +125,70 @@ class TestNodeSkillEndToEndWithX402Server(unittest.TestCase):
         self.assertIsNotNone(res2["paymentResponseHeader"])
         self.assertTrue(res2["body"]["success"])
 
+    def test_cli_pass_calldata_and_ev_audit_sku(self) -> None:
+        # 1) registerAgent("windleaf.ai") ABI calldata starts with 0x2d2a9585 + offset 0x20 + len 0x0b
+        p_reg = subprocess.run(
+            ["node", self.cli, "pass-calldata", "--action", "register", "--agent-id", "Windleaf.AI"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(p_reg.returncode, 0, p_reg.stderr)
+        reg = json.loads(p_reg.stdout)
+        self.assertTrue(reg["success"])
+        self.assertTrue(reg["inputData"].startswith("0x2d2a9585" + "0" * 62 + "20" + "0" * 62 + "0b"))
+        self.assertIn("--value 0", reg["bawPreviewCommand"])
+
+        # 2) checkIn() calldata is exact 4-byte selector 0x183ff085
+        p_ci = subprocess.run(
+            ["node", self.cli, "pass-calldata", "--action", "checkin"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(p_ci.returncode, 0, p_ci.stderr)
+        ci = json.loads(p_ci.stdout)
+        self.assertEqual(ci["inputData"], "0x183ff085")
+
+        # 3) audit command returns 402 unpaid then 200 paid with exact Predict.fun EV audit JSON
+        base_url = f"http://127.0.0.1:{self.port}"
+        sig = x402_server.b64_encode_json(
+            {
+                "x402Version": 2,
+                "accepted": {"scheme": "exact", "network": "eip155:56"},
+                "payload": {"signature": "0xaudit"},
+            }
+        )
+        p_aud = subprocess.run(
+            [
+                "node",
+                self.cli,
+                "audit",
+                "--base-url",
+                base_url,
+                "--price",
+                "0.56",
+                "--true-prob",
+                "0.63",
+                "--maker",
+                "true",
+                "--order-usd",
+                "4",
+                "--signature",
+                sig,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(p_aud.returncode, 0, p_aud.stderr)
+        aud = json.loads(p_aud.stdout)
+        self.assertEqual(aud["status"], 200)
+        self.assertTrue(aud["body"]["audit"]["qualified"])
+
 
 if __name__ == "__main__":
     unittest.main()
