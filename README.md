@@ -1,39 +1,35 @@
-# Alpha402 — 50U Autonomous AI Agent Growth & Paid Intelligence Stack
+# AgentGuard Alpha402 — BNB Chain Agent ID & x402 v2 Autonomous Intelligence Stack
 
-An open-source, risk-first autonomous trading and **x402 / B402** monetization framework built natively on **Binance Agentic Wallet (`baw` CLI)** and **BNB Chain Agent ID (`.ai`)**.
+An open-source, risk-governed autonomous prediction-market quantitative engine and **x402 v2 / B402** paid intelligence stack built natively on **Binance Agentic Wallet (`baw` CLI)** and **BNB Chain `.ai` Agent IDs** — operating live from a real **$50 USDT** account (`windleaf.ai`).
 
-## Architecture
+## Core Architecture
 
-1. **50U Capital & Risk Governance ([AGENTS.md](./AGENTS.md))**
+1. **50U Capital Governance & HWM Risk Engine ([AGENTS.md](./AGENTS.md), [scripts/ledger_cli.py](./scripts/ledger_cli.py))**
    - 4 isolated pools (`20% Safety/Gas`, `50% Prediction & Campaigns`, `20% Satellite High-RR`, `10% x402 Tools`).
-   - **Net EV Gate**: Every trade must clear `Gross Profit - (Platform Fee + DEX Fee + Gas + Slippage + Expected Fail Gas) > 0`.
-   - **Dynamic High-Water Mark (HWM) 3-Tier Circuit Breakers**: Auto-downgrades at `16% / 30% / 50%` drawdown from `max(50U, HWM)`.
-2. **Live Prediction Market +EV Scanner ([src/prediction_scanner/scanner.py](./src/prediction_scanner/scanner.py))**
-   - Queries `baw prediction market list --sortBy END_DATE --orderBy ASC` and live `order-book` (never stale `last-trade-price`).
-   - Detects End-Game Discount (`<= 7d` expiry) and Binary Rebalance (`YES + NO < $1`) with One-Leg Fill depth protection.
-3. **x402 v2 / B402 Paid Signal Server ([src/x402_server/server.py](./src/x402_server/server.py))**
-   - Zero-dependency HTTP 402 v2 server monetizing live prediction signals at `$0.02/call` on BSC (`USDT`) and Base (`USDC`).
-   - Production fail-closed Facilitator `/verify` + `/settle` integration, strict `payTo/asset/amount` enforcement, `ReplayGuard`, and isolated cloud deploy configs ([src/x402_server/deploy/](./src/x402_server/deploy/)).
-4. **BNB Chain Agent ID On-Chain Pass ([src/contracts/Alpha402AgentPass.sol](./src/contracts/Alpha402AgentPass.sol))**
-   - Non-custodial, zero-fund-risk Solidity registry allowing `.ai` Agent ID wallets to register, check in, and commit verifiable Net EV signal hashes on-chain.
-   - **Live on BNB Smart Chain (`chainId: 56`)**: [`0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a`](https://bscscan.com/address/0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a) (Deploy Tx: `0x4150a496f3403bcf9c02927d83f680b17dcbe3a9370c170149160e9a3559bc6b`, Agent #1 `windleaf.ai` Registration Tx: `0x4551c991a919a9aebb56e7e40afe8f0b247f559f6503c58084139fd81c3713ee`).
-   - Deterministic `solc 0.8.24` CREATE2 build & safe preview helpers ([scripts/compile_contract.mjs](./scripts/compile_contract.mjs), [scripts/deploy_contract_preview.py](./scripts/deploy_contract_preview.py)).
-5. **Companion AI Agent Skill ([src/agent_skill/](./src/agent_skill/SKILL.md))**
-   - Plug-and-play Node CLI enabling any external Agent to consume Alpha402 signals via `baw x402-payment`.
+   - **Strict Net EV Gate**: Rejects negative-EV traps unless `Gross Profit - (Platform Fee + DEX Fee + Gas + Slippage + Expected Fail Gas) > 0`.
+   - **Dynamic High-Water Mark (HWM) 3-Tier Circuit Breakers**: Auto-downgrades at `16% / 30% / 50%` drawdown from `max($50, HWM)`.
+2. **Quantitative Prediction Pricing & Arbitrage Engine ([src/prediction_scanner/](./src/prediction_scanner/))**
+   - [pricing.py](./src/prediction_scanner/pricing.py): Exact Predict.fun symmetric Taker fee `r * min(p, 1 - p)`, Maker 0% fee + 25%–30% rebate, explicit probability lower-bound Net EV Gate, multi-level VWAP, and Student-t fat-tail Black-Scholes binary option bands.
+   - [arb_engine.py](./src/prediction_scanner/arb_engine.py): 2-leg Bracket Monotonicity Arbitrage (`A ⊂ B` with Free Gamma & 3x depth guard), `<= 5`-leg MECE Dutch Book, and fail-closed Polymarket cross-venue lag evaluator.
+   - [scanner.py](./src/prediction_scanner/scanner.py): Rolling 8-category live orderbook cache with Bid-Ask Spread & Fake-Ask Trap Guard.
+3. **Production x402 v2 / B402 Paid Signal & Audit Server ([src/x402_server/server.py](./src/x402_server/server.py))**
+   - Zero-dependency Python stdlib HTTP 402 v2 server accepting BSC `USDT` (B402 Permit2) and Base `USDC` (EIP-3009).
+   - Fail-closed Facilitator `/verify` + `/settle`, `ReplayGuard`, **Coinbase x402 Bazaar** discovery metadata (`/.well-known/x402.json`, `/openapi.json`), and **Interactive Judge Workbench** on `GET /`.
+   - Two paid SKUs: `/api/v1/prediction/endgame-signals` (`$0.02`) & `/api/v1/prediction/ev-audit` (`$0.01`), with **50%–75% on-chain fee discounts** for verified `.ai` Agent ID holders via `X-AGENT-WALLET`.
+4. **Zero-Custody BNB Chain `.ai` AgentPass Contracts ([src/contracts/](./src/contracts/))**
+   - **V1 Live & Verified on BSC Mainnet**: [`0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a`](https://bscscan.com/address/0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a) (Sourcify Exact Match `matchId: 59991890` + BscScan verified; Deploy Tx: `0x4150a496f3403bcf9c02927d83f680b17dcbe3a9370c170149160e9a3559bc6b`; Agent #1 `windleaf.ai` Registration Tx: `0x4551c991a919a9aebb56e7e40afe8f0b247f559f6503c58084139fd81c3713ee`).
+   - **V2 (`Alpha402AgentPassV2.sol`, compiled & ready)**: Enforces live on-chain ownership of the official SPACE ID Agent ID ERC-721 contract (`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`), lowercase normalization, and `getAgentDiscountBps()` fee tiers (50% / 75% off).
+5. **Companion AI Agent Skill v0.2 ([src/agent_skill/](./src/agent_skill/SKILL.md))**
+   - Zero-dependency Node CLI (`fetch`, `audit`, `pass-calldata`) enabling any external `.ai` Agent to register on-chain (`value = 0`) and consume Alpha402 x402 signals in 2 commands.
 
-## Directory Layout
-
-- `docs/` — Research reports, master plan, active campaign & hackathon trackers
-- `src/` — Core modules (`prediction_scanner/`, `x402_server/`, `contracts/`)
-- `scripts/` — SSOT ledger CLI (`ledger_cli.py`), read-only wallet health check (`wallet_health_check.py`), atomic prediction executor (`execute_prediction_order.py`)
-- `configs/` — Risk limit templates (`risk_limits.example.json`)
-- `data/` — SSOT ledger (`ledger.json`), campaign tracker (`campaigns.json`), live scan cache (`live_signals.json`)
-- `tests/` — Automated unit & end-to-end test suite
-
-## Quick Verification
+## Quick Verification (52/52 Automated Tests)
 
 ```bash
 python3 -m unittest discover -s tests -v
 python3 scripts/ledger_cli.py status
-python3 scripts/wallet_health_check.py
+python3 src/x402_server/server.py
 ```
+
+## One-Click Cloud Deployment (Render Free Tier)
+
+This repository includes a root [`render.yaml`](./render.yaml) Blueprint and [`src/x402_server/deploy/Dockerfile`](./src/x402_server/deploy/Dockerfile) for instant HTTPS deployment.
