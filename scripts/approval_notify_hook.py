@@ -4,9 +4,10 @@
 Fires right before `run_command` executes (on the host side, before any
 interactive approval prompt blocks the agent loop). Strictly passive:
 - Only triggers when `BypassSandbox` is true.
-- Applies a per-command cooldown (default 60s) to prevent notification spam.
-- Always outputs `{}` and exits 0 so built-in permission/sandbox policies
-  remain 100% untouched.
+- Applies a global burst cooldown (default 180s) across ALL unsandboxed commands
+  to prevent WeChat notification storms during multi-command waves.
+- Always outputs `{"decision": "ask"}` and exits 0 per the Antigravity PreToolUse
+  contract so built-in sandbox and "Always Allow" policies remain 100% untouched.
 """
 
 from __future__ import annotations
@@ -25,7 +26,8 @@ if str(PROJECT_ROOT / "scripts") not in sys.path:
 from notify_wechat import LOCAL_CONFIG_PATH, send_wechat_notification  # noqa: E402
 
 STATE_PATH = PROJECT_ROOT / "artifacts" / "approval_notify_state.json"
-DEFAULT_COOLDOWN_SECONDS = 60
+DEFAULT_COOLDOWN_SECONDS = 180
+GLOBAL_KEY = "__global_last_notify__"
 
 
 def _load_state(path: Path) -> dict[str, float]:
@@ -56,9 +58,13 @@ def _should_notify(
     state = _load_state(state_path)
     # Prune stale entries older than 1 hour
     state = {k: ts for k, ts in state.items() if now - ts < 3600}
-    last_ts = state.get(fingerprint)
-    if last_ts is not None and (now - last_ts) < cooldown_seconds:
+    last_global = state.get(GLOBAL_KEY)
+    if last_global is not None and (now - last_global) < cooldown_seconds:
         return False
+    last_fp = state.get(fingerprint)
+    if last_fp is not None and (now - last_fp) < cooldown_seconds:
+        return False
+    state[GLOBAL_KEY] = now
     state[fingerprint] = now
     _save_state(state_path, state)
     return True

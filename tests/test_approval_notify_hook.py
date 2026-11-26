@@ -62,9 +62,25 @@ class TestApprovalNotifyHook(unittest.TestCase):
             state_path = Path(tmp) / "state.json"
             res1 = handle_pre_tool_use(payload, now=1000.0, state_path=state_path, notifier=fake_notifier)
             res2 = handle_pre_tool_use(payload, now=1020.0, state_path=state_path, notifier=fake_notifier)
-            res3 = handle_pre_tool_use(payload, now=1065.0, state_path=state_path, notifier=fake_notifier)
+            # Different command within 180s global cooldown must also be suppressed (no burst spam)
+            other_payload = {
+                "toolCall": {
+                    "name": "run_command",
+                    "args": {
+                        "CommandLine": "python3 scripts/scan_all.py",
+                        "BypassSandbox": True,
+                        "toolSummary": "Scan all markets",
+                    },
+                }
+            }
+            res_burst = handle_pre_tool_use(
+                other_payload, now=1050.0, state_path=state_path, notifier=fake_notifier
+            )
+            # After 180s global cooldown expires, notification resumes
+            res3 = handle_pre_tool_use(payload, now=1200.0, state_path=state_path, notifier=fake_notifier)
             self.assertEqual(res1, {"decision": "ask"})
             self.assertEqual(res2, {"decision": "ask"})
+            self.assertEqual(res_burst, {"decision": "ask"})
             self.assertEqual(res3, {"decision": "ask"})
             self.assertEqual(len(calls), 2)
             self.assertEqual(calls[0]["level"], "ACTION_REQUIRED")
