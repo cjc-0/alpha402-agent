@@ -570,6 +570,8 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
       ? deps.signalsSnapshot
       : await fetchJsonSnapshot(`${rawBase}/data/live_signals.json`, fetchImpl);
     const liveSignals = signalsData?.signals || [];
+    const rebalSignals = signalsData?.rebalance_signals || [];
+    const monoSignals = signalsData?.monotonicity_signals || [];
     return jsonResp(
       200,
       {
@@ -580,6 +582,8 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
         methodology: "Rolling 8-Category Orderbook +EV + Bid-Ask Guard + Monotonicity Arb",
         signalCount: liveSignals.length,
         signals: liveSignals,
+        rebalanceSignals: rebalSignals,
+        monotonicitySignals: monoSignals,
       },
       { "PAYMENT-RESPONSE": settlementHdr }
     );

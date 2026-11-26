@@ -59,6 +59,16 @@ const rAudit = await handleRequest(
 const auditBody = await rAudit.json();
 if (rAudit.status !== 200 || !auditBody.audit.qualified) throw new Error("audit_failed");
 
+const rPaidSig = await handleRequest(
+  new Request("https://alpha402.workers.dev/api/v1/prediction/endgame-signals", {{
+    headers: {{ "PAYMENT-SIGNATURE": sig }},
+  }}),
+  env,
+  deps
+);
+const paidSigBody = await rPaidSig.json();
+if (rPaidSig.status !== 200 || !Array.isArray(paidSigBody.monotonicitySignals) || !Array.isArray(paidSigBody.rebalanceSignals)) throw new Error("paid_sig_failed");
+
 console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct }}));
 """
         proc = subprocess.run(
