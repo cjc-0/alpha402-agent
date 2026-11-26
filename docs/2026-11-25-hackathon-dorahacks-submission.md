@@ -43,7 +43,7 @@ flowchart LR
 ## 3. Verifiable Proof & Judge Quick-Start
 
 ```bash
-# 1. Run all 25 automated unit, contract-security, and cross-process E2E tests
+# 1. Run all 40 automated unit, contract-security, and cross-process E2E tests
 python3 -m unittest discover -s tests -v
 
 # 2. Check 50U SSOT Ledger & Dynamic HWM Circuit Breakers
@@ -70,7 +70,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --url http://127.0.0.1:8402/
 - [x] Core 50U HWM Risk Engine & SSOT Ledger (`scripts/ledger_cli.py`)
 - [x] Live Prediction Market +EV Scanner & 24/7 Patrol Daemon (`src/prediction_scanner/`, `scripts/patrol_daemon.py`)
 - [x] Production x402 v2 / B402 Server with Fail-Closed Facilitator Verifier & ReplayGuard (`src/x402_server/server.py`)
-- [x] Companion Agent Skill (`src/agent_skill/`) + Judge Live Dashboard (`/`) + 37/37 Automated Tests Passing
+- [x] Companion Agent Skill (`src/agent_skill/`) + Judge Live Dashboard (`/`) + 40/40 Automated Tests Passing
 - [x] Isolated Cloud Deployment Blueprint (`src/x402_server/deploy/`)
 - [x] Deploy `Alpha402AgentPass.sol` on BNB Chain Mainnet (`0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a`, deploy Tx: `0x4150a496f3403bcf9c02927d83f680b17dcbe3a9370c170149160e9a3559bc6b`)
 - [x] Verify source on Sourcify Exact Match & BscScan (`matchId: 59991890`, `verifiedAt: 2026-11-26T10:39:30Z`)

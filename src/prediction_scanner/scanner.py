@@ -512,6 +512,82 @@ def enrich_with_orderbook(
     return signals
 
 
+def merge_live_signals_payload(
+    existing: dict[str, Any] | None,
+    new_payload: dict[str, Any],
+    *,
+    max_age_seconds: int = 6 * 3600,
+    now_ts: float | None = None,
+) -> dict[str, Any]:
+    """Merge a single-category scan into rolling multi-category cache so empty rotations never wipe valid signals."""
+    now = now_ts if now_ts is not None else time.time()
+    cat = str(new_payload.get("category") or "all")
+    by_cat: dict[str, dict[str, Any]] = {}
+
+    if isinstance(existing, dict) and isinstance(existing.get("by_category"), dict):
+        for k, v in existing["by_category"].items():
+            if not isinstance(v, dict):
+                continue
+            ts = float(v.get("scanned_ts") or 0)
+            if ts > 0 and (now - ts) <= max_age_seconds:
+                by_cat[str(k)] = v
+
+    by_cat[cat] = {
+        "scanned_at": new_payload.get("scanned_at"),
+        "scanned_ts": now,
+        "topics_scanned": int(new_payload.get("topics_scanned") or 0),
+        "candidates_found": int(new_payload.get("candidates_found") or 0),
+        "signals": list(new_payload.get("signals") or []),
+        "rebalance_signals": list(new_payload.get("rebalance_signals") or []),
+        "event_radar": list(new_payload.get("event_radar") or []),
+    }
+
+    seen_sig: set[str] = set()
+    merged_signals: list[dict[str, Any]] = []
+    merged_rebal: list[dict[str, Any]] = []
+    seen_radar: set[str] = set()
+    merged_radar: list[dict[str, Any]] = []
+
+    for slice_data in by_cat.values():
+        for s in slice_data.get("signals") or []:
+            tid = str(s.get("tokenId") or "")
+            if tid and tid in seen_sig:
+                continue
+            if tid:
+                seen_sig.add(tid)
+            merged_signals.append(s)
+        merged_rebal.extend(slice_data.get("rebalance_signals") or [])
+        for r in slice_data.get("event_radar") or []:
+            tid = str(r.get("tokenId") or "")
+            if tid and tid in seen_radar:
+                continue
+            if tid:
+                seen_radar.add(tid)
+            merged_radar.append(r)
+
+    merged_signals.sort(
+        key=lambda x: (
+            0 if (x.get("orderbook_eval") or {}).get("qualified") else 1,
+            -float((x.get("orderbook_eval") or {}).get("net_yield_pct") or -999),
+        )
+    )
+    merged_radar.sort(key=lambda x: (-float(x.get("liquidityUsd") or 0), float(x.get("daysRemaining") or 999)))
+
+    return {
+        "scanned_at": new_payload.get("scanned_at"),
+        "category": cat,
+        "categories_cached": sorted(by_cat.keys()),
+        "topics_scanned": sum(int(v.get("topics_scanned") or 0) for v in by_cat.values()),
+        "candidates_found": sum(int(v.get("candidates_found") or 0) for v in by_cat.values()),
+        "signals": merged_signals,
+        "rebalance_candidates_found": len(merged_rebal),
+        "rebalance_signals": merged_rebal,
+        "event_radar_count": len(merged_radar[:12]),
+        "event_radar": merged_radar[:12],
+        "by_category": by_cat,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="50U Prediction Market Read-Only Scanner")
     parser.add_argument("--limit", type=int, default=20, help="Number of soonest-expiring markets to scan")
@@ -531,7 +607,7 @@ def main() -> int:
         rebal_cands = extract_binary_rebalance_candidates(result["markets"])
         rebal_signals = enrich_binary_rebalance(rebal_cands, max_checks=4)
         event_radar = extract_event_radar_candidates(result["markets"])
-        payload = {
+        raw_payload = {
             "scanned_at": result["scanned_at"],
             "category": args.category or "all",
             "topics_scanned": result["count"],
@@ -543,6 +619,13 @@ def main() -> int:
             "event_radar": event_radar,
         }
         out_path = Path(args.out)
+        existing: dict[str, Any] | None = None
+        if out_path.exists():
+            try:
+                existing = json.loads(out_path.read_text(encoding="utf-8"))
+            except Exception:
+                existing = None
+        payload = merge_live_signals_payload(existing, raw_payload)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(payload, ensure_ascii=False, indent=2))

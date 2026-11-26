@@ -164,6 +164,44 @@ class TestPredictionScanner(unittest.TestCase):
         self.assertEqual(radar[0]["outcome"], "Yes")
         self.assertAlmostEqual(radar[0]["indicativePrice"], 0.78, places=4)
 
+    def test_merge_live_signals_preserves_fresh_categories_on_empty_rotation(self) -> None:
+        tech_scan = {
+            "scanned_at": "2026-11-26T10:00:00Z",
+            "category": "tech",
+            "topics_scanned": 20,
+            "candidates_found": 1,
+            "signals": [
+                {
+                    "tokenId": "tok_google",
+                    "question": "Google best AI?",
+                    "orderbook_eval": {"qualified": True, "net_yield_pct": 2.36},
+                }
+            ],
+            "rebalance_signals": [],
+            "event_radar": [],
+        }
+        merged1 = scanner.merge_live_signals_payload(None, tech_scan, now_ts=1000.0)
+        self.assertEqual(len(merged1["signals"]), 1)
+
+        # Next rotation scans economy and finds 0 signals -> must NOT wipe tech signals!
+        empty_econ = {
+            "scanned_at": "2026-11-26T10:15:00Z",
+            "category": "economy",
+            "topics_scanned": 18,
+            "candidates_found": 0,
+            "signals": [],
+            "rebalance_signals": [],
+            "event_radar": [],
+        }
+        merged2 = scanner.merge_live_signals_payload(merged1, empty_econ, now_ts=1900.0)
+        self.assertEqual(len(merged2["signals"]), 1)
+        self.assertEqual(merged2["signals"][0]["tokenId"], "tok_google")
+        self.assertEqual(merged2["categories_cached"], ["economy", "tech"])
+
+        # Expired slice (>6h) gets pruned cleanly
+        merged3 = scanner.merge_live_signals_payload(merged2, empty_econ, now_ts=1000.0 + 7 * 3600)
+        self.assertEqual(len(merged3["signals"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
