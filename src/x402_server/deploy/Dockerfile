@@ -2,9 +2,11 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Copy only the zero-dependency x402 server and live signal snapshot
+# Copy only the zero-dependency x402 server, pricing core, and public read-only snapshots
 COPY src/x402_server/server.py /app/src/x402_server/server.py
+COPY src/prediction_scanner/pricing.py /app/src/prediction_scanner/pricing.py
 COPY data/live_signals.json /app/data/live_signals.json
+COPY data/ledger.json /app/data/ledger.json
 
 ENV PYTHONUNBUFFERED=1 \
     ALPHA402_AGENT_ID=windleaf.ai \

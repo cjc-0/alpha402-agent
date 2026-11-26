@@ -4,7 +4,7 @@
 Implements two mathematically rigorous +EV modules (zero LLM tokens):
 1. 2-Leg Bracket Monotonicity Arbitrage (`A ⊂ B`):
    Buy `A_NO` + `B_YES`. Payout is guaranteed >= 1.00 and equals 2.00 when
-   outcome lands in `B \ A` (free Gamma). Immune to missing-"Other" traps.
+   outcome lands in `B - A` (free Gamma). Immune to missing-"Other" traps.
 2. Small-Bucket MECE Dutch Book (<= 5 legs, fail-closed unless explicitly exhaustive).
 3. Verified Cross-Venue Lag Evaluator (Polymarket Leader -> Predict.fun Laggard),
    fail-closed unless `verified=True`, `poly_spread <= 0.02`, `poly_depth >= $500`.
