@@ -93,11 +93,50 @@ def parse_best_ask(order_book: dict[str, Any]) -> tuple[Decimal | None, Decimal]
     return best_price, best_size
 
 
+def parse_best_bid(order_book: dict[str, Any]) -> tuple[Decimal | None, Decimal]:
+    """Extract (best_bid_price, best_bid_size_shares) from a prediction order-book response."""
+    data = order_book.get("data") or order_book
+    bids = data.get("bids") or data.get("buyOrders") or []
+    best_price: Decimal | None = None
+    best_size = Decimal("0")
+
+    for level in bids:
+        if isinstance(level, dict):
+            raw_p = level.get("price") or level.get("p")
+            raw_s = (
+                level.get("size")
+                or level.get("qty")
+                or level.get("amount")
+                or level.get("s")
+                or "0"
+            )
+        elif isinstance(level, (list, tuple)) and len(level) >= 2:
+            raw_p, raw_s = level[0], level[1]
+        else:
+            continue
+
+        if raw_p is None:
+            continue
+        p = d(raw_p)
+        s = d(raw_s)
+        if p <= 0 or s <= 0:
+            continue
+        if best_price is None or p > best_price:
+            best_price = p
+            best_size = s
+
+    return best_price, best_size
+
+
 def evaluate_end_game_discount(
     *,
     ask_price: Decimal,
     ask_size_shares: Decimal,
     days_remaining: Decimal,
+    best_bid_price: Decimal | None = None,
+    require_bid: bool = False,
+    min_bid_price: Decimal = Decimal("0.80"),
+    max_spread: Decimal = Decimal("0.08"),
     est_fee_rate: Decimal = Decimal("0.005"),
     min_net_yield: Decimal = Decimal("0.02"),
     max_days: Decimal = Decimal("7"),
@@ -108,6 +147,20 @@ def evaluate_end_game_discount(
         return {"qualified": False, "reason": "invalid_price"}
     if days_remaining <= Decimal("0") or days_remaining > max_days:
         return {"qualified": False, "reason": "outside_expiry_window"}
+
+    # Guard against illiquid fake-ask traps (e.g. resting 0.95 ask with empty or 0.01 bids)
+    if require_bid and best_bid_price is None:
+        return {"qualified": False, "ask_price": float(q4(ask_price)), "best_bid": None, "reason": "no_bid_fake_ask_trap"}
+    if best_bid_price is not None:
+        spread = ask_price - best_bid_price
+        if best_bid_price < min_bid_price or spread > max_spread:
+            return {
+                "qualified": False,
+                "ask_price": float(q4(ask_price)),
+                "best_bid": float(q4(best_bid_price)),
+                "spread": float(q4(spread)),
+                "reason": "wide_spread_or_low_bid",
+            }
 
     depth_usd = ask_price * ask_size_shares
     if depth_usd < min_depth_usd:
@@ -122,7 +175,7 @@ def evaluate_end_game_discount(
         and ask_price <= Decimal("0.98")
         and net_yield >= min_net_yield
     )
-    return {
+    out: dict[str, Any] = {
         "qualified": qualified,
         "ask_price": float(q4(ask_price)),
         "depth_usd": float(q4(depth_usd)),
@@ -131,6 +184,10 @@ def evaluate_end_game_discount(
         "annualized_yield_pct": float(q4(annualized_yield * Decimal("100"))),
         "reason": "ok" if qualified else "yield_or_price_out_of_band",
     }
+    if best_bid_price is not None:
+        out["best_bid"] = float(q4(best_bid_price))
+        out["spread"] = float(q4(ask_price - best_bid_price))
+    return out
 
 
 def evaluate_binary_rebalance(
@@ -438,6 +495,7 @@ def enrich_with_orderbook(
         if not ob.get("success"):
             continue
         best_ask, best_size = parse_best_ask(ob)
+        best_bid, _ = parse_best_bid(ob)
         if best_ask is None:
             continue
         # Predict.fun fee on high-probability buys is effective ~0.06%–0.5%; use 0.2% conservative estimate
@@ -445,6 +503,8 @@ def enrich_with_orderbook(
             ask_price=best_ask,
             ask_size_shares=best_size,
             days_remaining=d(cand["daysRemaining"]),
+            best_bid_price=best_bid,
+            require_bid=True,
             est_fee_rate=Decimal("0.002"),
             min_net_yield=Decimal("0.02"),
         )

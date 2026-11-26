@@ -29,6 +29,15 @@ class TestX402Server(unittest.TestCase):
         self.httpd.server_close()
         self.thread.join(timeout=2)
 
+    def test_root_judge_dashboard_html(self) -> None:
+        with urlopen(f"http://127.0.0.1:{self.port}/") as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertIn("text/html", resp.headers.get("Content-Type", ""))
+            html = resp.read().decode("utf-8")
+            self.assertIn("AgentGuard Alpha402", html)
+            self.assertIn("0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a", html)
+            self.assertIn("windleaf.ai", html)
+
     def test_health_endpoint(self) -> None:
         with urlopen(f"http://127.0.0.1:{self.port}/health") as resp:
             self.assertEqual(resp.status, 200)

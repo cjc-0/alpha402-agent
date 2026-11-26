@@ -320,11 +320,108 @@ def make_handler(
             self.end_headers()
             self.wfile.write(raw)
 
+        def _send_html(self, status: int, html: str) -> None:
+            raw = html.encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
 
         def do_GET(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
+            if parsed.path == "/":
+                proto = self.headers.get("X-Forwarded-Proto", "http")
+                base_url = f"{proto}://{self.headers.get('Host', 'localhost')}"
+                root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+                nav_str = "$50.06 USDT"
+                hwm_str = "$50.06 USDT"
+                signal_count = 0
+                qualified_count = 0
+                scanned_at = "live"
+                try:
+                    with open(os.path.join(root_dir, "data", "ledger.json"), "r", encoding="utf-8") as lf:
+                        ldata = json.load(lf)
+                        nav_val = sum(float(v) for v in (ldata.get("pools") or {}).values())
+                        hwm_val = float(ldata.get("high_water_mark", nav_val))
+                        nav_str = f"${nav_val:.2f} USDT"
+                        hwm_str = f"${hwm_val:.2f} USDT"
+                except Exception:
+                    pass
+                try:
+                    with open(os.path.join(root_dir, "data", "live_signals.json"), "r", encoding="utf-8") as sf:
+                        sdata = json.load(sf)
+                        sigs = sdata.get("signals") or []
+                        signal_count = len(sigs)
+                        qualified_count = sum(
+                            1 for s in sigs if (s.get("orderbook_eval") or {}).get("qualified")
+                        )
+                        scanned_at = str(sdata.get("scanned_at") or "live")
+                except Exception:
+                    pass
+                agent_id = os.environ.get("ALPHA402_AGENT_ID", "windleaf.ai")
+                contract_addr = "0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a"
+                html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alpha402 — BNB Chain Agent ID &amp; x402 v2 Paid Signal Stack</title>
+  <style>
+    body{{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:#0b0f17;color:#e6edf3;line-height:1.6}}
+    .wrap{{max-width:920px;margin:0 auto;padding:32px 20px}}
+    .badge{{display:inline-block;padding:4px 10px;border-radius:999px;background:#1f2937;color:#f3ba2f;font-size:12px;font-weight:600;border:1px solid #374151}}
+    h1{{font-size:2rem;margin:12px 0 8px}}
+    .sub{{color:#9ca3af;margin-bottom:24px}}
+    .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0}}
+    .card{{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px}}
+    .label{{font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em}}
+    .val{{font-size:1.35rem;font-weight:700;margin-top:4px;color:#f9fafb}}
+    .ok{{color:#34d399}}
+    pre{{background:#030712;border:1px solid #1f2937;border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;color:#d1d5db}}
+    a{{color:#f3ba2f;text-decoration:none}} a:hover{{text-decoration:underline}}
+    .links{{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}}
+    .btn{{display:inline-block;padding:8px 14px;border-radius:8px;background:#1f2937;border:1px solid #374151;color:#f9fafb;font-size:13px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">BNB Chain Agent ID Hackathon · x402 v2 / B402 Live</span>
+    <h1>AgentGuard Alpha402</h1>
+    <p class="sub">Risk-governed autonomous prediction-market +EV scanner &amp; pay-per-call HTTP 402 intelligence feed, natively powered by Binance Agentic Wallet (<code>baw</code>) and <strong>{agent_id}</strong>.</p>
+    <div class="grid">
+      <div class="card"><div class="label">Live 50U NAV / HWM</div><div class="val ok">{nav_str} / {hwm_str}</div></div>
+      <div class="card"><div class="label">x402 Price / Mode</div><div class="val">${price_usd} · {verifier_mode}</div></div>
+      <div class="card"><div class="label">Live Orderbook Signals</div><div class="val">{qualified_count} qualified / {signal_count} scanned</div></div>
+      <div class="card"><div class="label">Last Patrol Scan</div><div class="val" style="font-size:1rem">{scanned_at}</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="label">On-Chain BNB Smart Chain Registry (Zero-Custody)</div>
+      <p style="margin:8px 0">Contract: <a href="https://bscscan.com/address/{contract_addr}" target="_blank"><code>{contract_addr}</code></a> &middot; Initiating Agent #1: <strong>{agent_id}</strong></p>
+      <div class="links">
+        <a class="btn" href="/health">/health</a>
+        <a class="btn" href="/.well-known/x402.json">/.well-known/x402.json</a>
+        <a class="btn" href="/openapi.json">/openapi.json</a>
+        <a class="btn" href="/api/v1/prediction/endgame-signals">Test HTTP 402 Gate</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Quick-Start for External .ai Agents (x402 v2)</div>
+<pre>curl -i {base_url}/api/v1/prediction/endgame-signals
+# -> HTTP/1.1 402 Payment Required (PAYMENT-REQUIRED base64 header: $0.02 BSC USDT or Base USDC)
+
+node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
+  --url {base_url}/api/v1/prediction/endgame-signals</pre>
+    </div>
+  </div>
+</body>
+</html>"""
+                self._send_html(HTTPStatus.OK, html)
+                return
+
             if parsed.path == "/health":
                 self._send_json(
                     HTTPStatus.OK,

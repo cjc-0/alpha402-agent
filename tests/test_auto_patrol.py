@@ -18,9 +18,12 @@ class TestAutoPatrol(unittest.TestCase):
             # After cooldown passes, alert sends again
             self.assertTrue(auto_patrol.should_send_alert("k1", now_ts=5000.0, state_path=state, cooldown_seconds=3600))
 
-    def test_category_rotation_covers_all_four(self) -> None:
-        seen = {auto_patrol.pick_scan_category(now_ts=i * 900.0) for i in range(5)}
-        self.assertEqual(seen, {"sports", "tech", "economy", "politics", "crypto"})
+    def test_category_rotation_covers_all_eight(self) -> None:
+        seen = {auto_patrol.pick_scan_category(now_ts=i * 900.0) for i in range(8)}
+        self.assertEqual(
+            seen,
+            {"sports", "esports", "tech", "economy", "politics", "crypto", "finance", "culture"},
+        )
 
 
 if __name__ == "__main__":

@@ -48,6 +48,40 @@ class TestPredictionScanner(unittest.TestCase):
         self.assertFalse(thin["qualified"])
         self.assertEqual(thin["reason"], "insufficient_depth")
 
+    def test_fake_ask_and_wide_spread_guard(self) -> None:
+        # Mirrors Shenzhen 23C Yes @ 0.95 with empty bids (fake-ask trap)
+        no_bid = scanner.evaluate_end_game_discount(
+            ask_price=Decimal("0.95"),
+            ask_size_shares=Decimal("1000"),
+            days_remaining=Decimal("2"),
+            best_bid_price=None,
+            require_bid=True,
+        )
+        self.assertFalse(no_bid["qualified"])
+        self.assertEqual(no_bid["reason"], "no_bid_fake_ask_trap")
+
+        # Wide spread / low bid trap (e.g. ask 0.97, bid 0.03)
+        wide = scanner.evaluate_end_game_discount(
+            ask_price=Decimal("0.97"),
+            ask_size_shares=Decimal("300"),
+            days_remaining=Decimal("2"),
+            best_bid_price=Decimal("0.03"),
+            require_bid=True,
+        )
+        self.assertFalse(wide["qualified"])
+        self.assertEqual(wide["reason"], "wide_spread_or_low_bid")
+
+        # Tight, real two-sided book passes
+        tight = scanner.evaluate_end_game_discount(
+            ask_price=Decimal("0.95"),
+            ask_size_shares=Decimal("100"),
+            days_remaining=Decimal("2"),
+            best_bid_price=Decimal("0.92"),
+            require_bid=True,
+        )
+        self.assertTrue(tight["qualified"])
+        self.assertAlmostEqual(tight["spread"], 0.03, places=4)
+
     def test_binary_rebalance_with_one_leg_guard(self) -> None:
         ok = scanner.evaluate_binary_rebalance(
             yes_ask=Decimal("0.47"),

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-25T16:00:40Z",
+  "updated_at": "2026-11-26T10:40:00Z",
   "owner": "AI-Leader",
   "tasks": [
     {
@@ -33,8 +33,9 @@
       "priority": "P1",
       "category": "engine2_prediction",
       "title": "持续扫描全品类预测市场 + 全网资讯认知差，在 B 池上限内捕捉第 3/4 笔高确定性 +EV 持仓",
-      "status": "pending",
-      "owner": "AI-Leader"
+      "status": "in_progress",
+      "owner": "AI-Leader",
+      "note": "2026-11-26 全量扫描 8 大板块并核查西班牙 11-29 大选最新封盘民调，已在 B 池挂出 2 笔 0 手续费 Maker 限价单：#3 Podemos=2席 No ($3.00 @ 0.955, Order 26112600002105342913, +4.71% ROI) 与 #4 PSOE<96席 No ($3.00 @ 0.960, Order 26112600002105344541, +4.17% ROI)；并将假卖盘点差护栏固化至 scanner.py，patrol 扩至全 8 品类。"
     },
     {
       "id": "T05",
@@ -43,7 +44,7 @@
       "title": "接入生产级 x402/B402 Facilitator 验签并准备公网演示端点与黑客松提交材料 (截止 12-09)",
       "status": "in_progress",
       "owner": "AI-Leader",
-      "note": "已完成 ProductionFacilitatorVerifier、ReplayGuard、27/27 测试通过；2026-11-26 已成功部署 Alpha402AgentPass.sol 至 BNB Chain 主网 (0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a, Tx: 0x4150a496f3403bcf9c02927d83f680b17dcbe3a9370c170149160e9a3559bc6b) 并注册 windleaf.ai；待今晚收到 GitHub 仓库后推送激活公网 URL 并提交 DoraHacks。"
+      "note": "已完成 ProductionFacilitatorVerifier、ReplayGuard、根路径 `/` 评委交互式仪表盘、37/37 测试通过；Alpha402AgentPass.sol 已部署至 BNB Chain 主网 (0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a) 并完成 Sourcify Exact Match 源码验证（同步推送 BscScan，matchId 59991890），windleaf.ai 已注册；待收到 GitHub 仓库后一键推送激活 Render 公网 HTTPS 并提交 DoraHacks。"
     },
     {
       "id": "T06",

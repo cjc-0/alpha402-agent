@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-25T08:18:30Z",
+  "updated_at": "2026-11-26T10:40:00Z",
   "active_positions": [
     {
       "position_id": 27096449,
@@ -24,6 +24,32 @@
       "to_win_usd": 5.16,
       "end_date_ms": 1796101140000,
       "redeemed": false
+    }
+  ],
+  "open_limit_orders": [
+    {
+      "order_id": "26112600002105342913",
+      "topic_id": 9434815,
+      "market": "Will Podemos win exactly 2 seats in the 2026 Spanish general election?",
+      "side": "LIMIT BUY No",
+      "price": 0.955,
+      "cost_usd": 3.0,
+      "shares": 3.14,
+      "to_win_usd": 3.14,
+      "fee_usd": 0.0,
+      "status": "SUBMITTED"
+    },
+    {
+      "order_id": "26112600002105344541",
+      "topic_id": 9434806,
+      "market": "Will PSOE win fewer than 96 seats in the 2026 Spanish general election?",
+      "side": "LIMIT BUY No",
+      "price": 0.96,
+      "cost_usd": 3.0,
+      "shares": 3.12,
+      "to_win_usd": 3.12,
+      "fee_usd": 0.0,
+      "status": "SUBMITTED"
     }
   ],
   "campaigns": [
