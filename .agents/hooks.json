@@ -7,6 +7,18 @@
         "command": "python3 ../scripts/session_bootstrap_hook.py",
         "timeout": 10
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../scripts/approval_notify_hook.py",
+            "timeout": 8
+          }
+        ]
+      }
     ]
   }
 }

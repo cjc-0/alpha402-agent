@@ -1,0 +1,75 @@
+"""Tests for PreToolUse WeChat approval notification hook."""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
+
+from approval_notify_hook import handle_pre_tool_use
+
+
+class TestApprovalNotifyHook(unittest.TestCase):
+    def test_sandboxed_command_does_not_notify(self) -> None:
+        calls: list[dict] = []
+
+        def fake_notifier(**kwargs):
+            calls.append(kwargs)
+            return {"success": True}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            res = handle_pre_tool_use(
+                {
+                    "toolCall": {
+                        "name": "run_command",
+                        "args": {
+                            "CommandLine": "ls -la",
+                            "BypassSandbox": False,
+                            "toolSummary": "List files",
+                        },
+                    }
+                },
+                now=1000.0,
+                state_path=Path(tmp) / "state.json",
+                notifier=fake_notifier,
+            )
+            self.assertEqual(res, {})
+            self.assertEqual(len(calls), 0)
+
+    def test_unsandboxed_command_notifies_with_cooldown(self) -> None:
+        calls: list[dict] = []
+
+        def fake_notifier(**kwargs):
+            calls.append(kwargs)
+            return {"success": True}
+
+        payload = {
+            "toolCall": {
+                "name": "run_command",
+                "args": {
+                    "CommandLine": "baw wallet status --json",
+                    "BypassSandbox": True,
+                    "toolSummary": "Wallet status check",
+                },
+            }
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "state.json"
+            res1 = handle_pre_tool_use(payload, now=1000.0, state_path=state_path, notifier=fake_notifier)
+            res2 = handle_pre_tool_use(payload, now=1020.0, state_path=state_path, notifier=fake_notifier)
+            res3 = handle_pre_tool_use(payload, now=1065.0, state_path=state_path, notifier=fake_notifier)
+            self.assertEqual(res1, {})
+            self.assertEqual(res2, {})
+            self.assertEqual(res3, {})
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0]["level"], "ACTION_REQUIRED")
+            self.assertIn("Wallet status check", calls[0]["message"])
+
+
+if __name__ == "__main__":
+    unittest.main()
