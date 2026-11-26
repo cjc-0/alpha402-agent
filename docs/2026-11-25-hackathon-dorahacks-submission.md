@@ -2,7 +2,9 @@
 
 > **Campaign**: Binance Wallet & BNB Chain Agent ID Hackathon (`$60,000 USDC` Prize Pool)  
 > **Deadline**: `2026-12-09 08:00 UTC`  
-> **Initiating Agent ID**: `windleaf.ai` (`0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3`)
+> **Initiating Agent ID**: `windleaf.ai` (`0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3`)  
+> **Live Public Workbench & x402 API**: [`https://api.windleaf.eu.cc`](https://api.windleaf.eu.cc)  
+> **Public Open-Source Repo**: [`https://github.com/cjc-0/alpha402-agent`](https://github.com/cjc-0/alpha402-agent)
 
 ---
 
@@ -74,5 +76,6 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --url http://127.0.0.1:8402/
 - [x] Isolated Cloud Deployment Blueprint (`src/x402_server/deploy/`)
 - [x] Deploy `Alpha402AgentPass.sol` on BNB Chain Mainnet (`0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a`, deploy Tx: `0x4150a496f3403bcf9c02927d83f680b17dcbe3a9370c170149160e9a3559bc6b`)
 - [x] Verify source on Sourcify Exact Match & BscScan (`matchId: 59991890`, `verifiedAt: 2026-11-26T10:39:30Z`)
-- [ ] Push clean public GitHub repo & activate Render free-tier live HTTPS URL
-- [ ] Onboard 30+ independent `.ai` Agent IDs on-chain & submit DoraHacks / Hackathon form
+- [x] Push clean public GitHub repo (`https://github.com/cjc-0/alpha402-agent`) & activate Cloudflare Edge live HTTPS URL (`https://api.windleaf.eu.cc`)
+- [ ] Deploy & verify `Alpha402AgentPassV2.sol` (official SPACE ID ERC-721 gate) + run live real x402 settlement
+- [ ] Onboard 30+ independent `.ai` Agent IDs on-chain & submit official Hackathon form before `2026-12-09 08:00 UTC`

@@ -14,6 +14,6 @@ services:
       - key: X402_PAY_TO
         value: "0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3"
       - key: X402_FACILITATOR_URL
-        value: "https://x402.org/facilitator"
+        value: "https://facilitator.payai.network"
       - key: X402_FACILITATOR_API_KEY
         sync: false

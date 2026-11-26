@@ -77,7 +77,8 @@ export function buildPaymentRequirements({
         asset: BSC_USDT,
         amount: usdToAtomic(effectivePrice, 18),
         payTo,
-        extra: { name: "Tether USD", version: "1" },
+        maxTimeoutSeconds: 300,
+        extra: { name: "Tether USD", version: "1", assetTransferMethod: "permit2" },
       },
       {
         scheme: "exact",
@@ -85,7 +86,8 @@ export function buildPaymentRequirements({
         asset: BASE_USDC,
         amount: usdToAtomic(effectivePrice, 6),
         payTo,
-        extra: { name: "USD Coin", version: "2" },
+        maxTimeoutSeconds: 300,
+        extra: { name: "USD Coin", version: "2", assetTransferMethod: "eip3009" },
       },
     ],
   };

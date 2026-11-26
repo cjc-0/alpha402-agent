@@ -140,7 +140,8 @@ def build_payment_requirements(
                 "asset": BSC_USDT,
                 "amount": bsc_amount,
                 "payTo": pay_to,
-                "extra": {"name": "Tether USD", "version": "1"},
+                "maxTimeoutSeconds": 300,
+                "extra": {"name": "Tether USD", "version": "1", "assetTransferMethod": "permit2"},
             },
             {
                 "scheme": "exact",
@@ -148,7 +149,8 @@ def build_payment_requirements(
                 "asset": BASE_USDC,
                 "amount": base_amount,
                 "payTo": pay_to,
-                "extra": {"name": "USD Coin", "version": "2"},
+                "maxTimeoutSeconds": 300,
+                "extra": {"name": "USD Coin", "version": "2", "assetTransferMethod": "eip3009"},
             },
         ],
     }

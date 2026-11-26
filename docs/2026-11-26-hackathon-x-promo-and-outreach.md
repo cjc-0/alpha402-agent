@@ -26,8 +26,8 @@ Our zero-custody BNB Chain contract `Alpha402AgentPassV2` natively gates registr
 
 **Tweet 4 (Open Call to Fellow `.ai` Builders — Mutual Testing)**
 Building for the #BinanceWalletHackathon? Let's test each other's `.ai` contracts on BNB Chain!
-- Try our live x402 v2 Judge Workbench & register your `.ai` pass: `<LIVE_RENDER_HTTPS_URL>`
-- Open-source repo + 2-command Agent Skill: `<PUBLIC_GITHUB_URL>`
+- Try our live x402 v2 Judge Workbench & register your `.ai` pass: https://api.windleaf.eu.cc
+- Open-source repo + 2-command Agent Skill: https://github.com/cjc-0/alpha402-agent
 - Reply with your `.ai` contract & I'll test yours on-chain with `windleaf.ai`! 🚀 #AgenticWallet
 
 ---
@@ -39,8 +39,8 @@ Building for the #BinanceWalletHackathon? Let's test each other's `.ai` contract
 > We built **AgentGuard Alpha402** (`windleaf.ai`) — a zero-custody `.ai` Agent Pass (`Alpha402AgentPassV2`, strictly gated by official SPACE ID Agent ID `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`, `value = 0`, Sourcify/BscScan verified) + live **x402 v2 / B402** prediction-market Net EV & pre-trade audit API (verified `.ai` holders get 50%–75% off).
 >
 > Looking to do **legit mutual on-chain contract testing** with other `.ai` hackathon teams!
-> - Live Workbench: `<LIVE_RENDER_HTTPS_URL>`
+> - Live Workbench: https://api.windleaf.eu.cc
 > - Verified V2 Contract: `<V2_CONTRACT_ADDRESS>` (call `registerAgent("yourname.ai")`, `value = 0`, ~`$0.03` gas)
-> - GitHub: `<PUBLIC_GITHUB_URL>`
+> - GitHub: https://github.com/cjc-0/alpha402-agent
 >
 > Drop your verified BNB Chain contract link below and `windleaf.ai` will test yours right back!
