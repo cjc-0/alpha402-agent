@@ -134,6 +134,8 @@ def main() -> int:
             "topics_scanned": scan_res.get("topics_scanned", 0),
             "candidates_found": scan_res.get("candidates_found", 0),
             "signals_count": len(scan_res.get("signals") or []),
+            "rebalance_signals_count": len(scan_res.get("rebalance_signals") or []),
+            "event_radar_count": scan_res.get("event_radar_count", 0),
         }
 
     # 4. Ledger & Circuit Breaker status
