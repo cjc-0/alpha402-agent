@@ -72,6 +72,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --url http://127.0.0.1:8402/
 - [x] Production x402 v2 / B402 Server with Fail-Closed Facilitator Verifier & ReplayGuard (`src/x402_server/server.py`)
 - [x] Companion Agent Skill (`src/agent_skill/`) + 25/25 Automated Tests Passing
 - [x] Isolated Cloud Deployment Blueprint (`src/x402_server/deploy/`)
-- [ ] Deploy & Verify `Alpha402AgentPass.sol` on BNB Chain Mainnet (pending `~0.005 BNB` Gas)
+- [x] Deploy `Alpha402AgentPass.sol` on BNB Chain Mainnet (`0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a`, deploy Tx: `0x4150a496f3403bcf9c02927d83f680b17dcbe3a9370c170149160e9a3559bc6b`)
+- [ ] Verify source on BscScan (using `artifacts/Alpha402AgentPass.standard-input.json`)
 - [ ] Push clean public GitHub repo & activate Render free-tier live HTTPS URL
 - [ ] Onboard 30+ independent `.ai` Agent IDs on-chain & submit DoraHacks / Hackathon form

@@ -16,6 +16,7 @@ An open-source, risk-first autonomous trading and **x402 / B402** monetization f
    - Production fail-closed Facilitator `/verify` + `/settle` integration, strict `payTo/asset/amount` enforcement, `ReplayGuard`, and isolated cloud deploy configs ([src/x402_server/deploy/](./src/x402_server/deploy/)).
 4. **BNB Chain Agent ID On-Chain Pass ([src/contracts/Alpha402AgentPass.sol](./src/contracts/Alpha402AgentPass.sol))**
    - Non-custodial, zero-fund-risk Solidity registry allowing `.ai` Agent ID wallets to register, check in, and commit verifiable Net EV signal hashes on-chain.
+   - **Live on BNB Smart Chain (`chainId: 56`)**: [`0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a`](https://bscscan.com/address/0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a) (Deploy Tx: `0x4150a496f3403bcf9c02927d83f680b17dcbe3a9370c170149160e9a3559bc6b`, Agent #1 `windleaf.ai` Registration Tx: `0x4551c991a919a9aebb56e7e40afe8f0b247f559f6503c58084139fd81c3713ee`).
    - Deterministic `solc 0.8.24` CREATE2 build & safe preview helpers ([scripts/compile_contract.mjs](./scripts/compile_contract.mjs), [scripts/deploy_contract_preview.py](./scripts/deploy_contract_preview.py)).
 5. **Companion AI Agent Skill ([src/agent_skill/](./src/agent_skill/SKILL.md))**
    - Plug-and-play Node CLI enabling any external Agent to consume Alpha402 signals via `baw x402-payment`.
