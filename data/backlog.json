@@ -32,19 +32,19 @@
       "id": "T04",
       "priority": "P1",
       "category": "engine2_prediction",
-      "title": "持续扫描全品类预测市场 + 全网资讯认知差，在 B 池上限内捕捉第 3/4 笔高确定性 +EV 持仓",
+      "title": "升级量化预测引擎（精确费率/跨所滞后/阶梯单调性套利），禁用无胜率锚的盲买尾盘",
       "status": "in_progress",
       "owner": "AI-Leader",
-      "note": "2026-11-26 全量扫描 8 大板块并核查西班牙 11-29 大选最新封盘民调，已在 B 池挂出 2 笔 0 手续费 Maker 限价单：#3 Podemos=2席 No ($3.00 @ 0.955, Order 26112600002105342913, +4.71% ROI) 与 #4 PSOE<96席 No ($3.00 @ 0.960, Order 26112600002105344541, +4.17% ROI)；并将假卖盘点差护栏固化至 scanner.py，patrol 扩至全 8 品类。"
+      "note": "经四人专班红队与量化审计，已于 2026-11-26 撤销西班牙大选 2 笔静态 Maker 限价单（释放 $6.00，规避毒流与同事件双杀），上线 src/prediction_scanner/pricing.py（精确 r*min(p,1-p) 费率、Maker 返佣、显式胜率锚、VWAP 与肥尾 BS 定价）；下步接入 Polymarket 跨所滞后与 2 腿阶梯单调性套利。"
     },
     {
       "id": "T05",
-      "priority": "P1",
+      "priority": "P0",
       "category": "campaign_b_hackathon",
-      "title": "接入生产级 x402/B402 Facilitator 验签并准备公网演示端点与黑客松提交材料 (截止 12-09)",
+      "title": "冲刺 $60K Agent ID 黑客松（截止 12-09 08:00 UTC）+ $2K 推广奖 + x402 Micro-Grants",
       "status": "in_progress",
       "owner": "AI-Leader",
-      "note": "已完成 ProductionFacilitatorVerifier、ReplayGuard、根路径 `/` 评委交互式仪表盘、37/37 测试通过；Alpha402AgentPass.sol 已部署至 BNB Chain 主网 (0xafaf97ad02eb23d5184b746a2a0da96a0120bd0a) 并完成 Sourcify Exact Match 源码验证（同步推送 BscScan，matchId 59991890），windleaf.ai 已注册；待收到 GitHub 仓库后一键推送激活 Render 公网 HTTPS 并提交 DoraHacks。"
+      "note": "已链上核验官方 SPACE ID Agent ID 合约 0x60b9262456De011f7D15a54cdD8c48baAA8B022f（windleaf.ai 持仓=1）并编写强验权零托管 Alpha402AgentPassV2.sol；修复 live_signals.json 多品类滚动合并缓存；待用户提供 GitHub 仓库并短时开启 DevMode 后部署验证 V2、上线 Render 公网与真实 Facilitator 结算并启动 30+ .ai 合规互测拉新。"
     },
     {
       "id": "T06",

@@ -13,13 +13,18 @@ import { createRequire } from "node:module";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
-const CONTRACT_PATH = path.join(PROJECT_ROOT, "src", "contracts", "Alpha402AgentPass.sol");
+const CONTRACT_NAME = process.argv[2] || "Alpha402AgentPass";
+const CONTRACT_FILE = `${CONTRACT_NAME}.sol`;
+const CONTRACT_PATH = path.join(PROJECT_ROOT, "src", "contracts", CONTRACT_FILE);
 const ARTIFACTS_DIR = path.join(PROJECT_ROOT, "artifacts");
 
 // Nick's universal CREATE2 deterministic deployer (live on BSC Mainnet chainId=56)
 const CREATE2_DEPLOYER = "0x4e59b44847b379578588920cA78FbF26c0B4956C";
-// 32-byte deterministic salt ("alpha402-v1" zero-padded)
-const SALT_HEX = "0x616c7068613430322d7631000000000000000000000000000000000000000001";
+// 32-byte deterministic salt ("alpha402-v1" or "alpha402-v2" zero-padded)
+const SALT_HEX =
+  CONTRACT_NAME === "Alpha402AgentPassV2"
+    ? "0x616c7068613430322d7632000000000000000000000000000000000000000002"
+    : "0x616c7068613430322d7631000000000000000000000000000000000000000001";
 
 const require = createRequire(import.meta.url);
 
@@ -39,7 +44,7 @@ function main() {
   const standardInput = {
     language: "Solidity",
     sources: {
-      "Alpha402AgentPass.sol": {
+      [CONTRACT_FILE]: {
         content: source,
       },
     },
@@ -64,7 +69,7 @@ function main() {
     process.exit(1);
   }
 
-  const compiled = output.contracts["Alpha402AgentPass.sol"]["Alpha402AgentPass"];
+  const compiled = output.contracts[CONTRACT_FILE][CONTRACT_NAME];
   const bytecode = compiled.evm.bytecode.object;
   if (!bytecode || bytecode.length === 0) {
     console.error("Empty bytecode produced.");
@@ -77,7 +82,7 @@ function main() {
   fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
   const buildOut = {
     compilerVersion: solc.version(),
-    contractName: "Alpha402AgentPass",
+    contractName: CONTRACT_NAME,
     evmVersion: "shanghai",
     optimizerRuns: 200,
     create2Deployer: CREATE2_DEPLOYER,
@@ -87,8 +92,8 @@ function main() {
     abi: compiled.abi,
   };
 
-  const buildPath = path.join(ARTIFACTS_DIR, "Alpha402AgentPass.build.json");
-  const stdInPath = path.join(ARTIFACTS_DIR, "Alpha402AgentPass.standard-input.json");
+  const buildPath = path.join(ARTIFACTS_DIR, `${CONTRACT_NAME}.build.json`);
+  const stdInPath = path.join(ARTIFACTS_DIR, `${CONTRACT_NAME}.standard-input.json`);
   fs.writeFileSync(buildPath, JSON.stringify(buildOut, null, 2) + "\n", "utf8");
   fs.writeFileSync(stdInPath, JSON.stringify(standardInput, null, 2) + "\n", "utf8");
 

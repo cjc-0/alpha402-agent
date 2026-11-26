@@ -26,32 +26,7 @@
       "redeemed": false
     }
   ],
-  "open_limit_orders": [
-    {
-      "order_id": "26112600002105342913",
-      "topic_id": 9434815,
-      "market": "Will Podemos win exactly 2 seats in the 2026 Spanish general election?",
-      "side": "LIMIT BUY No",
-      "price": 0.955,
-      "cost_usd": 3.0,
-      "shares": 3.14,
-      "to_win_usd": 3.14,
-      "fee_usd": 0.0,
-      "status": "SUBMITTED"
-    },
-    {
-      "order_id": "26112600002105344541",
-      "topic_id": 9434806,
-      "market": "Will PSOE win fewer than 96 seats in the 2026 Spanish general election?",
-      "side": "LIMIT BUY No",
-      "price": 0.96,
-      "cost_usd": 3.0,
-      "shares": 3.12,
-      "to_win_usd": 3.12,
-      "fee_usd": 0.0,
-      "status": "SUBMITTED"
-    }
-  ],
+  "open_limit_orders": [],
   "campaigns": [
     {
       "id": "campaign_a_prediction_202611",
@@ -80,19 +55,33 @@
       "id": "campaign_b_agent_id_hackathon_202611",
       "name": "Binance Wallet & BNB Chain Agent ID Hackathon",
       "status": "IN_PROGRESS",
-      "deadline_utc": "2026-12-09T23:59:59Z",
-      "prize_pool_usd": 60000.0,
-      "target_project": "AgentGuard Alpha402 (50U HWM Risk Engine + Live Prediction +EV Scanner + x402/B402 Paid Signal API + Agent ID Skill)",
-      "cost_usd": 0.0
+      "deadline_utc": "2026-12-09T08:00:00Z",
+      "prize_pool_usd": 58000.0,
+      "target_project": "AgentGuard Alpha402 (50U HWM Risk Engine + Live Prediction +EV Scanner + x402/B402 Paid Signal API + Agent ID V2 Pass)",
+      "cost_usd": 0.1
+    },
+    {
+      "id": "campaign_d_agent_id_community_promo_202611",
+      "name": "Binance Wallet Agent ID Hackathon Community Promotion Award ($2,000 USDC, 20 x $100)",
+      "status": "PLANNED",
+      "deadline_utc": "2026-12-09T08:00:00Z",
+      "prize_pool_usd": 2000.0,
+      "max_expected_reward_usd": 100.0,
+      "cost_usd": 0.0,
+      "tags": [
+        "#BinanceWalletHackathon",
+        "#AgenticWallet"
+      ]
     },
     {
       "id": "campaign_c_black_friday_bonanza_202611",
       "name": "The Big Binance Bonanza (Black Friday & Thanksgiving 1,000,000 USDC)",
-      "status": "DISCOVERED_PENDING_ASSISTANT",
+      "status": "REJECTED_NEGATIVE_EV",
       "deadline_utc": "2026-12-08T23:59:59Z",
       "prize_pool_usd": 1000000.0,
-      "max_expected_reward_usd": 100.0,
-      "cost_usd": 0.0
+      "max_expected_reward_usd": 0.0,
+      "cost_usd": 0.0,
+      "rejection_reason": "5U withdrawal threshold cannot be met by free tasks ($1.53 max); Spot/Futures volume tiers are negative EV after fees; Earn/Convert require $100 min."
     }
   ]
 }

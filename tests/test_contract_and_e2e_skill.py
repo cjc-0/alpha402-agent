@@ -44,6 +44,32 @@ class TestContractSecuritySpec(unittest.TestCase):
         ):
             self.assertIn(symbol, self.sol)
 
+    def test_v2_contract_enforces_official_agent_id_nft_and_zero_custody(self) -> None:
+        v2_sol = (PROJECT_ROOT / "src" / "contracts" / "Alpha402AgentPassV2.sol").read_text(
+            encoding="utf-8"
+        )
+        for symbol in (
+            "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
+            "modifier onlyVerifiedAgentIdHolder()",
+            "balanceOf(msg.sender) == 0",
+            "function getAgentDiscountBps(address wallet) external view returns (uint16)",
+            "function isVerifiedAgent(address wallet) public view returns (bool)",
+            "function _toLower(string calldata raw)",
+        ):
+            self.assertIn(symbol, v2_sol)
+        for pattern in (
+            r"\bpayable\b",
+            r"\bselfdestruct\b",
+            r"\bdelegatecall\b",
+            r"\btx\.origin\b",
+            r"\breceive\s*\(",
+            r"\bfallback\s*\(",
+        ):
+            self.assertIsNone(
+                re.search(pattern, v2_sol),
+                f"Forbidden pattern found in Alpha402AgentPassV2.sol: {pattern}",
+            )
+
 
 class TestNodeSkillEndToEndWithX402Server(unittest.TestCase):
     def setUp(self) -> None:
