@@ -85,6 +85,30 @@
       "fee_rate_bps": 200,
       "audited_at": "2026-11-27T14:42:00Z",
       "notes": "Exact title + endDate (2026-11-30T04:59:00Z) match for Spain general election PSOE."
+    },
+    {
+      "id": "tech-b300-dec2026-above-11",
+      "verified": true,
+      "poly_slug": "b300-average-rental-price-in-december-2026-above-11pt00",
+      "predict_market_id": "25848425",
+      "predict_token_id": "11832043095329344915553947522284010764090567861987417453922628220583067114124",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-27T16:33:00Z",
+      "notes": "Exact title + endDate (2027-01-01T04:59:00Z) match for Ornn B300 Dec 2026 > $11.00."
+    },
+    {
+      "id": "tech-ai-p-vs-np-2026",
+      "verified": true,
+      "poly_slug": "will-ai-solve-p-versus-np-in-2026",
+      "predict_market_id": "25606369",
+      "predict_token_id": "75809242331447234598028472700329785977793822346596338468493921881927074517296",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-27T16:33:00Z",
+      "notes": "Exact title + endDate (2027-01-01T04:59:00Z) match for AI solving P vs NP in 2026."
     }
   ]
 }
