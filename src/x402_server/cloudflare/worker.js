@@ -437,6 +437,15 @@ export async function handleRequest(request, env = {}, deps = {}) {
       </div>
     </div>
     <div class="card">
+      <div class="label">Verified BNB Chain Mainnet Proofs (BscScan &amp; Sourcify)</div>
+      <div class="links">
+        <a class="btn" href="https://bscscan.com/tx/0xfec0176655a3913a5cc2bb0400119f25283de1cbe0a178ef1b3d45e7ed7148ea" target="_blank">Live x402 v2 Settlement Tx ($0.0025 USDT, 75% .ai Off)</a>
+        <a class="btn" href="https://bscscan.com/tx/0x22b38891a23d21bf93d2c3c3a76a48367197c8154cae597aa2bb9e4592fb03b6" target="_blank">windleaf.ai On-Chain Registration Tx</a>
+        <a class="btn" href="https://bscscan.com/tx/0xa107ca66e21896f248f71592589b781ec5874b1810198c88079cccd8932dc36d" target="_blank">Verifiable Signal Hash Commit Tx</a>
+        <a class="btn" href="https://github.com/cjc-0/alpha402-agent" target="_blank">Open-Source GitHub Repo</a>
+      </div>
+    </div>
+    <div class="card">
       <div class="label">Quick-Start for External .ai Agents (x402 v2 + Bazaar)</div>
 <pre>curl -i -H "X-AGENT-WALLET: ${payTo}" ${baseUrl}/api/v1/prediction/endgame-signals
 node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${baseUrl}/api/v1/prediction/endgame-signals</pre>

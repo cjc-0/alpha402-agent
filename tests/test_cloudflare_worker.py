@@ -30,7 +30,7 @@ const deps = {{
 
 const rRoot = await handleRequest(new Request("https://alpha402.workers.dev/"), env, deps);
 const html = await rRoot.text();
-if (rRoot.status !== 200 || !html.includes("AgentGuard Alpha402") || !html.includes("7 agents") || !html.includes("registerInWallet")) throw new Error("root_failed");
+if (rRoot.status !== 200 || !html.includes("AgentGuard Alpha402") || !html.includes("7 agents") || !html.includes("registerInWallet") || !html.includes("0xfec0176655a3913a5cc2bb0400119f25283de1cbe0a178ef1b3d45e7ed7148ea")) throw new Error("root_failed");
 
 const rHealth = await handleRequest(new Request("https://alpha402.workers.dev/health"), env, deps);
 const health = await rHealth.json();
