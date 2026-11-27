@@ -1,6 +1,6 @@
 {
-  "scanned_at": "2026-11-26T16:09:31Z",
-  "category": "sports",
+  "scanned_at": "2026-11-27T14:43:09Z",
+  "category": "economy",
   "categories_cached": [
     "crypto",
     "culture",
@@ -12,214 +12,110 @@
     "tech"
   ],
   "topics_scanned": 193,
-  "candidates_found": 30,
+  "candidates_found": 41,
   "signals": [
     {
-      "marketTopicId": 9461895,
-      "marketId": 26230290,
-      "topicTitle": "Counter-Strike: QUAZAR vs INFURITY Gaming (BO3) - Exort Fiesta Playoffs",
-      "question": "Counter-Strike: QUAZAR vs INFURITY Gaming (BO3) - Exort Fiesta Playoffs",
-      "outcome": "QUA1",
-      "tokenId": "96295304036584816391836121167863250240929591040174265778227301594447682928465",
-      "indicativePrice": 0.89,
-      "liquidityUsd": 9448.88,
-      "daysRemaining": 0.0251,
+      "marketTopicId": 9138975,
+      "marketId": 24820283,
+      "topicTitle": "Mississippi State vs. Ole Miss",
+      "question": "Mississippi State vs. Ole Miss",
+      "outcome": "MISS",
+      "tokenId": "39008409073729417002160673582998253687825442403877717926849021113863876153125",
+      "indicativePrice": 0.88,
+      "liquidityUsd": 26700.97,
+      "daysRemaining": 0.2424,
       "feeRateBps": 200,
       "categories": [
-        "esports"
+        "sports"
       ],
       "orderbook_eval": {
         "qualified": true,
         "ask_price": 0.89,
-        "depth_usd": 120.9243,
-        "days_remaining": 0.0251,
+        "depth_usd": 6008.9515,
+        "days_remaining": 0.2424,
         "net_yield_pct": 12.1348,
-        "annualized_yield_pct": 176462.6886,
-        "reason": "ok",
-        "best_bid": 0.82,
-        "spread": 0.07
-      }
-    },
-    {
-      "marketTopicId": 9080503,
-      "marketId": 24558294,
-      "topicTitle": "Páfos FC vs. FC Midtjylland - Exact Score",
-      "question": "Exact Score: Páfos FC 1 - 2 FC Midtjylland?",
-      "outcome": "No",
-      "tokenId": "113016747682489021890939640076331203341636061469842449553027360914570840685595",
-      "indicativePrice": 0.901,
-      "liquidityUsd": 29489.31,
-      "daysRemaining": 0.1496,
-      "feeRateBps": 200,
-      "categories": [
-        "sports"
-      ],
-      "orderbook_eval": {
-        "qualified": true,
-        "ask_price": 0.913,
-        "depth_usd": 4197.7001,
-        "days_remaining": 0.1496,
-        "net_yield_pct": 9.31,
-        "annualized_yield_pct": 22714.8262,
-        "reason": "ok",
-        "best_bid": 0.901,
-        "spread": 0.012
-      }
-    },
-    {
-      "marketTopicId": 9080503,
-      "marketId": 24558299,
-      "topicTitle": "Páfos FC vs. FC Midtjylland - Exact Score",
-      "question": "Exact Score: Páfos FC 2 - 2 FC Midtjylland?",
-      "outcome": "No",
-      "tokenId": "104051310386696378562401861151720512970843870704298841784724824056291015581273",
-      "indicativePrice": 0.923,
-      "liquidityUsd": 31432.57,
-      "daysRemaining": 0.1496,
-      "feeRateBps": 200,
-      "categories": [
-        "sports"
-      ],
-      "orderbook_eval": {
-        "qualified": true,
-        "ask_price": 0.93,
-        "depth_usd": 70.5033,
-        "days_remaining": 0.1496,
-        "net_yield_pct": 7.3118,
-        "annualized_yield_pct": 17839.6872,
-        "reason": "ok",
-        "best_bid": 0.923,
-        "spread": 0.007
-      }
-    },
-    {
-      "marketTopicId": 9080503,
-      "marketId": 24558295,
-      "topicTitle": "Páfos FC vs. FC Midtjylland - Exact Score",
-      "question": "Exact Score: Páfos FC 2 - 1 FC Midtjylland?",
-      "outcome": "No",
-      "tokenId": "68105122121742708561740606217675025499744051458955352879851892191111737213826",
-      "indicativePrice": 0.918,
-      "liquidityUsd": 30523.17,
-      "daysRemaining": 0.1496,
-      "feeRateBps": 200,
-      "categories": [
-        "sports"
-      ],
-      "orderbook_eval": {
-        "qualified": true,
-        "ask_price": 0.93,
-        "depth_usd": 70.5033,
-        "days_remaining": 0.1496,
-        "net_yield_pct": 7.3118,
-        "annualized_yield_pct": 17839.6872,
-        "reason": "ok",
-        "best_bid": 0.918,
-        "spread": 0.012
-      }
-    },
-    {
-      "marketTopicId": 9434810,
-      "marketId": 26106553,
-      "topicTitle": "Spain General Election: Vox % of vote?",
-      "question": "Will Vox receive between 20% and 22% of the vote in the 2026 Spanish general election?",
-      "outcome": "No",
-      "tokenId": "6843117058354477511342377442618776116062568881256105290521759122484949012598",
-      "indicativePrice": 0.88,
-      "liquidityUsd": 29836.41,
-      "daysRemaining": 3.5763,
-      "feeRateBps": 200,
-      "categories": [
-        "politics"
-      ],
-      "orderbook_eval": {
-        "qualified": true,
-        "ask_price": 0.94,
-        "depth_usd": 103.4,
-        "days_remaining": 3.5763,
-        "net_yield_pct": 6.1702,
-        "annualized_yield_pct": 629.7368,
+        "annualized_yield_pct": 18272.3329,
         "reason": "ok",
         "best_bid": 0.88,
-        "spread": 0.06
-      }
-    },
-    {
-      "marketTopicId": 9080516,
-      "marketId": 24558408,
-      "topicTitle": "RC Celta de Vigo vs. AFC Bournemouth - More Markets",
-      "question": "RC Celta de Vigo vs. AFC Bournemouth: O/U 0.5",
-      "outcome": "Over 0.5",
-      "tokenId": "6544351969632641951551262127481114220486265246691962893772483536314321747555",
-      "indicativePrice": 0.94,
-      "liquidityUsd": 85218.95,
-      "daysRemaining": 0.1496,
-      "feeRateBps": 200,
-      "categories": [
-        "sports"
-      ],
-      "orderbook_eval": {
-        "qualified": true,
-        "ask_price": 0.94,
-        "depth_usd": 2470.9122,
-        "days_remaining": 0.1496,
-        "net_yield_pct": 6.1702,
-        "annualized_yield_pct": 15054.3293,
-        "reason": "ok",
-        "best_bid": 0.92,
-        "spread": 0.02
-      }
-    },
-    {
-      "marketTopicId": 9080520,
-      "marketId": 24558505,
-      "topicTitle": "FK Jablonec vs. FC Lugano - More Markets",
-      "question": "FK Jablonec vs. FC Lugano: O/U 0.5",
-      "outcome": "Over 0.5",
-      "tokenId": "36915528900293129030285202377596655582574463328852410506493968145688406185769",
-      "indicativePrice": 0.95,
-      "liquidityUsd": 56538.57,
-      "daysRemaining": 0.1496,
-      "feeRateBps": 200,
-      "categories": [
-        "sports"
-      ],
-      "orderbook_eval": {
-        "qualified": true,
-        "ask_price": 0.95,
-        "depth_usd": 2344.9325,
-        "days_remaining": 0.1496,
-        "net_yield_pct": 5.0526,
-        "annualized_yield_pct": 12327.6105,
-        "reason": "ok",
-        "best_bid": 0.94,
         "spread": 0.01
       }
     },
     {
-      "marketTopicId": 9317113,
-      "marketId": 25599046,
-      "topicTitle": "Counter-Strike: NAVI Junior vs STATE (BO3) - United21 Group D",
-      "question": "Counter-Strike: NAVI Junior vs STATE - Map 1 Winner",
-      "outcome": "NAVIJ1",
-      "tokenId": "74435336952850763792573661003084220015533554154024174509958098371158086067951",
-      "indicativePrice": 0.95,
-      "liquidityUsd": 11415.36,
-      "daysRemaining": 0.1084,
+      "marketTopicId": 9139295,
+      "marketId": 26214559,
+      "topicTitle": "Utah vs. Predators",
+      "question": "Utah vs. Predators: O/U 3.5",
+      "outcome": "Over 3.5",
+      "tokenId": "112729191733706454232435784543351203716624153466001340224001819592718120643694",
+      "indicativePrice": 0.9,
+      "liquidityUsd": 24072.24,
+      "daysRemaining": 0.2841,
       "feeRateBps": 200,
       "categories": [
-        "esports"
+        "sports"
       ],
       "orderbook_eval": {
         "qualified": true,
-        "ask_price": 0.95,
-        "depth_usd": 95.0,
-        "days_remaining": 0.1084,
-        "net_yield_pct": 5.0526,
-        "annualized_yield_pct": 17013.0122,
+        "ask_price": 0.9,
+        "depth_usd": 617.859,
+        "days_remaining": 0.2841,
+        "net_yield_pct": 10.8889,
+        "annualized_yield_pct": 13989.5968,
         "reason": "ok",
-        "best_bid": 0.9,
-        "spread": 0.05
+        "best_bid": 0.87,
+        "spread": 0.03
+      }
+    },
+    {
+      "marketTopicId": 9139302,
+      "marketId": 26214524,
+      "topicTitle": "Maple Leafs vs. Bruins",
+      "question": "Maple Leafs vs. Bruins: O/U 3.5",
+      "outcome": "Over 3.5",
+      "tokenId": "21188953788523035321679054592884763371282208424297502864054138762316104174302",
+      "indicativePrice": 0.91,
+      "liquidityUsd": 24690.13,
+      "daysRemaining": 0.2841,
+      "feeRateBps": 200,
+      "categories": [
+        "sports"
+      ],
+      "orderbook_eval": {
+        "qualified": true,
+        "ask_price": 0.91,
+        "depth_usd": 1423.24,
+        "days_remaining": 0.2841,
+        "net_yield_pct": 9.6703,
+        "annualized_yield_pct": 12424.042,
+        "reason": "ok",
+        "best_bid": 0.88,
+        "spread": 0.03
+      }
+    },
+    {
+      "marketTopicId": 9499178,
+      "marketId": 26405327,
+      "topicTitle": "Florianopolis: Felipe Meligeni Alves vs Nicolas Zanellato",
+      "question": "Florianopolis: Felipe Meligeni Alves vs Nicolas Zanellato",
+      "outcome": "ALVES",
+      "tokenId": "112776162972040073017630936492160748126629016647704522061815250713530590005321",
+      "indicativePrice": 0.93,
+      "liquidityUsd": 16248.73,
+      "daysRemaining": 0.1868,
+      "feeRateBps": 200,
+      "categories": [
+        "sports"
+      ],
+      "orderbook_eval": {
+        "qualified": true,
+        "ask_price": 0.93,
+        "depth_usd": 1186.9125,
+        "days_remaining": 0.1868,
+        "net_yield_pct": 7.3118,
+        "annualized_yield_pct": 14287.03,
+        "reason": "ok",
+        "best_bid": 0.92,
+        "spread": 0.01
       }
     },
     {
@@ -229,102 +125,49 @@
       "question": "Will PSOE win 102-107 seats in the 2026 Spanish general election?",
       "outcome": "No",
       "tokenId": "25871876655477294295544865533809033676772575956257650596984893752758724422526",
-      "indicativePrice": 0.905,
-      "liquidityUsd": 29901.09,
-      "daysRemaining": 3.5763,
+      "indicativePrice": 0.885,
+      "liquidityUsd": 33086.74,
+      "daysRemaining": 2.6588,
       "feeRateBps": 200,
       "categories": [
         "politics"
       ],
       "orderbook_eval": {
         "qualified": true,
-        "ask_price": 0.965,
-        "depth_usd": 106.15,
-        "days_remaining": 3.5763,
-        "net_yield_pct": 3.4197,
-        "annualized_yield_pct": 349.0162,
+        "ask_price": 0.945,
+        "depth_usd": 103.95,
+        "days_remaining": 2.6588,
+        "net_yield_pct": 5.6085,
+        "annualized_yield_pct": 769.93,
         "reason": "ok",
-        "best_bid": 0.905,
+        "best_bid": 0.885,
         "spread": 0.06
       }
     },
     {
-      "marketTopicId": 6303221,
-      "marketId": 13402611,
-      "topicTitle": "Which company has the best AI model end of November?",
-      "question": "Will Google have the best AI model at the end of November 2026?",
-      "outcome": "Yes",
-      "tokenId": "31101059282344972100789119963836193629389617608310864681760028608597443633909",
-      "indicativePrice": 0.972,
-      "liquidityUsd": 17141.9,
-      "daysRemaining": 4.5973,
+      "marketTopicId": 9434806,
+      "marketId": 26106542,
+      "topicTitle": "Spain General Election: PSOE # of seats?",
+      "question": "Will PSOE win 96-101 seats in the 2026 Spanish general election?",
+      "outcome": "No",
+      "tokenId": "34907069392136037294555926806725369463067316932853345921572489631302374867978",
+      "indicativePrice": 0.925,
+      "liquidityUsd": 29944.02,
+      "daysRemaining": 2.6588,
       "feeRateBps": 200,
       "categories": [
-        "tech"
+        "politics"
       ],
       "orderbook_eval": {
         "qualified": true,
-        "ask_price": 0.972,
-        "depth_usd": 551.124,
-        "days_remaining": 4.5973,
-        "net_yield_pct": 2.6749,
-        "annualized_yield_pct": 212.3719,
+        "ask_price": 0.978,
+        "depth_usd": 199.3849,
+        "days_remaining": 2.6588,
+        "net_yield_pct": 2.045,
+        "annualized_yield_pct": 280.7361,
         "reason": "ok",
-        "best_bid": 0.96,
-        "spread": 0.012
-      }
-    },
-    {
-      "marketTopicId": 9381131,
-      "marketId": 25868851,
-      "topicTitle": "BTC Up or Down 1d",
-      "question": "Bitcoin Up or Down on November 26?",
-      "outcome": "Up",
-      "tokenId": "71155932157468230927927467523375907292679309039631943679157141080340934723126",
-      "indicativePrice": 0.98,
-      "liquidityUsd": 19901.76,
-      "daysRemaining": 0.0665,
-      "feeRateBps": 200,
-      "categories": [
-        "crypto",
-        "main-up-down"
-      ],
-      "orderbook_eval": {
-        "qualified": false,
-        "ask_price": 0.98,
-        "depth_usd": 16.0426,
-        "days_remaining": 0.0665,
-        "net_yield_pct": 1.8367,
-        "annualized_yield_pct": 10081.3258,
-        "reason": "yield_or_price_out_of_band",
-        "best_bid": 0.97,
-        "spread": 0.01
-      }
-    },
-    {
-      "marketTopicId": 9080531,
-      "marketId": 24558597,
-      "topicTitle": "Brighton & Hove Albion FC vs. Universitatea Craiova CS - More Markets",
-      "question": "Brighton & Hove Albion FC vs. Universitatea Craiova CS: O/U 0.5",
-      "outcome": "Over 0.5",
-      "tokenId": "16203517922763599955375504042955324199921433366259903830105174284158078829068",
-      "indicativePrice": 0.98,
-      "liquidityUsd": 27040.84,
-      "daysRemaining": 0.1496,
-      "feeRateBps": 200,
-      "categories": [
-        "sports"
-      ],
-      "orderbook_eval": {
-        "qualified": false,
-        "ask_price": 0.98,
-        "depth_usd": 14276.6694,
-        "days_remaining": 0.1496,
-        "net_yield_pct": 1.8367,
-        "annualized_yield_pct": 4481.338,
-        "reason": "yield_or_price_out_of_band",
-        "best_bid": 0.96,
-        "spread": 0.02
+        "best_bid": 0.925,
+        "spread": 0.053
       }
     },
     {
@@ -334,9 +177,9 @@
       "question": "Will voter turnout be between 64% and 66% in the 2026 Spanish general election?",
       "outcome": "No",
       "tokenId": "100999956910414533812898082581374827341896726674613767221721235479600102835717",
-      "indicativePrice": 0.951,
-      "liquidityUsd": 30239.7,
-      "daysRemaining": 3.5763,
+      "indicativePrice": 0.958,
+      "liquidityUsd": 30627.66,
+      "daysRemaining": 2.6588,
       "feeRateBps": 200,
       "categories": [
         "politics"
@@ -345,50 +188,50 @@
         "qualified": false,
         "ask_price": 0.995,
         "depth_usd": 200.99,
-        "days_remaining": 3.5763,
+        "days_remaining": 2.6588,
         "net_yield_pct": 0.3015,
-        "annualized_yield_pct": 30.7721,
+        "annualized_yield_pct": 41.3909,
         "reason": "yield_or_price_out_of_band",
-        "best_bid": 0.951,
-        "spread": 0.044
+        "best_bid": 0.958,
+        "spread": 0.037
       }
     },
     {
-      "marketTopicId": 8247562,
-      "marketId": 21419125,
-      "topicTitle": "What will WTI Crude Oil (WTI) hit in November 2026?",
-      "question": "Will WTI Crude Oil (WTI) hit (LOW) $75 in November?",
+      "marketTopicId": 9434810,
+      "marketId": 26106554,
+      "topicTitle": "Spain General Election: Vox % of vote?",
+      "question": "Will Vox receive 22% or more of the vote in the 2026 Spanish general election?",
       "outcome": "No",
-      "tokenId": "11950835362931085676697132935248682912306303576058495361544633525165392013368",
-      "indicativePrice": 0.92,
-      "liquidityUsd": 35258.24,
-      "daysRemaining": 4.5665,
+      "tokenId": "47346139443598122279515886558740794397162912879886772302130225374840041522546",
+      "indicativePrice": 0.94,
+      "liquidityUsd": 29980.47,
+      "daysRemaining": 2.6588,
       "feeRateBps": 200,
       "categories": [
-        "crypto"
+        "politics"
       ],
       "orderbook_eval": {
         "qualified": false,
         "ask_price": 0.995,
-        "depth_usd": 1393.0,
-        "days_remaining": 4.5665,
+        "depth_usd": 200.99,
+        "days_remaining": 2.6588,
         "net_yield_pct": 0.3015,
-        "annualized_yield_pct": 24.0995,
+        "annualized_yield_pct": 41.3909,
         "reason": "yield_or_price_out_of_band",
-        "best_bid": 0.92,
-        "spread": 0.075
+        "best_bid": 0.94,
+        "spread": 0.055
       }
     },
     {
-      "marketTopicId": 9434815,
-      "marketId": 26106563,
-      "topicTitle": "Spain General Election: Podemos # of seats?",
-      "question": "Will Podemos win exactly 3 seats in the 2026 Spanish general election?",
+      "marketTopicId": 9322355,
+      "marketId": 25621131,
+      "topicTitle": "Spain General Election: Turnout",
+      "question": "Will voter turnout be less than 62% in the 2026 Spanish general election?",
       "outcome": "No",
-      "tokenId": "24755604394015340767655952645461778356194552392821798727732119075461697909578",
-      "indicativePrice": 0.926,
-      "liquidityUsd": 29924.14,
-      "daysRemaining": 3.5763,
+      "tokenId": "2607006462521446717098818949582296537421455843723570375147741907659800530608",
+      "indicativePrice": 0.974,
+      "liquidityUsd": 30438.33,
+      "daysRemaining": 2.6588,
       "feeRateBps": 200,
       "categories": [
         "politics"
@@ -397,203 +240,223 @@
         "qualified": false,
         "ask_price": 0.999,
         "depth_usd": 999.0,
-        "days_remaining": 3.5763,
+        "days_remaining": 2.6588,
         "net_yield_pct": -0.1001,
-        "annualized_yield_pct": -10.2163,
+        "annualized_yield_pct": -13.7417,
         "reason": "yield_or_price_out_of_band",
-        "best_bid": 0.926,
-        "spread": 0.073
-      }
-    },
-    {
-      "marketTopicId": 8247562,
-      "marketId": 21419126,
-      "topicTitle": "What will WTI Crude Oil (WTI) hit in November 2026?",
-      "question": "Will WTI Crude Oil (WTI) hit (LOW) $70 in November?",
-      "outcome": "No",
-      "tokenId": "88130578412336698245499835578285013243188656086924941384857027567810787607772",
-      "indicativePrice": 0.95,
-      "liquidityUsd": 29945.6,
-      "daysRemaining": 4.5665,
-      "feeRateBps": 200,
-      "categories": [
-        "crypto"
-      ],
-      "orderbook_eval": {
-        "qualified": false,
-        "ask_price": 0.999,
-        "depth_usd": 9990.0,
-        "days_remaining": 4.5665,
-        "net_yield_pct": -0.1001,
-        "annualized_yield_pct": -8.001,
-        "reason": "yield_or_price_out_of_band",
-        "best_bid": 0.95,
-        "spread": 0.049
-      }
-    },
-    {
-      "marketTopicId": 8247562,
-      "marketId": 21419117,
-      "topicTitle": "What will WTI Crude Oil (WTI) hit in November 2026?",
-      "question": "Will WTI Crude Oil (WTI) hit (HIGH) $120 in November?",
-      "outcome": "No",
-      "tokenId": "45794092656537729983495163317715219830109339603582246043831373363106309176842",
-      "indicativePrice": 0.96,
-      "liquidityUsd": 30216.26,
-      "daysRemaining": 4.5665,
-      "feeRateBps": 200,
-      "categories": [
-        "crypto"
-      ],
-      "orderbook_eval": {
-        "qualified": false,
-        "ask_price": 0.998,
-        "depth_usd": 16.966,
-        "days_remaining": 4.5665,
-        "net_yield_pct": 0.0,
-        "annualized_yield_pct": 0.0,
-        "reason": "yield_or_price_out_of_band",
-        "best_bid": 0.96,
-        "spread": 0.038
-      }
-    },
-    {
-      "marketTopicId": 8080167,
-      "marketId": 20771334,
-      "topicTitle": "What price will BNB hit in November?",
-      "question": "Will BNB dip to $500 in November?",
-      "outcome": "Yes",
-      "tokenId": "103356473204761154490581690899886105575935353123445537358249342472967578557949",
-      "indicativePrice": 0.888,
-      "liquidityUsd": 11533.3,
-      "daysRemaining": 4.5665,
-      "feeRateBps": 200,
-      "categories": [
-        "crypto"
-      ],
-      "orderbook_eval": {
-        "qualified": false,
-        "ask_price": 0.888,
-        "best_bid": 0.066,
-        "spread": 0.822,
-        "reason": "wide_spread_or_low_bid"
+        "best_bid": 0.974,
+        "spread": 0.025
       }
     }
   ],
   "rebalance_candidates_found": 0,
   "rebalance_signals": [],
+  "monotonicity_candidates_found": 0,
+  "monotonicity_signals": [],
+  "cross_venue_candidates_found": 7,
+  "cross_venue_signals": [
+    {
+      "pair_id": "fed-dec2026-inc25",
+      "poly_slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808636",
+      "poly_question": "Will the Fed increase interest rates by 25 bps after the December 2026 meeting?",
+      "predict_market_id": "8005596",
+      "predict_token_id": "50105138637823036556849233594981662163099008526211368275550039662329457196431",
+      "outcome": "Yes",
+      "verified": true,
+      "pf_ask": 0.945,
+      "pf_bid": 0.936,
+      "poly_bid": 0.94,
+      "poly_ask": 0.95,
+      "poly_bid_depth_usd": 1025339.7157,
+      "cross_venue_eval": {
+        "qualified": false,
+        "exec_price": 0.945,
+        "effective_cost": 0.9468,
+        "breakeven_prob": 0.9468,
+        "true_prob_lb": 0.925,
+        "abs_edge": -0.0218,
+        "net_ev_roi_pct": -2.3034,
+        "net_ev_usd": -0.0921,
+        "quarter_kelly_usd": 0.0,
+        "is_maker": false,
+        "reason": "insufficient_net_ev",
+        "poly_bid": 0.94,
+        "poly_spread": 0.01
+      }
+    },
+    {
+      "pair_id": "spain-2026-pp",
+      "poly_slug": "will-pp-win-the-most-seats-in-the-2026-spanish-general-election",
+      "poly_question": "Will PP win the most seats in the 2026 Spanish general election?",
+      "predict_market_id": "14265209",
+      "predict_token_id": "99657550222971333695673923702908021869354413887588452834186868326451223072096",
+      "outcome": "Yes",
+      "verified": true,
+      "pf_ask": 0.74,
+      "pf_bid": 0.73,
+      "poly_bid": 0.73,
+      "poly_ask": 0.74,
+      "poly_bid_depth_usd": 37721.0698,
+      "cross_venue_eval": {
+        "qualified": false,
+        "exec_price": 0.74,
+        "effective_cost": 0.7458,
+        "breakeven_prob": 0.7458,
+        "true_prob_lb": 0.715,
+        "abs_edge": -0.0308,
+        "net_ev_roi_pct": -4.124,
+        "net_ev_usd": -0.165,
+        "quarter_kelly_usd": 0.0,
+        "is_maker": false,
+        "reason": "insufficient_net_ev",
+        "poly_bid": 0.73,
+        "poly_spread": 0.01
+      }
+    },
+    {
+      "pair_id": "spain-2026-psoe",
+      "poly_slug": "will-psoe-win-the-most-seats-in-the-2026-spanish-general-election",
+      "poly_question": "Will PSOE win the most seats in the 2026 Spanish general election?",
+      "predict_market_id": "14265208",
+      "predict_token_id": "84590192160259578547130610941288219561293100374671907299044391622597969364407",
+      "outcome": "Yes",
+      "verified": true,
+      "pf_ask": 0.28,
+      "pf_bid": 0.26,
+      "poly_bid": 0.26,
+      "poly_ask": 0.27,
+      "poly_bid_depth_usd": 16443.1159,
+      "cross_venue_eval": {
+        "qualified": false,
+        "exec_price": 0.28,
+        "effective_cost": 0.2858,
+        "breakeven_prob": 0.2858,
+        "true_prob_lb": 0.245,
+        "abs_edge": -0.0408,
+        "net_ev_roi_pct": -14.2787,
+        "net_ev_usd": -0.5711,
+        "quarter_kelly_usd": 0.0,
+        "is_maker": false,
+        "reason": "insufficient_net_ev",
+        "poly_bid": 0.26,
+        "poly_spread": 0.01
+      }
+    },
+    {
+      "pair_id": "fed-dec2026-inc50",
+      "poly_slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808637",
+      "poly_question": "Will the Fed increase interest rates by 50+ bps after the December 2026 meeting?",
+      "predict_market_id": "8005597",
+      "predict_token_id": "68949231033891933145261811199626725680044364148006303507994378013689354275571",
+      "outcome": "Yes",
+      "verified": true,
+      "pf_ask": 0.031,
+      "pf_bid": 0.022,
+      "poly_bid": 0.02,
+      "poly_ask": 0.021,
+      "poly_bid_depth_usd": 2157.0574,
+      "cross_venue_eval": {
+        "qualified": false,
+        "exec_price": 0.031,
+        "effective_cost": 0.0316,
+        "breakeven_prob": 0.0316,
+        "true_prob_lb": 0.005,
+        "abs_edge": -0.0266,
+        "net_ev_roi_pct": -84.1988,
+        "net_ev_usd": -3.368,
+        "quarter_kelly_usd": 0.0,
+        "is_maker": false,
+        "reason": "insufficient_net_ev",
+        "poly_bid": 0.02,
+        "poly_spread": 0.001
+      }
+    },
+    {
+      "pair_id": "fed-dec2026-no-change",
+      "poly_slug": "will-there-be-no-change-in-fed-interest-rates-after-the-december-2026-meeting-20260729232808635",
+      "poly_question": "Will there be no change in Fed interest rates after the December 2026 meeting?",
+      "predict_market_id": "8005595",
+      "predict_token_id": "10101672377207572925536494666606021360717503303647808617817779993985817726907",
+      "outcome": "Yes",
+      "verified": true,
+      "pf_ask": 0.042,
+      "pf_bid": 0.037,
+      "poly_bid": 0.036,
+      "poly_ask": 0.037,
+      "poly_bid_depth_usd": 104.4239,
+      "cross_venue_eval": {
+        "qualified": false,
+        "reason": "poly_depth_insufficient",
+        "poly_bid_depth_usd": 104.4239
+      }
+    },
+    {
+      "pair_id": "fed-dec2026-dec25",
+      "poly_slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808634",
+      "poly_question": "Will the Fed decrease interest rates by 25 bps after the December 2026 meeting?",
+      "predict_market_id": "8005594",
+      "predict_token_id": "11767952272602930406791276173604243837093898798695490662198645976401059463650",
+      "outcome": "Yes",
+      "verified": true,
+      "pf_ask": 0.007,
+      "pf_bid": 0.005,
+      "poly_bid": 0.002,
+      "poly_ask": 0.003,
+      "poly_bid_depth_usd": 4510.9228,
+      "cross_venue_eval": {
+        "qualified": false,
+        "reason": "prob_lb_non_positive"
+      }
+    },
+    {
+      "pair_id": "fed-dec2026-dec50",
+      "poly_slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808633",
+      "poly_question": "Will the Fed decrease interest rates by 50+ bps after the December 2026 meeting?",
+      "predict_market_id": "8005593",
+      "predict_token_id": "62923998284616493663179597754603794484199976024105500655448888341579147782610",
+      "outcome": "Yes",
+      "verified": true,
+      "pf_ask": 0.002,
+      "pf_bid": null,
+      "poly_bid": 0.001,
+      "poly_ask": 0.002,
+      "poly_bid_depth_usd": 447.0809,
+      "cross_venue_eval": {
+        "qualified": false,
+        "reason": "poly_depth_insufficient",
+        "poly_bid_depth_usd": 447.0809
+      }
+    }
+  ],
   "event_radar_count": 12,
   "event_radar": [
     {
-      "marketTopicId": 8080166,
-      "marketId": 20771310,
-      "topicTitle": "What price will Bitcoin hit in November?",
-      "question": "Will Bitcoin reach $100,000 in November?",
-      "outcome": "No",
-      "tokenId": "112013069513866796500259657892031841145637496420710677949117649128379102296210",
-      "indicativePrice": 0.846,
-      "liquidityUsd": 260511.47,
-      "daysRemaining": 4.5664,
-      "categories": [
-        "crypto"
-      ]
-    },
-    {
-      "marketTopicId": 8080141,
-      "marketId": 20771260,
-      "topicTitle": "What price will Ethereum hit in November?",
-      "question": "Will Ethereum reach $3,500 in November?",
-      "outcome": "No",
-      "tokenId": "46676591175912446909826800117318115981419680160537210332642969195507424459114",
-      "indicativePrice": 0.764,
-      "liquidityUsd": 252250.32,
-      "daysRemaining": 4.5664,
-      "categories": [
-        "crypto"
-      ]
-    },
-    {
-      "marketTopicId": 8080166,
-      "marketId": 20771312,
-      "topicTitle": "What price will Bitcoin hit in November?",
-      "question": "Will Bitcoin reach $95,000 in November?",
-      "outcome": "No",
-      "tokenId": "71416083962695322684113460157000841962295239058277996919244797133264439571397",
-      "indicativePrice": 0.811,
-      "liquidityUsd": 237629.07,
-      "daysRemaining": 4.5664,
-      "categories": [
-        "crypto"
-      ]
-    },
-    {
-      "marketTopicId": 8080141,
-      "marketId": 20771262,
-      "topicTitle": "What price will Ethereum hit in November?",
-      "question": "Will Ethereum reach $3,000 in November?",
-      "outcome": "No",
-      "tokenId": "81878091468636145229260617738352328394911008801500634032191847333731113605891",
-      "indicativePrice": 0.762,
-      "liquidityUsd": 143428.33,
-      "daysRemaining": 4.5664,
-      "categories": [
-        "crypto"
-      ]
-    },
-    {
-      "marketTopicId": 9080516,
-      "marketId": 24558409,
-      "topicTitle": "RC Celta de Vigo vs. AFC Bournemouth - More Markets",
-      "question": "RC Celta de Vigo vs. AFC Bournemouth: O/U 1.5",
-      "outcome": "Over 1.5",
-      "tokenId": "88622199847935461552482716413108447814133662011966694239670762536537926524747",
-      "indicativePrice": 0.77,
-      "liquidityUsd": 123100.45,
-      "daysRemaining": 0.1496,
+      "marketTopicId": 9138976,
+      "marketId": 24820284,
+      "topicTitle": "Buffalo vs. Akron",
+      "question": "Buffalo vs. Akron",
+      "outcome": "BUF",
+      "tokenId": "10417654930414703720768830327888095509963564610098599408978750772328169241099",
+      "indicativePrice": 0.73,
+      "liquidityUsd": 114760.14,
+      "daysRemaining": 0.2424,
       "categories": [
         "sports"
       ]
     },
     {
-      "marketTopicId": 9080520,
-      "marketId": 24558506,
-      "topicTitle": "FK Jablonec vs. FC Lugano - More Markets",
-      "question": "FK Jablonec vs. FC Lugano: O/U 1.5",
-      "outcome": "Over 1.5",
-      "tokenId": "24983782782320672799800353563642375232693110748741420548998681121503018526830",
-      "indicativePrice": 0.81,
-      "liquidityUsd": 76202.42,
-      "daysRemaining": 0.1496,
+      "marketTopicId": 9485176,
+      "marketId": 26341139,
+      "topicTitle": "BTC Up or Down 5m",
+      "question": "Bitcoin Up or Down - November 27, 8:25AM-8:30AM ET",
+      "outcome": "Up",
+      "tokenId": "18969604326904890736847729837047007243259755998009639038672689721498003440647",
+      "indicativePrice": 0.71,
+      "liquidityUsd": 52875.4,
+      "daysRemaining": 0.003,
       "categories": [
-        "sports"
-      ]
-    },
-    {
-      "marketTopicId": 9080531,
-      "marketId": 24558598,
-      "topicTitle": "Brighton & Hove Albion FC vs. Universitatea Craiova CS - More Markets",
-      "question": "Brighton & Hove Albion FC vs. Universitatea Craiova CS: O/U 1.5",
-      "outcome": "Over 1.5",
-      "tokenId": "106666603055723535942643409853426379001751087720931388548527089995447566787806",
-      "indicativePrice": 0.86,
-      "liquidityUsd": 71498.07,
-      "daysRemaining": 0.1496,
-      "categories": [
-        "sports"
-      ]
-    },
-    {
-      "marketTopicId": 8080167,
-      "marketId": 20771328,
-      "topicTitle": "What price will BNB hit in November?",
-      "question": "Will BNB reach $1,200 in November?",
-      "outcome": "No",
-      "tokenId": "27531903679039317152616800961822257870499054881784393716111338556798930054000",
-      "indicativePrice": 0.751,
-      "liquidityUsd": 69458.01,
-      "daysRemaining": 4.5664,
-      "categories": [
-        "crypto"
+        "crypto",
+        "main-up-down"
       ]
     },
     {
@@ -603,39 +466,25 @@
       "question": "Will BNB dip to $300 in November?",
       "outcome": "No",
       "tokenId": "87710955767357966081353899416177594171005285175321972606199243354038278918286",
-      "indicativePrice": 0.675,
-      "liquidityUsd": 69346.88,
-      "daysRemaining": 4.5664,
+      "indicativePrice": 0.807,
+      "liquidityUsd": 42261.84,
+      "daysRemaining": 3.6488,
       "categories": [
         "crypto"
       ]
     },
     {
-      "marketTopicId": 9080531,
-      "marketId": 24558587,
-      "topicTitle": "Brighton & Hove Albion FC vs. Universitatea Craiova CS - More Markets",
-      "question": "Spread: Brighton & Hove Albion FC (-1.5)",
-      "outcome": "BHA",
-      "tokenId": "16709815508924877687149638972329409223223827547102942784966141770617019676725",
-      "indicativePrice": 0.68,
-      "liquidityUsd": 51454.39,
-      "daysRemaining": 0.1496,
+      "marketTopicId": 8247565,
+      "marketId": 21419156,
+      "topicTitle": "Largest Company end of November 2026?",
+      "question": "Will SpaceX be the largest company in the world by market cap on November 30, 2026?",
+      "outcome": "No",
+      "tokenId": "70171601104554094285045333503149754906164855490893333785405738789398360729334",
+      "indicativePrice": 0.869,
+      "liquidityUsd": 37937.84,
+      "daysRemaining": 3.5942,
       "categories": [
-        "sports"
-      ]
-    },
-    {
-      "marketTopicId": 9080531,
-      "marketId": 24558599,
-      "topicTitle": "Brighton & Hove Albion FC vs. Universitatea Craiova CS - More Markets",
-      "question": "Brighton & Hove Albion FC vs. Universitatea Craiova CS: O/U 2.5",
-      "outcome": "Over 2.5",
-      "tokenId": "21944226091472809726007458740218863637533362965154507537108372198390584969991",
-      "indicativePrice": 0.67,
-      "liquidityUsd": 51310.5,
-      "daysRemaining": 0.1496,
-      "categories": [
-        "sports"
+        "economy"
       ]
     },
     {
@@ -645,21 +494,145 @@
       "question": "Will Bitcoin reach $97,500 in November?",
       "outcome": "No",
       "tokenId": "76201986106979286444216994007205155966837921356900612624716546387001303255826",
-      "indicativePrice": 0.77,
-      "liquidityUsd": 36037.13,
-      "daysRemaining": 4.5664,
+      "indicativePrice": 0.857,
+      "liquidityUsd": 36284.13,
+      "daysRemaining": 3.6488,
       "categories": [
         "crypto"
+      ]
+    },
+    {
+      "marketTopicId": 9322355,
+      "marketId": 25621135,
+      "topicTitle": "Spain General Election: Turnout",
+      "question": "Will voter turnout be between 68% and 70% in the 2026 Spanish general election?",
+      "outcome": "No",
+      "tokenId": "106922390272148466694027684321678161084817271983702039849884822703221833851160",
+      "indicativePrice": 0.711,
+      "liquidityUsd": 33349.35,
+      "daysRemaining": 2.6587,
+      "categories": [
+        "politics"
+      ]
+    },
+    {
+      "marketTopicId": 8080137,
+      "marketId": 20771251,
+      "topicTitle": "What price will Solana hit in November?",
+      "question": "Will Solana dip to $40 in November?",
+      "outcome": "No",
+      "tokenId": "104001942333393356668232140361697109599865420370391026869274444204032063804338",
+      "indicativePrice": 0.847,
+      "liquidityUsd": 33168.72,
+      "daysRemaining": 3.6488,
+      "categories": [
+        "crypto"
+      ]
+    },
+    {
+      "marketTopicId": 9434815,
+      "marketId": 26106560,
+      "topicTitle": "Spain General Election: Podemos # of seats?",
+      "question": "Will Podemos win exactly 0 seats in the 2026 Spanish general election?",
+      "outcome": "Yes",
+      "tokenId": "100390831477781428523439545000996894402178727753486630667586621799258253754913",
+      "indicativePrice": 0.844,
+      "liquidityUsd": 33090.86,
+      "daysRemaining": 2.6587,
+      "categories": [
+        "politics"
+      ]
+    },
+    {
+      "marketTopicId": 8080137,
+      "marketId": 20771250,
+      "topicTitle": "What price will Solana hit in November?",
+      "question": "Will Solana dip to $50 in November?",
+      "outcome": "No",
+      "tokenId": "77790723841217548554134242563848138458992117839904441544146470236085217569433",
+      "indicativePrice": 0.856,
+      "liquidityUsd": 30875.99,
+      "daysRemaining": 3.6488,
+      "categories": [
+        "crypto"
+      ]
+    },
+    {
+      "marketTopicId": 9434806,
+      "marketId": 26106545,
+      "topicTitle": "Spain General Election: PSOE # of seats?",
+      "question": "Will PSOE win 114-119 seats in the 2026 Spanish general election?",
+      "outcome": "No",
+      "tokenId": "44121484097374128082595788079066356415409823182721690627002361697021286663622",
+      "indicativePrice": 0.751,
+      "liquidityUsd": 30683.81,
+      "daysRemaining": 2.6587,
+      "categories": [
+        "politics"
+      ]
+    },
+    {
+      "marketTopicId": 9434815,
+      "marketId": 26106561,
+      "topicTitle": "Spain General Election: Podemos # of seats?",
+      "question": "Will Podemos win exactly 1 seat in the 2026 Spanish general election?",
+      "outcome": "No",
+      "tokenId": "49439340238471069256725545399805602885328642451719972732770653749352532200318",
+      "indicativePrice": 0.81,
+      "liquidityUsd": 30575.22,
+      "daysRemaining": 2.6587,
+      "categories": [
+        "politics"
+      ]
+    },
+    {
+      "marketTopicId": 9536188,
+      "marketId": 26564209,
+      "topicTitle": "Who will receive the first mandate to form Spain's next government?",
+      "question": "Will Alberto Núñez Feijóo receive the first mandate to form a government after the 2026 Spanish election?",
+      "outcome": "Yes",
+      "tokenId": "50992821891630559200285743964940136749615872272059757567221183109803748338030",
+      "indicativePrice": 0.854,
+      "liquidityUsd": 30466.6,
+      "daysRemaining": 2.6587,
+      "categories": [
+        "politics"
       ]
     }
   ],
   "by_category": {
     "politics": {
-      "scanned_at": "2026-11-26T15:09:03Z",
-      "scanned_ts": 1795705748.6704245,
+      "scanned_at": "2026-11-27T13:10:23Z",
+      "scanned_ts": 1795785028.3840387,
       "topics_scanned": 25,
       "candidates_found": 9,
       "signals": [
+        {
+          "marketTopicId": 9434806,
+          "marketId": 26106543,
+          "topicTitle": "Spain General Election: PSOE # of seats?",
+          "question": "Will PSOE win 102-107 seats in the 2026 Spanish general election?",
+          "outcome": "No",
+          "tokenId": "25871876655477294295544865533809033676772575956257650596984893752758724422526",
+          "indicativePrice": 0.885,
+          "liquidityUsd": 33086.74,
+          "daysRemaining": 2.6588,
+          "feeRateBps": 200,
+          "categories": [
+            "politics"
+          ],
+          "orderbook_eval": {
+            "qualified": true,
+            "ask_price": 0.945,
+            "depth_usd": 103.95,
+            "days_remaining": 2.6588,
+            "net_yield_pct": 5.6085,
+            "annualized_yield_pct": 769.93,
+            "reason": "ok",
+            "best_bid": 0.885,
+            "spread": 0.06
+          }
+        },
         {
           "marketTopicId": 9322355,
           "marketId": 25621133,
@@ -667,9 +640,9 @@
           "question": "Will voter turnout be between 64% and 66% in the 2026 Spanish general election?",
           "outcome": "No",
           "tokenId": "100999956910414533812898082581374827341896726674613767221721235479600102835717",
-          "indicativePrice": 0.951,
-          "liquidityUsd": 30239.7,
-          "daysRemaining": 3.5763,
+          "indicativePrice": 0.958,
+          "liquidityUsd": 30627.66,
+          "daysRemaining": 2.6588,
           "feeRateBps": 200,
           "categories": [
             "politics"
@@ -678,24 +651,24 @@
             "qualified": false,
             "ask_price": 0.995,
             "depth_usd": 200.99,
-            "days_remaining": 3.5763,
+            "days_remaining": 2.6588,
             "net_yield_pct": 0.3015,
-            "annualized_yield_pct": 30.7721,
+            "annualized_yield_pct": 41.3909,
             "reason": "yield_or_price_out_of_band",
-            "best_bid": 0.951,
-            "spread": 0.044
+            "best_bid": 0.958,
+            "spread": 0.037
           }
         },
         {
-          "marketTopicId": 9434815,
-          "marketId": 26106563,
-          "topicTitle": "Spain General Election: Podemos # of seats?",
-          "question": "Will Podemos win exactly 3 seats in the 2026 Spanish general election?",
+          "marketTopicId": 9322355,
+          "marketId": 25621131,
+          "topicTitle": "Spain General Election: Turnout",
+          "question": "Will voter turnout be less than 62% in the 2026 Spanish general election?",
           "outcome": "No",
-          "tokenId": "24755604394015340767655952645461778356194552392821798727732119075461697909578",
-          "indicativePrice": 0.926,
-          "liquidityUsd": 29924.14,
-          "daysRemaining": 3.5763,
+          "tokenId": "2607006462521446717098818949582296537421455843723570375147741907659800530608",
+          "indicativePrice": 0.974,
+          "liquidityUsd": 30438.33,
+          "daysRemaining": 2.6588,
           "feeRateBps": 200,
           "categories": [
             "politics"
@@ -704,83 +677,71 @@
             "qualified": false,
             "ask_price": 0.999,
             "depth_usd": 999.0,
-            "days_remaining": 3.5763,
+            "days_remaining": 2.6588,
             "net_yield_pct": -0.1001,
-            "annualized_yield_pct": -10.2163,
+            "annualized_yield_pct": -13.7417,
             "reason": "yield_or_price_out_of_band",
-            "best_bid": 0.926,
-            "spread": 0.073
-          }
-        },
-        {
-          "marketTopicId": 9434806,
-          "marketId": 26106543,
-          "topicTitle": "Spain General Election: PSOE # of seats?",
-          "question": "Will PSOE win 102-107 seats in the 2026 Spanish general election?",
-          "outcome": "No",
-          "tokenId": "25871876655477294295544865533809033676772575956257650596984893752758724422526",
-          "indicativePrice": 0.905,
-          "liquidityUsd": 29901.09,
-          "daysRemaining": 3.5763,
-          "feeRateBps": 200,
-          "categories": [
-            "politics"
-          ],
-          "orderbook_eval": {
-            "qualified": true,
-            "ask_price": 0.965,
-            "depth_usd": 106.15,
-            "days_remaining": 3.5763,
-            "net_yield_pct": 3.4197,
-            "annualized_yield_pct": 349.0162,
-            "reason": "ok",
-            "best_bid": 0.905,
-            "spread": 0.06
+            "best_bid": 0.974,
+            "spread": 0.025
           }
         },
         {
           "marketTopicId": 9434810,
-          "marketId": 26106553,
+          "marketId": 26106554,
           "topicTitle": "Spain General Election: Vox % of vote?",
-          "question": "Will Vox receive between 20% and 22% of the vote in the 2026 Spanish general election?",
+          "question": "Will Vox receive 22% or more of the vote in the 2026 Spanish general election?",
           "outcome": "No",
-          "tokenId": "6843117058354477511342377442618776116062568881256105290521759122484949012598",
-          "indicativePrice": 0.88,
-          "liquidityUsd": 29836.41,
-          "daysRemaining": 3.5763,
+          "tokenId": "47346139443598122279515886558740794397162912879886772302130225374840041522546",
+          "indicativePrice": 0.94,
+          "liquidityUsd": 29980.47,
+          "daysRemaining": 2.6588,
+          "feeRateBps": 200,
+          "categories": [
+            "politics"
+          ],
+          "orderbook_eval": {
+            "qualified": false,
+            "ask_price": 0.995,
+            "depth_usd": 200.99,
+            "days_remaining": 2.6588,
+            "net_yield_pct": 0.3015,
+            "annualized_yield_pct": 41.3909,
+            "reason": "yield_or_price_out_of_band",
+            "best_bid": 0.94,
+            "spread": 0.055
+          }
+        },
+        {
+          "marketTopicId": 9434806,
+          "marketId": 26106542,
+          "topicTitle": "Spain General Election: PSOE # of seats?",
+          "question": "Will PSOE win 96-101 seats in the 2026 Spanish general election?",
+          "outcome": "No",
+          "tokenId": "34907069392136037294555926806725369463067316932853345921572489631302374867978",
+          "indicativePrice": 0.925,
+          "liquidityUsd": 29944.02,
+          "daysRemaining": 2.6588,
           "feeRateBps": 200,
           "categories": [
             "politics"
           ],
           "orderbook_eval": {
             "qualified": true,
-            "ask_price": 0.94,
-            "depth_usd": 103.4,
-            "days_remaining": 3.5763,
-            "net_yield_pct": 6.1702,
-            "annualized_yield_pct": 629.7368,
+            "ask_price": 0.978,
+            "depth_usd": 199.3849,
+            "days_remaining": 2.6588,
+            "net_yield_pct": 2.045,
+            "annualized_yield_pct": 280.7361,
             "reason": "ok",
-            "best_bid": 0.88,
-            "spread": 0.06
+            "best_bid": 0.925,
+            "spread": 0.053
           }
         }
       ],
       "rebalance_signals": [],
+      "monotonicity_signals": [],
+      "cross_venue_signals": [],
       "event_radar": [
-        {
-          "marketTopicId": 9434815,
-          "marketId": 26106560,
-          "topicTitle": "Spain General Election: Podemos # of seats?",
-          "question": "Will Podemos win exactly 0 seats in the 2026 Spanish general election?",
-          "outcome": "Yes",
-          "tokenId": "100390831477781428523439545000996894402178727753486630667586621799258253754913",
-          "indicativePrice": 0.869,
-          "liquidityUsd": 32197.27,
-          "daysRemaining": 3.5763,
-          "categories": [
-            "politics"
-          ]
-        },
         {
           "marketTopicId": 9322355,
           "marketId": 25621135,
@@ -789,22 +750,22 @@
           "outcome": "No",
           "tokenId": "106922390272148466694027684321678161084817271983702039849884822703221833851160",
           "indicativePrice": 0.711,
-          "liquidityUsd": 30671.76,
-          "daysRemaining": 3.5763,
+          "liquidityUsd": 33349.35,
+          "daysRemaining": 2.6587,
           "categories": [
             "politics"
           ]
         },
         {
-          "marketTopicId": 9434806,
-          "marketId": 26106544,
-          "topicTitle": "Spain General Election: PSOE # of seats?",
-          "question": "Will PSOE win 108-113 seats in the 2026 Spanish general election?",
-          "outcome": "No",
-          "tokenId": "92198360723967644142617015991237724029102471293439636068009426836536210603597",
-          "indicativePrice": 0.795,
-          "liquidityUsd": 30349.39,
-          "daysRemaining": 3.5763,
+          "marketTopicId": 9434815,
+          "marketId": 26106560,
+          "topicTitle": "Spain General Election: Podemos # of seats?",
+          "question": "Will Podemos win exactly 0 seats in the 2026 Spanish general election?",
+          "outcome": "Yes",
+          "tokenId": "100390831477781428523439545000996894402178727753486630667586621799258253754913",
+          "indicativePrice": 0.844,
+          "liquidityUsd": 33090.86,
+          "daysRemaining": 2.6587,
           "categories": [
             "politics"
           ]
@@ -816,9 +777,9 @@
           "question": "Will PSOE win 114-119 seats in the 2026 Spanish general election?",
           "outcome": "No",
           "tokenId": "44121484097374128082595788079066356415409823182721690627002361697021286663622",
-          "indicativePrice": 0.721,
-          "liquidityUsd": 30320.4,
-          "daysRemaining": 3.5763,
+          "indicativePrice": 0.751,
+          "liquidityUsd": 30683.81,
+          "daysRemaining": 2.6587,
           "categories": [
             "politics"
           ]
@@ -830,9 +791,23 @@
           "question": "Will Podemos win exactly 1 seat in the 2026 Spanish general election?",
           "outcome": "No",
           "tokenId": "49439340238471069256725545399805602885328642451719972732770653749352532200318",
-          "indicativePrice": 0.825,
-          "liquidityUsd": 30279.44,
-          "daysRemaining": 3.5763,
+          "indicativePrice": 0.81,
+          "liquidityUsd": 30575.22,
+          "daysRemaining": 2.6587,
+          "categories": [
+            "politics"
+          ]
+        },
+        {
+          "marketTopicId": 9536188,
+          "marketId": 26564209,
+          "topicTitle": "Who will receive the first mandate to form Spain's next government?",
+          "question": "Will Alberto Núñez Feijóo receive the first mandate to form a government after the 2026 Spanish election?",
+          "outcome": "Yes",
+          "tokenId": "50992821891630559200285743964940136749615872272059757567221183109803748338030",
+          "indicativePrice": 0.854,
+          "liquidityUsd": 30466.6,
+          "daysRemaining": 2.6587,
           "categories": [
             "politics"
           ]
@@ -844,37 +819,37 @@
           "question": "Will voter turnout be between 66% and 68% in the 2026 Spanish general election?",
           "outcome": "No",
           "tokenId": "7759397338750654841086449208954123299859176446683522875033710863908804344172",
-          "indicativePrice": 0.846,
-          "liquidityUsd": 30040.09,
-          "daysRemaining": 3.5763,
+          "indicativePrice": 0.826,
+          "liquidityUsd": 30219.59,
+          "daysRemaining": 2.6587,
           "categories": [
             "politics"
           ]
         },
         {
-          "marketTopicId": 9434810,
-          "marketId": 26106550,
-          "topicTitle": "Spain General Election: Vox % of vote?",
-          "question": "Will Vox receive less than 16% of the vote in the 2026 Spanish general election?",
+          "marketTopicId": 9434806,
+          "marketId": 26106544,
+          "topicTitle": "Spain General Election: PSOE # of seats?",
+          "question": "Will PSOE win 108-113 seats in the 2026 Spanish general election?",
           "outcome": "No",
-          "tokenId": "14354497329488357908162853396270031033113056087832041381991889296757428596798",
-          "indicativePrice": 0.87,
-          "liquidityUsd": 29848.36,
-          "daysRemaining": 3.5763,
+          "tokenId": "92198360723967644142617015991237724029102471293439636068009426836536210603597",
+          "indicativePrice": 0.766,
+          "liquidityUsd": 30025.91,
+          "daysRemaining": 2.6587,
           "categories": [
             "politics"
           ]
         },
         {
-          "marketTopicId": 6505951,
-          "marketId": 14265209,
-          "topicTitle": "Spain General Election Winner",
-          "question": "Will PP win the most seats in the 2026 Spanish general election?",
-          "outcome": "Yes",
-          "tokenId": "99657550222971333695673923702908021869354413887588452834186868326451223072096",
-          "indicativePrice": 0.75,
-          "liquidityUsd": 14050.64,
-          "daysRemaining": 3.5763,
+          "marketTopicId": 9536188,
+          "marketId": 26564210,
+          "topicTitle": "Who will receive the first mandate to form Spain's next government?",
+          "question": "Will Pedro Sánchez receive the first mandate to form a government after the 2026 Spanish election?",
+          "outcome": "No",
+          "tokenId": "84312923407597026522110296003229638271059074804150073709955643111958010777592",
+          "indicativePrice": 0.851,
+          "liquidityUsd": 29963.42,
+          "daysRemaining": 2.6587,
           "categories": [
             "politics"
           ]
@@ -882,209 +857,28 @@
       ]
     },
     "crypto": {
-      "scanned_at": "2026-11-26T15:24:12Z",
-      "scanned_ts": 1795706659.5406322,
+      "scanned_at": "2026-11-27T13:25:32Z",
+      "scanned_ts": 1795785944.8790207,
       "topics_scanned": 25,
-      "candidates_found": 6,
-      "signals": [
+      "candidates_found": 20,
+      "signals": [],
+      "rebalance_signals": [],
+      "monotonicity_signals": [],
+      "cross_venue_signals": [],
+      "event_radar": [
         {
-          "marketTopicId": 8247562,
-          "marketId": 21419125,
-          "topicTitle": "What will WTI Crude Oil (WTI) hit in November 2026?",
-          "question": "Will WTI Crude Oil (WTI) hit (LOW) $75 in November?",
-          "outcome": "No",
-          "tokenId": "11950835362931085676697132935248682912306303576058495361544633525165392013368",
-          "indicativePrice": 0.92,
-          "liquidityUsd": 35258.24,
-          "daysRemaining": 4.5665,
-          "feeRateBps": 200,
-          "categories": [
-            "crypto"
-          ],
-          "orderbook_eval": {
-            "qualified": false,
-            "ask_price": 0.995,
-            "depth_usd": 1393.0,
-            "days_remaining": 4.5665,
-            "net_yield_pct": 0.3015,
-            "annualized_yield_pct": 24.0995,
-            "reason": "yield_or_price_out_of_band",
-            "best_bid": 0.92,
-            "spread": 0.075
-          }
-        },
-        {
-          "marketTopicId": 8247562,
-          "marketId": 21419117,
-          "topicTitle": "What will WTI Crude Oil (WTI) hit in November 2026?",
-          "question": "Will WTI Crude Oil (WTI) hit (HIGH) $120 in November?",
-          "outcome": "No",
-          "tokenId": "45794092656537729983495163317715219830109339603582246043831373363106309176842",
-          "indicativePrice": 0.96,
-          "liquidityUsd": 30216.26,
-          "daysRemaining": 4.5665,
-          "feeRateBps": 200,
-          "categories": [
-            "crypto"
-          ],
-          "orderbook_eval": {
-            "qualified": false,
-            "ask_price": 0.998,
-            "depth_usd": 16.966,
-            "days_remaining": 4.5665,
-            "net_yield_pct": 0.0,
-            "annualized_yield_pct": 0.0,
-            "reason": "yield_or_price_out_of_band",
-            "best_bid": 0.96,
-            "spread": 0.038
-          }
-        },
-        {
-          "marketTopicId": 8247562,
-          "marketId": 21419126,
-          "topicTitle": "What will WTI Crude Oil (WTI) hit in November 2026?",
-          "question": "Will WTI Crude Oil (WTI) hit (LOW) $70 in November?",
-          "outcome": "No",
-          "tokenId": "88130578412336698245499835578285013243188656086924941384857027567810787607772",
-          "indicativePrice": 0.95,
-          "liquidityUsd": 29945.6,
-          "daysRemaining": 4.5665,
-          "feeRateBps": 200,
-          "categories": [
-            "crypto"
-          ],
-          "orderbook_eval": {
-            "qualified": false,
-            "ask_price": 0.999,
-            "depth_usd": 9990.0,
-            "days_remaining": 4.5665,
-            "net_yield_pct": -0.1001,
-            "annualized_yield_pct": -8.001,
-            "reason": "yield_or_price_out_of_band",
-            "best_bid": 0.95,
-            "spread": 0.049
-          }
-        },
-        {
-          "marketTopicId": 9381131,
-          "marketId": 25868851,
-          "topicTitle": "BTC Up or Down 1d",
-          "question": "Bitcoin Up or Down on November 26?",
+          "marketTopicId": 9485176,
+          "marketId": 26341139,
+          "topicTitle": "BTC Up or Down 5m",
+          "question": "Bitcoin Up or Down - November 27, 8:25AM-8:30AM ET",
           "outcome": "Up",
-          "tokenId": "71155932157468230927927467523375907292679309039631943679157141080340934723126",
-          "indicativePrice": 0.98,
-          "liquidityUsd": 19901.76,
-          "daysRemaining": 0.0665,
-          "feeRateBps": 200,
+          "tokenId": "18969604326904890736847729837047007243259755998009639038672689721498003440647",
+          "indicativePrice": 0.71,
+          "liquidityUsd": 52875.4,
+          "daysRemaining": 0.003,
           "categories": [
             "crypto",
             "main-up-down"
-          ],
-          "orderbook_eval": {
-            "qualified": false,
-            "ask_price": 0.98,
-            "depth_usd": 16.0426,
-            "days_remaining": 0.0665,
-            "net_yield_pct": 1.8367,
-            "annualized_yield_pct": 10081.3258,
-            "reason": "yield_or_price_out_of_band",
-            "best_bid": 0.97,
-            "spread": 0.01
-          }
-        },
-        {
-          "marketTopicId": 8080167,
-          "marketId": 20771334,
-          "topicTitle": "What price will BNB hit in November?",
-          "question": "Will BNB dip to $500 in November?",
-          "outcome": "Yes",
-          "tokenId": "103356473204761154490581690899886105575935353123445537358249342472967578557949",
-          "indicativePrice": 0.888,
-          "liquidityUsd": 11533.3,
-          "daysRemaining": 4.5665,
-          "feeRateBps": 200,
-          "categories": [
-            "crypto"
-          ],
-          "orderbook_eval": {
-            "qualified": false,
-            "ask_price": 0.888,
-            "best_bid": 0.066,
-            "spread": 0.822,
-            "reason": "wide_spread_or_low_bid"
-          }
-        }
-      ],
-      "rebalance_signals": [],
-      "event_radar": [
-        {
-          "marketTopicId": 8080166,
-          "marketId": 20771310,
-          "topicTitle": "What price will Bitcoin hit in November?",
-          "question": "Will Bitcoin reach $100,000 in November?",
-          "outcome": "No",
-          "tokenId": "112013069513866796500259657892031841145637496420710677949117649128379102296210",
-          "indicativePrice": 0.846,
-          "liquidityUsd": 260511.47,
-          "daysRemaining": 4.5664,
-          "categories": [
-            "crypto"
-          ]
-        },
-        {
-          "marketTopicId": 8080141,
-          "marketId": 20771260,
-          "topicTitle": "What price will Ethereum hit in November?",
-          "question": "Will Ethereum reach $3,500 in November?",
-          "outcome": "No",
-          "tokenId": "46676591175912446909826800117318115981419680160537210332642969195507424459114",
-          "indicativePrice": 0.764,
-          "liquidityUsd": 252250.32,
-          "daysRemaining": 4.5664,
-          "categories": [
-            "crypto"
-          ]
-        },
-        {
-          "marketTopicId": 8080166,
-          "marketId": 20771312,
-          "topicTitle": "What price will Bitcoin hit in November?",
-          "question": "Will Bitcoin reach $95,000 in November?",
-          "outcome": "No",
-          "tokenId": "71416083962695322684113460157000841962295239058277996919244797133264439571397",
-          "indicativePrice": 0.811,
-          "liquidityUsd": 237629.07,
-          "daysRemaining": 4.5664,
-          "categories": [
-            "crypto"
-          ]
-        },
-        {
-          "marketTopicId": 8080141,
-          "marketId": 20771262,
-          "topicTitle": "What price will Ethereum hit in November?",
-          "question": "Will Ethereum reach $3,000 in November?",
-          "outcome": "No",
-          "tokenId": "81878091468636145229260617738352328394911008801500634032191847333731113605891",
-          "indicativePrice": 0.762,
-          "liquidityUsd": 143428.33,
-          "daysRemaining": 4.5664,
-          "categories": [
-            "crypto"
-          ]
-        },
-        {
-          "marketTopicId": 8080167,
-          "marketId": 20771328,
-          "topicTitle": "What price will BNB hit in November?",
-          "question": "Will BNB reach $1,200 in November?",
-          "outcome": "No",
-          "tokenId": "27531903679039317152616800961822257870499054881784393716111338556798930054000",
-          "indicativePrice": 0.751,
-          "liquidityUsd": 69458.01,
-          "daysRemaining": 4.5664,
-          "categories": [
-            "crypto"
           ]
         },
         {
@@ -1094,9 +888,9 @@
           "question": "Will BNB dip to $300 in November?",
           "outcome": "No",
           "tokenId": "87710955767357966081353899416177594171005285175321972606199243354038278918286",
-          "indicativePrice": 0.675,
-          "liquidityUsd": 69346.88,
-          "daysRemaining": 4.5664,
+          "indicativePrice": 0.807,
+          "liquidityUsd": 42261.84,
+          "daysRemaining": 3.6488,
           "categories": [
             "crypto"
           ]
@@ -1108,115 +902,174 @@
           "question": "Will Bitcoin reach $97,500 in November?",
           "outcome": "No",
           "tokenId": "76201986106979286444216994007205155966837921356900612624716546387001303255826",
-          "indicativePrice": 0.77,
-          "liquidityUsd": 36037.13,
-          "daysRemaining": 4.5664,
+          "indicativePrice": 0.857,
+          "liquidityUsd": 36284.13,
+          "daysRemaining": 3.6488,
           "categories": [
             "crypto"
           ]
         },
         {
-          "marketTopicId": 8080167,
-          "marketId": 20771329,
-          "topicTitle": "What price will BNB hit in November?",
-          "question": "Will BNB reach $1,100 in November?",
+          "marketTopicId": 8080137,
+          "marketId": 20771251,
+          "topicTitle": "What price will Solana hit in November?",
+          "question": "Will Solana dip to $40 in November?",
           "outcome": "No",
-          "tokenId": "80481302570589055025189573123711045562013796896291510556880861454526811734749",
-          "indicativePrice": 0.754,
-          "liquidityUsd": 35449.99,
-          "daysRemaining": 4.5664,
+          "tokenId": "104001942333393356668232140361697109599865420370391026869274444204032063804338",
+          "indicativePrice": 0.847,
+          "liquidityUsd": 33168.72,
+          "daysRemaining": 3.6488,
           "categories": [
             "crypto"
+          ]
+        },
+        {
+          "marketTopicId": 8080137,
+          "marketId": 20771250,
+          "topicTitle": "What price will Solana hit in November?",
+          "question": "Will Solana dip to $50 in November?",
+          "outcome": "No",
+          "tokenId": "77790723841217548554134242563848138458992117839904441544146470236085217569433",
+          "indicativePrice": 0.856,
+          "liquidityUsd": 30875.99,
+          "daysRemaining": 3.6488,
+          "categories": [
+            "crypto"
+          ]
+        },
+        {
+          "marketTopicId": 9439550,
+          "marketId": 26128069,
+          "topicTitle": "BTC Up or Down 1d",
+          "question": "Bitcoin Up or Down on November 27?",
+          "outcome": "Up",
+          "tokenId": "30788054125523279626555790547747443967602642354847039609527470559966882831192",
+          "indicativePrice": 0.83,
+          "liquidityUsd": 14582.17,
+          "daysRemaining": 0.1488,
+          "categories": [
+            "crypto",
+            "main-up-down"
           ]
         }
       ]
     },
     "finance": {
-      "scanned_at": "2026-11-26T15:39:23Z",
-      "scanned_ts": 1795707564.703382,
+      "scanned_at": "2026-11-27T13:40:48Z",
+      "scanned_ts": 1795786848.6206245,
       "topics_scanned": 25,
       "candidates_found": 0,
       "signals": [],
       "rebalance_signals": [],
+      "monotonicity_signals": [],
+      "cross_venue_signals": [],
       "event_radar": []
     },
     "culture": {
-      "scanned_at": "2026-11-26T15:54:28Z",
-      "scanned_ts": 1795708468.2909245,
+      "scanned_at": "2026-11-27T13:55:52Z",
+      "scanned_ts": 1795787752.5882995,
       "topics_scanned": 25,
       "candidates_found": 0,
       "signals": [],
       "rebalance_signals": [],
+      "monotonicity_signals": [],
+      "cross_venue_signals": [],
       "event_radar": []
     },
     "sports": {
-      "scanned_at": "2026-11-26T16:09:31Z",
-      "scanned_ts": 1795709376.888937,
+      "scanned_at": "2026-11-27T14:10:56Z",
+      "scanned_ts": 1795788660.0797505,
       "topics_scanned": 25,
-      "candidates_found": 12,
+      "candidates_found": 4,
       "signals": [
         {
-          "marketTopicId": 9080516,
-          "marketId": 24558408,
-          "topicTitle": "RC Celta de Vigo vs. AFC Bournemouth - More Markets",
-          "question": "RC Celta de Vigo vs. AFC Bournemouth: O/U 0.5",
-          "outcome": "Over 0.5",
-          "tokenId": "6544351969632641951551262127481114220486265246691962893772483536314321747555",
-          "indicativePrice": 0.94,
-          "liquidityUsd": 85218.95,
-          "daysRemaining": 0.1496,
+          "marketTopicId": 9138975,
+          "marketId": 24820283,
+          "topicTitle": "Mississippi State vs. Ole Miss",
+          "question": "Mississippi State vs. Ole Miss",
+          "outcome": "MISS",
+          "tokenId": "39008409073729417002160673582998253687825442403877717926849021113863876153125",
+          "indicativePrice": 0.88,
+          "liquidityUsd": 26700.97,
+          "daysRemaining": 0.2424,
           "feeRateBps": 200,
           "categories": [
             "sports"
           ],
           "orderbook_eval": {
             "qualified": true,
-            "ask_price": 0.94,
-            "depth_usd": 2470.9122,
-            "days_remaining": 0.1496,
-            "net_yield_pct": 6.1702,
-            "annualized_yield_pct": 15054.3293,
+            "ask_price": 0.89,
+            "depth_usd": 6008.9515,
+            "days_remaining": 0.2424,
+            "net_yield_pct": 12.1348,
+            "annualized_yield_pct": 18272.3329,
             "reason": "ok",
-            "best_bid": 0.92,
-            "spread": 0.02
-          }
-        },
-        {
-          "marketTopicId": 9080520,
-          "marketId": 24558505,
-          "topicTitle": "FK Jablonec vs. FC Lugano - More Markets",
-          "question": "FK Jablonec vs. FC Lugano: O/U 0.5",
-          "outcome": "Over 0.5",
-          "tokenId": "36915528900293129030285202377596655582574463328852410506493968145688406185769",
-          "indicativePrice": 0.95,
-          "liquidityUsd": 56538.57,
-          "daysRemaining": 0.1496,
-          "feeRateBps": 200,
-          "categories": [
-            "sports"
-          ],
-          "orderbook_eval": {
-            "qualified": true,
-            "ask_price": 0.95,
-            "depth_usd": 2344.9325,
-            "days_remaining": 0.1496,
-            "net_yield_pct": 5.0526,
-            "annualized_yield_pct": 12327.6105,
-            "reason": "ok",
-            "best_bid": 0.94,
+            "best_bid": 0.88,
             "spread": 0.01
           }
         },
         {
-          "marketTopicId": 9080503,
-          "marketId": 24558299,
-          "topicTitle": "Páfos FC vs. FC Midtjylland - Exact Score",
-          "question": "Exact Score: Páfos FC 2 - 2 FC Midtjylland?",
-          "outcome": "No",
-          "tokenId": "104051310386696378562401861151720512970843870704298841784724824056291015581273",
-          "indicativePrice": 0.923,
-          "liquidityUsd": 31432.57,
-          "daysRemaining": 0.1496,
+          "marketTopicId": 9139302,
+          "marketId": 26214524,
+          "topicTitle": "Maple Leafs vs. Bruins",
+          "question": "Maple Leafs vs. Bruins: O/U 3.5",
+          "outcome": "Over 3.5",
+          "tokenId": "21188953788523035321679054592884763371282208424297502864054138762316104174302",
+          "indicativePrice": 0.91,
+          "liquidityUsd": 24690.13,
+          "daysRemaining": 0.2841,
+          "feeRateBps": 200,
+          "categories": [
+            "sports"
+          ],
+          "orderbook_eval": {
+            "qualified": true,
+            "ask_price": 0.91,
+            "depth_usd": 1423.24,
+            "days_remaining": 0.2841,
+            "net_yield_pct": 9.6703,
+            "annualized_yield_pct": 12424.042,
+            "reason": "ok",
+            "best_bid": 0.88,
+            "spread": 0.03
+          }
+        },
+        {
+          "marketTopicId": 9139295,
+          "marketId": 26214559,
+          "topicTitle": "Utah vs. Predators",
+          "question": "Utah vs. Predators: O/U 3.5",
+          "outcome": "Over 3.5",
+          "tokenId": "112729191733706454232435784543351203716624153466001340224001819592718120643694",
+          "indicativePrice": 0.9,
+          "liquidityUsd": 24072.24,
+          "daysRemaining": 0.2841,
+          "feeRateBps": 200,
+          "categories": [
+            "sports"
+          ],
+          "orderbook_eval": {
+            "qualified": true,
+            "ask_price": 0.9,
+            "depth_usd": 617.859,
+            "days_remaining": 0.2841,
+            "net_yield_pct": 10.8889,
+            "annualized_yield_pct": 13989.5968,
+            "reason": "ok",
+            "best_bid": 0.87,
+            "spread": 0.03
+          }
+        },
+        {
+          "marketTopicId": 9499178,
+          "marketId": 26405327,
+          "topicTitle": "Florianopolis: Felipe Meligeni Alves vs Nicolas Zanellato",
+          "question": "Florianopolis: Felipe Meligeni Alves vs Nicolas Zanellato",
+          "outcome": "ALVES",
+          "tokenId": "112776162972040073017630936492160748126629016647704522061815250713530590005321",
+          "indicativePrice": 0.93,
+          "liquidityUsd": 16248.73,
+          "daysRemaining": 0.1868,
           "feeRateBps": 200,
           "categories": [
             "sports"
@@ -1224,204 +1077,114 @@
           "orderbook_eval": {
             "qualified": true,
             "ask_price": 0.93,
-            "depth_usd": 70.5033,
-            "days_remaining": 0.1496,
+            "depth_usd": 1186.9125,
+            "days_remaining": 0.1868,
             "net_yield_pct": 7.3118,
-            "annualized_yield_pct": 17839.6872,
+            "annualized_yield_pct": 14287.03,
             "reason": "ok",
-            "best_bid": 0.923,
-            "spread": 0.007
-          }
-        },
-        {
-          "marketTopicId": 9080503,
-          "marketId": 24558295,
-          "topicTitle": "Páfos FC vs. FC Midtjylland - Exact Score",
-          "question": "Exact Score: Páfos FC 2 - 1 FC Midtjylland?",
-          "outcome": "No",
-          "tokenId": "68105122121742708561740606217675025499744051458955352879851892191111737213826",
-          "indicativePrice": 0.918,
-          "liquidityUsd": 30523.17,
-          "daysRemaining": 0.1496,
-          "feeRateBps": 200,
-          "categories": [
-            "sports"
-          ],
-          "orderbook_eval": {
-            "qualified": true,
-            "ask_price": 0.93,
-            "depth_usd": 70.5033,
-            "days_remaining": 0.1496,
-            "net_yield_pct": 7.3118,
-            "annualized_yield_pct": 17839.6872,
-            "reason": "ok",
-            "best_bid": 0.918,
-            "spread": 0.012
-          }
-        },
-        {
-          "marketTopicId": 9080503,
-          "marketId": 24558294,
-          "topicTitle": "Páfos FC vs. FC Midtjylland - Exact Score",
-          "question": "Exact Score: Páfos FC 1 - 2 FC Midtjylland?",
-          "outcome": "No",
-          "tokenId": "113016747682489021890939640076331203341636061469842449553027360914570840685595",
-          "indicativePrice": 0.901,
-          "liquidityUsd": 29489.31,
-          "daysRemaining": 0.1496,
-          "feeRateBps": 200,
-          "categories": [
-            "sports"
-          ],
-          "orderbook_eval": {
-            "qualified": true,
-            "ask_price": 0.913,
-            "depth_usd": 4197.7001,
-            "days_remaining": 0.1496,
-            "net_yield_pct": 9.31,
-            "annualized_yield_pct": 22714.8262,
-            "reason": "ok",
-            "best_bid": 0.901,
-            "spread": 0.012
-          }
-        },
-        {
-          "marketTopicId": 9080531,
-          "marketId": 24558597,
-          "topicTitle": "Brighton & Hove Albion FC vs. Universitatea Craiova CS - More Markets",
-          "question": "Brighton & Hove Albion FC vs. Universitatea Craiova CS: O/U 0.5",
-          "outcome": "Over 0.5",
-          "tokenId": "16203517922763599955375504042955324199921433366259903830105174284158078829068",
-          "indicativePrice": 0.98,
-          "liquidityUsd": 27040.84,
-          "daysRemaining": 0.1496,
-          "feeRateBps": 200,
-          "categories": [
-            "sports"
-          ],
-          "orderbook_eval": {
-            "qualified": false,
-            "ask_price": 0.98,
-            "depth_usd": 14276.6694,
-            "days_remaining": 0.1496,
-            "net_yield_pct": 1.8367,
-            "annualized_yield_pct": 4481.338,
-            "reason": "yield_or_price_out_of_band",
-            "best_bid": 0.96,
-            "spread": 0.02
+            "best_bid": 0.92,
+            "spread": 0.01
           }
         }
       ],
       "rebalance_signals": [],
+      "monotonicity_signals": [],
+      "cross_venue_signals": [],
       "event_radar": [
         {
-          "marketTopicId": 9080516,
-          "marketId": 24558409,
-          "topicTitle": "RC Celta de Vigo vs. AFC Bournemouth - More Markets",
-          "question": "RC Celta de Vigo vs. AFC Bournemouth: O/U 1.5",
-          "outcome": "Over 1.5",
-          "tokenId": "88622199847935461552482716413108447814133662011966694239670762536537926524747",
-          "indicativePrice": 0.77,
-          "liquidityUsd": 123100.45,
-          "daysRemaining": 0.1496,
+          "marketTopicId": 9138976,
+          "marketId": 24820284,
+          "topicTitle": "Buffalo vs. Akron",
+          "question": "Buffalo vs. Akron",
+          "outcome": "BUF",
+          "tokenId": "10417654930414703720768830327888095509963564610098599408978750772328169241099",
+          "indicativePrice": 0.73,
+          "liquidityUsd": 114760.14,
+          "daysRemaining": 0.2424,
           "categories": [
             "sports"
           ]
         },
         {
-          "marketTopicId": 9080520,
-          "marketId": 24558506,
-          "topicTitle": "FK Jablonec vs. FC Lugano - More Markets",
-          "question": "FK Jablonec vs. FC Lugano: O/U 1.5",
-          "outcome": "Over 1.5",
-          "tokenId": "24983782782320672799800353563642375232693110748741420548998681121503018526830",
-          "indicativePrice": 0.81,
-          "liquidityUsd": 76202.42,
-          "daysRemaining": 0.1496,
+          "marketTopicId": 9139302,
+          "marketId": 24820867,
+          "topicTitle": "Maple Leafs vs. Bruins",
+          "question": "Maple Leafs vs. Bruins: O/U 4.5",
+          "outcome": "Over 4.5",
+          "tokenId": "55743949539492243565562503951759499119314826413119824028647703282109535353862",
+          "indicativePrice": 0.83,
+          "liquidityUsd": 22659.34,
+          "daysRemaining": 0.284,
           "categories": [
             "sports"
           ]
         },
         {
-          "marketTopicId": 9080531,
-          "marketId": 24558598,
-          "topicTitle": "Brighton & Hove Albion FC vs. Universitatea Craiova CS - More Markets",
-          "question": "Brighton & Hove Albion FC vs. Universitatea Craiova CS: O/U 1.5",
-          "outcome": "Over 1.5",
-          "tokenId": "106666603055723535942643409853426379001751087720931388548527089995447566787806",
-          "indicativePrice": 0.86,
-          "liquidityUsd": 71498.07,
-          "daysRemaining": 0.1496,
+          "marketTopicId": 9139295,
+          "marketId": 24820852,
+          "topicTitle": "Utah vs. Predators",
+          "question": "Utah vs. Predators: O/U 4.5",
+          "outcome": "Over 4.5",
+          "tokenId": "72237154259199916213480417285925100226261834233671236819402069885688023029587",
+          "indicativePrice": 0.82,
+          "liquidityUsd": 19794.25,
+          "daysRemaining": 0.284,
           "categories": [
             "sports"
           ]
         },
         {
-          "marketTopicId": 9080531,
-          "marketId": 24558587,
-          "topicTitle": "Brighton & Hove Albion FC vs. Universitatea Craiova CS - More Markets",
-          "question": "Spread: Brighton & Hove Albion FC (-1.5)",
-          "outcome": "BHA",
-          "tokenId": "16709815508924877687149638972329409223223827547102942784966141770617019676725",
-          "indicativePrice": 0.68,
-          "liquidityUsd": 51454.39,
-          "daysRemaining": 0.1496,
-          "categories": [
-            "sports"
-          ]
-        },
-        {
-          "marketTopicId": 9080531,
-          "marketId": 24558599,
-          "topicTitle": "Brighton & Hove Albion FC vs. Universitatea Craiova CS - More Markets",
-          "question": "Brighton & Hove Albion FC vs. Universitatea Craiova CS: O/U 2.5",
-          "outcome": "Over 2.5",
-          "tokenId": "21944226091472809726007458740218863637533362965154507537108372198390584969991",
-          "indicativePrice": 0.67,
-          "liquidityUsd": 51310.5,
-          "daysRemaining": 0.1496,
-          "categories": [
-            "sports"
-          ]
-        },
-        {
-          "marketTopicId": 9080504,
-          "marketId": 24558325,
-          "topicTitle": "FK Kauno Žalgiris vs. Rīga FC",
-          "question": "Will FK Kauno Žalgiris vs. Rīga FC end in a draw?",
+          "marketTopicId": 9327600,
+          "marketId": 25643368,
+          "topicTitle": "Sønderjyske Fodbold vs. Brøndby IF",
+          "question": "Will Sønderjyske Fodbold vs. Brøndby IF end in a draw?",
           "outcome": "No",
-          "tokenId": "27342488332567801074841013913461943800589659033613166389360573364482815928555",
-          "indicativePrice": 0.72,
-          "liquidityUsd": 30379.27,
-          "daysRemaining": 0.1496,
+          "tokenId": "98087962931471185365754469044843947388166730887024808060130133928958538505007",
+          "indicativePrice": 0.76,
+          "liquidityUsd": 13310.83,
+          "daysRemaining": 0.2424,
           "categories": [
             "sports"
           ]
         },
         {
-          "marketTopicId": 9080508,
-          "marketId": 24558353,
-          "topicTitle": "Brighton & Hove Albion FC vs. Universitatea Craiova CS - Halftime Result",
-          "question": "Brighton & Hove Albion FC leading at halftime?",
+          "marketTopicId": 9327600,
+          "marketId": 25643367,
+          "topicTitle": "Sønderjyske Fodbold vs. Brøndby IF",
+          "question": "Will Sønderjyske Fodbold win on 2026-11-27?",
+          "outcome": "No",
+          "tokenId": "28753321697519456112246396124132748298271195890586857380935897611497694953623",
+          "indicativePrice": 0.79,
+          "liquidityUsd": 13136.83,
+          "daysRemaining": 0.2424,
+          "categories": [
+            "sports"
+          ]
+        },
+        {
+          "marketTopicId": 9153441,
+          "marketId": 24887198,
+          "topicTitle": "Osters IF vs. FK Karlskrona - Exact Score",
+          "question": "Exact Score: Osters IF 0 - 0 FK Karlskrona?",
           "outcome": "Yes",
-          "tokenId": "95358826682818997108016731024762008561511316011968736648862779459052072709375",
-          "indicativePrice": 0.68,
-          "liquidityUsd": 28345.65,
-          "daysRemaining": 0.1496,
+          "tokenId": "54148069733649368777376603378470213186733252261839695146236814095250808454281",
+          "indicativePrice": 0.739,
+          "liquidityUsd": 10093.17,
+          "daysRemaining": 0.2215,
           "categories": [
             "sports"
           ]
         },
         {
-          "marketTopicId": 9080504,
-          "marketId": 24558324,
-          "topicTitle": "FK Kauno Žalgiris vs. Rīga FC",
-          "question": "Will FK Kauno Žalgiris win on 2026-11-26?",
-          "outcome": "No",
-          "tokenId": "6874990428213300578694265541945698146066021220550053253895209522971401476262",
-          "indicativePrice": 0.75,
-          "liquidityUsd": 27816.94,
-          "daysRemaining": 0.1496,
+          "marketTopicId": 9494479,
+          "marketId": 26383376,
+          "topicTitle": "Vasalunds IF vs. FC Arlanda - Exact Score",
+          "question": "Exact Score: Vasalunds IF 5 - 3 FC Arlanda?",
+          "outcome": "Yes",
+          "tokenId": "24386961802634443626535417234596180310493293886610349654553614028826334224143",
+          "indicativePrice": 0.783,
+          "liquidityUsd": 10092.15,
+          "daysRemaining": 0.2528,
           "categories": [
             "sports"
           ]
@@ -1429,132 +1192,25 @@
       ]
     },
     "esports": {
-      "scanned_at": "2026-11-26T14:23:50Z",
-      "scanned_ts": 1795703031.7177427,
+      "scanned_at": "2026-11-27T14:26:04Z",
+      "scanned_ts": 1795789564.1427758,
       "topics_scanned": 25,
-      "candidates_found": 2,
-      "signals": [
-        {
-          "marketTopicId": 9317113,
-          "marketId": 25599046,
-          "topicTitle": "Counter-Strike: NAVI Junior vs STATE (BO3) - United21 Group D",
-          "question": "Counter-Strike: NAVI Junior vs STATE - Map 1 Winner",
-          "outcome": "NAVIJ1",
-          "tokenId": "74435336952850763792573661003084220015533554154024174509958098371158086067951",
-          "indicativePrice": 0.95,
-          "liquidityUsd": 11415.36,
-          "daysRemaining": 0.1084,
-          "feeRateBps": 200,
-          "categories": [
-            "esports"
-          ],
-          "orderbook_eval": {
-            "qualified": true,
-            "ask_price": 0.95,
-            "depth_usd": 95.0,
-            "days_remaining": 0.1084,
-            "net_yield_pct": 5.0526,
-            "annualized_yield_pct": 17013.0122,
-            "reason": "ok",
-            "best_bid": 0.9,
-            "spread": 0.05
-          }
-        },
-        {
-          "marketTopicId": 9461895,
-          "marketId": 26230290,
-          "topicTitle": "Counter-Strike: QUAZAR vs INFURITY Gaming (BO3) - Exort Fiesta Playoffs",
-          "question": "Counter-Strike: QUAZAR vs INFURITY Gaming (BO3) - Exort Fiesta Playoffs",
-          "outcome": "QUA1",
-          "tokenId": "96295304036584816391836121167863250240929591040174265778227301594447682928465",
-          "indicativePrice": 0.89,
-          "liquidityUsd": 9448.88,
-          "daysRemaining": 0.0251,
-          "feeRateBps": 200,
-          "categories": [
-            "esports"
-          ],
-          "orderbook_eval": {
-            "qualified": true,
-            "ask_price": 0.89,
-            "depth_usd": 120.9243,
-            "days_remaining": 0.0251,
-            "net_yield_pct": 12.1348,
-            "annualized_yield_pct": 176462.6886,
-            "reason": "ok",
-            "best_bid": 0.82,
-            "spread": 0.07
-          }
-        }
-      ],
+      "candidates_found": 0,
+      "signals": [],
       "rebalance_signals": [],
+      "monotonicity_signals": [],
+      "cross_venue_signals": [],
       "event_radar": [
         {
-          "marketTopicId": 9429962,
-          "marketId": 26084875,
-          "topicTitle": "Counter-Strike: Wildcard vs Chinggis Warriors (BO3) - PGL Major Singapore Stage 1",
-          "question": "Counter-Strike: Wildcard vs Chinggis Warriors (BO3) - PGL Major Singapore Stage 1",
-          "outcome": "WC1",
-          "tokenId": "29311225536771505797267634216539577347746182498165442218129070411767441295022",
-          "indicativePrice": 0.74,
-          "liquidityUsd": 31800.86,
-          "daysRemaining": 0.0251,
-          "categories": [
-            "esports"
-          ]
-        },
-        {
-          "marketTopicId": 9485140,
-          "marketId": 26341065,
-          "topicTitle": "Dota 2: Team Yandex vs GamerLegion (BO3) - BLAST Slam Playoffs",
-          "question": "Dota 2: Team Yandex vs GamerLegion (BO3) - BLAST Slam Playoffs",
-          "outcome": "TY",
-          "tokenId": "105670656172075347267917656477165902388605868019515128225025795760404272597457",
-          "indicativePrice": 0.84,
-          "liquidityUsd": 21021.33,
-          "daysRemaining": 0.2334,
-          "categories": [
-            "esports"
-          ]
-        },
-        {
-          "marketTopicId": 9391082,
-          "marketId": 25912409,
-          "topicTitle": "Dota 2: 1win vs Team Liquid (BO3) - BLAST Slam Playoffs",
-          "question": "Dota 2: 1win vs Team Liquid (BO3) - BLAST Slam Playoffs",
-          "outcome": "TL",
-          "tokenId": "73930723086857972415526009897398393516222933313130759453868132808626157665578",
-          "indicativePrice": 0.75,
-          "liquidityUsd": 17081.78,
-          "daysRemaining": 0.0563,
-          "categories": [
-            "esports"
-          ]
-        },
-        {
-          "marketTopicId": 9448843,
-          "marketId": 26171649,
-          "topicTitle": "Dota 2: Team Synapse vs Amaru Gaming (BO3) - Esports Pro Circuit  Group A",
-          "question": "Dota 2: Team Synapse vs Amaru Gaming (BO3) - Esports Pro Circuit  Group A",
-          "outcome": "SYNAPS",
-          "tokenId": "49480327501561355663882691758836163058684845585324989905910109732923493449047",
-          "indicativePrice": 0.77,
-          "liquidityUsd": 15339.63,
-          "daysRemaining": 0.1501,
-          "categories": [
-            "esports"
-          ]
-        },
-        {
-          "marketTopicId": 9396012,
-          "marketId": 25934489,
-          "topicTitle": "Counter-Strike: BakS eSports vs Nordic Partners Gaming  (BO3) - CCT Europe Series #15 Group Stage",
-          "question": "Counter-Strike: BakS eSports vs Nordic Partners Gaming  (BO3) - CCT Europe Series #15 Group Stage",
-          "outcome": "BAKS",
-          "tokenId": "30113797875991352401813900241887474173721832413772545109465439946644693924497",
+          "marketTopicId": 9499094,
+          "marketId": 26405219,
+          "topicTitle": "Dota 2: GamerLegion vs 1win (BO3) - BLAST Slam Playoffs",
+          "question": "Dota 2: GamerLegion vs 1win (BO3) - BLAST Slam Playoffs",
+          "outcome": "1Win",
+          "tokenId": "5218177333529902141126258852048956841913654079782009802384190944019433024500",
           "indicativePrice": 0.79,
-          "liquidityUsd": 11502.04,
-          "daysRemaining": 0.1501,
+          "liquidityUsd": 16910.97,
+          "daysRemaining": 0.0861,
           "categories": [
             "esports"
           ]
@@ -1562,101 +1218,252 @@
       ]
     },
     "tech": {
-      "scanned_at": "2026-11-26T14:38:55Z",
-      "scanned_ts": 1795703936.0338373,
+      "scanned_at": "2026-11-27T14:41:07Z",
+      "scanned_ts": 1795790473.8903053,
       "topics_scanned": 25,
-      "candidates_found": 1,
-      "signals": [
+      "candidates_found": 5,
+      "signals": [],
+      "rebalance_signals": [],
+      "monotonicity_signals": [],
+      "cross_venue_signals": [],
+      "event_radar": [
         {
           "marketTopicId": 6303221,
-          "marketId": 13402611,
+          "marketId": 13402612,
           "topicTitle": "Which company has the best AI model end of November?",
-          "question": "Will Google have the best AI model at the end of November 2026?",
-          "outcome": "Yes",
-          "tokenId": "31101059282344972100789119963836193629389617608310864681760028608597443633909",
-          "indicativePrice": 0.972,
-          "liquidityUsd": 17141.9,
-          "daysRemaining": 4.5973,
-          "feeRateBps": 200,
+          "question": "Will Alibaba have the best AI model at the end of November 2026?",
+          "outcome": "No",
+          "tokenId": "107422111578843779247952774732799092260850856769670251219846784175761462451093",
+          "indicativePrice": 0.877,
+          "liquidityUsd": 13213.88,
+          "daysRemaining": 3.5957,
           "categories": [
             "tech"
-          ],
-          "orderbook_eval": {
-            "qualified": true,
-            "ask_price": 0.972,
-            "depth_usd": 551.124,
-            "days_remaining": 4.5973,
-            "net_yield_pct": 2.6749,
-            "annualized_yield_pct": 212.3719,
-            "reason": "ok",
-            "best_bid": 0.96,
-            "spread": 0.012
+          ]
+        },
+        {
+          "marketTopicId": 6303221,
+          "marketId": 13402624,
+          "topicTitle": "Which company has the best AI model end of November?",
+          "question": "Will MiniMax have the best AI model at the end of November 2026?",
+          "outcome": "No",
+          "tokenId": "18641906905089165974039838467957178947802271651983264364596304713770560778438",
+          "indicativePrice": 0.877,
+          "liquidityUsd": 12980.88,
+          "daysRemaining": 3.5957,
+          "categories": [
+            "tech"
+          ]
+        },
+        {
+          "marketTopicId": 8247560,
+          "marketId": 21419088,
+          "topicTitle": "Best Chinese AI Company end of November?",
+          "question": "Will Alibaba have the best Chinese AI model at the end of November 2026?",
+          "outcome": "No",
+          "tokenId": "20312687833092902654155199628302281278459999037159456707996498641771414994684",
+          "indicativePrice": 0.745,
+          "liquidityUsd": 10467.2,
+          "daysRemaining": 3.5957,
+          "categories": [
+            "tech"
+          ]
+        }
+      ]
+    },
+    "economy": {
+      "scanned_at": "2026-11-27T14:43:09Z",
+      "scanned_ts": 1795790601.810011,
+      "topics_scanned": 18,
+      "candidates_found": 3,
+      "signals": [],
+      "rebalance_signals": [],
+      "monotonicity_signals": [],
+      "cross_venue_signals": [
+        {
+          "pair_id": "fed-dec2026-inc25",
+          "poly_slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808636",
+          "poly_question": "Will the Fed increase interest rates by 25 bps after the December 2026 meeting?",
+          "predict_market_id": "8005596",
+          "predict_token_id": "50105138637823036556849233594981662163099008526211368275550039662329457196431",
+          "outcome": "Yes",
+          "verified": true,
+          "pf_ask": 0.945,
+          "pf_bid": 0.936,
+          "poly_bid": 0.94,
+          "poly_ask": 0.95,
+          "poly_bid_depth_usd": 1025339.7157,
+          "cross_venue_eval": {
+            "qualified": false,
+            "exec_price": 0.945,
+            "effective_cost": 0.9468,
+            "breakeven_prob": 0.9468,
+            "true_prob_lb": 0.925,
+            "abs_edge": -0.0218,
+            "net_ev_roi_pct": -2.3034,
+            "net_ev_usd": -0.0921,
+            "quarter_kelly_usd": 0.0,
+            "is_maker": false,
+            "reason": "insufficient_net_ev",
+            "poly_bid": 0.94,
+            "poly_spread": 0.01
+          }
+        },
+        {
+          "pair_id": "spain-2026-pp",
+          "poly_slug": "will-pp-win-the-most-seats-in-the-2026-spanish-general-election",
+          "poly_question": "Will PP win the most seats in the 2026 Spanish general election?",
+          "predict_market_id": "14265209",
+          "predict_token_id": "99657550222971333695673923702908021869354413887588452834186868326451223072096",
+          "outcome": "Yes",
+          "verified": true,
+          "pf_ask": 0.74,
+          "pf_bid": 0.73,
+          "poly_bid": 0.73,
+          "poly_ask": 0.74,
+          "poly_bid_depth_usd": 37721.0698,
+          "cross_venue_eval": {
+            "qualified": false,
+            "exec_price": 0.74,
+            "effective_cost": 0.7458,
+            "breakeven_prob": 0.7458,
+            "true_prob_lb": 0.715,
+            "abs_edge": -0.0308,
+            "net_ev_roi_pct": -4.124,
+            "net_ev_usd": -0.165,
+            "quarter_kelly_usd": 0.0,
+            "is_maker": false,
+            "reason": "insufficient_net_ev",
+            "poly_bid": 0.73,
+            "poly_spread": 0.01
+          }
+        },
+        {
+          "pair_id": "spain-2026-psoe",
+          "poly_slug": "will-psoe-win-the-most-seats-in-the-2026-spanish-general-election",
+          "poly_question": "Will PSOE win the most seats in the 2026 Spanish general election?",
+          "predict_market_id": "14265208",
+          "predict_token_id": "84590192160259578547130610941288219561293100374671907299044391622597969364407",
+          "outcome": "Yes",
+          "verified": true,
+          "pf_ask": 0.28,
+          "pf_bid": 0.26,
+          "poly_bid": 0.26,
+          "poly_ask": 0.27,
+          "poly_bid_depth_usd": 16443.1159,
+          "cross_venue_eval": {
+            "qualified": false,
+            "exec_price": 0.28,
+            "effective_cost": 0.2858,
+            "breakeven_prob": 0.2858,
+            "true_prob_lb": 0.245,
+            "abs_edge": -0.0408,
+            "net_ev_roi_pct": -14.2787,
+            "net_ev_usd": -0.5711,
+            "quarter_kelly_usd": 0.0,
+            "is_maker": false,
+            "reason": "insufficient_net_ev",
+            "poly_bid": 0.26,
+            "poly_spread": 0.01
+          }
+        },
+        {
+          "pair_id": "fed-dec2026-inc50",
+          "poly_slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808637",
+          "poly_question": "Will the Fed increase interest rates by 50+ bps after the December 2026 meeting?",
+          "predict_market_id": "8005597",
+          "predict_token_id": "68949231033891933145261811199626725680044364148006303507994378013689354275571",
+          "outcome": "Yes",
+          "verified": true,
+          "pf_ask": 0.031,
+          "pf_bid": 0.022,
+          "poly_bid": 0.02,
+          "poly_ask": 0.021,
+          "poly_bid_depth_usd": 2157.0574,
+          "cross_venue_eval": {
+            "qualified": false,
+            "exec_price": 0.031,
+            "effective_cost": 0.0316,
+            "breakeven_prob": 0.0316,
+            "true_prob_lb": 0.005,
+            "abs_edge": -0.0266,
+            "net_ev_roi_pct": -84.1988,
+            "net_ev_usd": -3.368,
+            "quarter_kelly_usd": 0.0,
+            "is_maker": false,
+            "reason": "insufficient_net_ev",
+            "poly_bid": 0.02,
+            "poly_spread": 0.001
+          }
+        },
+        {
+          "pair_id": "fed-dec2026-no-change",
+          "poly_slug": "will-there-be-no-change-in-fed-interest-rates-after-the-december-2026-meeting-20260729232808635",
+          "poly_question": "Will there be no change in Fed interest rates after the December 2026 meeting?",
+          "predict_market_id": "8005595",
+          "predict_token_id": "10101672377207572925536494666606021360717503303647808617817779993985817726907",
+          "outcome": "Yes",
+          "verified": true,
+          "pf_ask": 0.042,
+          "pf_bid": 0.037,
+          "poly_bid": 0.036,
+          "poly_ask": 0.037,
+          "poly_bid_depth_usd": 104.4239,
+          "cross_venue_eval": {
+            "qualified": false,
+            "reason": "poly_depth_insufficient",
+            "poly_bid_depth_usd": 104.4239
+          }
+        },
+        {
+          "pair_id": "fed-dec2026-dec25",
+          "poly_slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808634",
+          "poly_question": "Will the Fed decrease interest rates by 25 bps after the December 2026 meeting?",
+          "predict_market_id": "8005594",
+          "predict_token_id": "11767952272602930406791276173604243837093898798695490662198645976401059463650",
+          "outcome": "Yes",
+          "verified": true,
+          "pf_ask": 0.007,
+          "pf_bid": 0.005,
+          "poly_bid": 0.002,
+          "poly_ask": 0.003,
+          "poly_bid_depth_usd": 4510.9228,
+          "cross_venue_eval": {
+            "qualified": false,
+            "reason": "prob_lb_non_positive"
+          }
+        },
+        {
+          "pair_id": "fed-dec2026-dec50",
+          "poly_slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808633",
+          "poly_question": "Will the Fed decrease interest rates by 50+ bps after the December 2026 meeting?",
+          "predict_market_id": "8005593",
+          "predict_token_id": "62923998284616493663179597754603794484199976024105500655448888341579147782610",
+          "outcome": "Yes",
+          "verified": true,
+          "pf_ask": 0.002,
+          "pf_bid": null,
+          "poly_bid": 0.001,
+          "poly_ask": 0.002,
+          "poly_bid_depth_usd": 447.0809,
+          "cross_venue_eval": {
+            "qualified": false,
+            "reason": "poly_depth_insufficient",
+            "poly_bid_depth_usd": 447.0809
           }
         }
       ],
-      "rebalance_signals": [],
-      "event_radar": []
-    },
-    "economy": {
-      "scanned_at": "2026-11-26T14:53:59Z",
-      "scanned_ts": 1795704839.9602082,
-      "topics_scanned": 18,
-      "candidates_found": 0,
-      "signals": [],
-      "rebalance_signals": [],
       "event_radar": [
         {
           "marketTopicId": 8247565,
-          "marketId": 21419158,
+          "marketId": 21419156,
           "topicTitle": "Largest Company end of November 2026?",
-          "question": "Will Meta be the largest company in the world by market cap on November 30, 2026?",
+          "question": "Will SpaceX be the largest company in the world by market cap on November 30, 2026?",
           "outcome": "No",
-          "tokenId": "95966944557275320125707928787603592372989032624730774976352114648687314742455",
-          "indicativePrice": 0.792,
-          "liquidityUsd": 29932.24,
-          "daysRemaining": 4.5868,
-          "categories": [
-            "economy"
-          ]
-        },
-        {
-          "marketTopicId": 8247565,
-          "marketId": 21419151,
-          "topicTitle": "Largest Company end of November 2026?",
-          "question": "Will Broadcom be the largest company in the world by market cap on November 30, 2026?",
-          "outcome": "No",
-          "tokenId": "93222123943438822255917457783989724341082427562699917837648199543831799301659",
-          "indicativePrice": 0.792,
-          "liquidityUsd": 29930.25,
-          "daysRemaining": 4.5868,
-          "categories": [
-            "economy"
-          ]
-        },
-        {
-          "marketTopicId": 8247565,
-          "marketId": 21419148,
-          "topicTitle": "Largest Company end of November 2026?",
-          "question": "Will Alphabet be the largest company in the world by market cap on November 30, 2026?",
-          "outcome": "No",
-          "tokenId": "95793432222324589571172548548620601291649461266606660701434571023912994138326",
+          "tokenId": "70171601104554094285045333503149754906164855490893333785405738789398360729334",
           "indicativePrice": 0.869,
-          "liquidityUsd": 29829.58,
-          "daysRemaining": 4.5868,
-          "categories": [
-            "economy"
-          ]
-        },
-        {
-          "marketTopicId": 8247565,
-          "marketId": 21419149,
-          "topicTitle": "Largest Company end of November 2026?",
-          "question": "Will Tesla be the largest company in the world by market cap on November 30, 2026?",
-          "outcome": "No",
-          "tokenId": "88258756527242690273776023014082630745081770907263291010703629224660381448440",
-          "indicativePrice": 0.869,
-          "liquidityUsd": 29776.76,
-          "daysRemaining": 4.5868,
+          "liquidityUsd": 37937.84,
+          "daysRemaining": 3.5942,
           "categories": [
             "economy"
           ]

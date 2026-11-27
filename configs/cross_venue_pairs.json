@@ -1,5 +1,90 @@
 {
   "schema_version": "1.0.0",
   "note": "Explicitly audited Polymarket <-> Predict.fun market mappings. Fail-closed: only entries with verified=true and audited resolution_delta_buffer can qualify for live execution.",
-  "pairs": []
+  "pairs": [
+    {
+      "id": "fed-dec2026-inc25",
+      "verified": true,
+      "poly_slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808636",
+      "predict_market_id": "8005596",
+      "predict_token_id": "50105138637823036556849233594981662163099008526211368275550039662329457196431",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-27T14:42:00Z",
+      "notes": "Exact title + endDate (2026-12-09T23:59:00Z) match for FOMC Dec 2026 +25bps."
+    },
+    {
+      "id": "fed-dec2026-no-change",
+      "verified": true,
+      "poly_slug": "will-there-be-no-change-in-fed-interest-rates-after-the-december-2026-meeting-20260729232808635",
+      "predict_market_id": "8005595",
+      "predict_token_id": "10101672377207572925536494666606021360717503303647808617817779993985817726907",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-27T14:42:00Z",
+      "notes": "Exact title + endDate (2026-12-09T23:59:00Z) match for FOMC Dec 2026 no change."
+    },
+    {
+      "id": "fed-dec2026-inc50",
+      "verified": true,
+      "poly_slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808637",
+      "predict_market_id": "8005597",
+      "predict_token_id": "68949231033891933145261811199626725680044364148006303507994378013689354275571",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-27T14:42:00Z",
+      "notes": "Exact title + endDate (2026-12-09T23:59:00Z) match for FOMC Dec 2026 +50bps."
+    },
+    {
+      "id": "fed-dec2026-dec25",
+      "verified": true,
+      "poly_slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808634",
+      "predict_market_id": "8005594",
+      "predict_token_id": "11767952272602930406791276173604243837093898798695490662198645976401059463650",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-27T14:42:00Z",
+      "notes": "Exact title + endDate (2026-12-09T23:59:00Z) match for FOMC Dec 2026 -25bps."
+    },
+    {
+      "id": "fed-dec2026-dec50",
+      "verified": true,
+      "poly_slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808633",
+      "predict_market_id": "8005593",
+      "predict_token_id": "62923998284616493663179597754603794484199976024105500655448888341579147782610",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-27T14:42:00Z",
+      "notes": "Exact title + endDate (2026-12-09T23:59:00Z) match for FOMC Dec 2026 -50bps."
+    },
+    {
+      "id": "spain-2026-pp",
+      "verified": true,
+      "poly_slug": "will-pp-win-the-most-seats-in-the-2026-spanish-general-election",
+      "predict_market_id": "14265209",
+      "predict_token_id": "99657550222971333695673923702908021869354413887588452834186868326451223072096",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-27T14:42:00Z",
+      "notes": "Exact title + endDate (2026-11-30T04:59:00Z) match for Spain general election PP."
+    },
+    {
+      "id": "spain-2026-psoe",
+      "verified": true,
+      "poly_slug": "will-psoe-win-the-most-seats-in-the-2026-spanish-general-election",
+      "predict_market_id": "14265208",
+      "predict_token_id": "84590192160259578547130610941288219561293100374671907299044391622597969364407",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-27T14:42:00Z",
+      "notes": "Exact title + endDate (2026-11-30T04:59:00Z) match for Spain general election PSOE."
+    }
+  ]
 }
