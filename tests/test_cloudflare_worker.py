@@ -46,7 +46,8 @@ const r402 = await handleRequest(
 if (r402.status !== 402) throw new Error("expected_402");
 const reqHdr = JSON.parse(atob(r402.headers.get("PAYMENT-REQUIRED")));
 if (reqHdr.accepts[0].amount !== "10000000000000000") throw new Error("discount_mismatch");
-if (!reqHdr.extensions.bazaar.discoverable) throw new Error("bazaar_missing");
+if (!reqHdr.extensions.bazaar.info || !reqHdr.extensions.bazaar.schema) throw new Error("bazaar_schema_missing");
+if (!reqHdr.extensions.alpha402.discoverable) throw new Error("alpha402_ext_missing");
 
 const sig = btoa(JSON.stringify({{ x402Version: 2, accepted: {{ scheme: "exact", network: "eip155:56" }}, payload: {{ signature: "0xok" }} }}));
 const rAudit = await handleRequest(

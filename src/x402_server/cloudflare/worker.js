@@ -65,6 +65,45 @@ export function buildPaymentRequirements({
     },
     extensions: {
       bazaar: {
+        info: {
+          input: {
+            type: "http",
+            method: "GET",
+          },
+          output: {
+            type: "json",
+            example: {
+              service: "agentguard-alpha402",
+              agentId: "windleaf.ai",
+              qualified: true,
+            },
+          },
+        },
+        schema: {
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          type: "object",
+          properties: {
+            input: {
+              type: "object",
+              properties: {
+                type: { type: "string", const: "http" },
+                method: { type: "string", enum: ["GET"] },
+              },
+              required: ["type", "method"],
+            },
+            output: {
+              type: "object",
+              properties: {
+                type: { type: "string", const: "json" },
+                example: { type: "object" },
+              },
+              required: ["type"],
+            },
+          },
+          required: ["input"],
+        },
+      },
+      alpha402: {
         discoverable: true,
         category: "trading-intelligence",
         tags: ["bnb-chain", "agent-id", "prediction-markets", "net-ev", "x402"],
