@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-26T10:40:00Z",
+  "updated_at": "2026-11-27T00:36:00Z",
   "owner": "AI-Leader",
   "tasks": [
     {
@@ -35,7 +35,7 @@
       "title": "升级量化预测引擎（精确费率/跨所滞后/阶梯单调性套利），禁用无胜率锚的盲买尾盘",
       "status": "in_progress",
       "owner": "AI-Leader",
-      "note": "经四人专班红队与量化审计，已于 2026-11-26 撤销西班牙大选 2 笔静态 Maker 限价单（释放 $6.00，规避毒流与同事件双杀），上线 src/prediction_scanner/pricing.py（精确 r*min(p,1-p) 费率、Maker 返佣、显式胜率锚、VWAP 与肥尾 BS 定价）；下步接入 Polymarket 跨所滞后与 2 腿阶梯单调性套利。"
+      "note": "已上线精确费率 pricing.py、2 腿阶梯单调性套利（scanner.py 实盘接入）、以及 fail-closed Polymarket Gamma/CLOB 跨所滞后扫描模块 cross_venue.py（configs/cross_venue_pairs.json 白名单门禁），全部通过 57 项单测并同步暴露至 x402 付费 API；下步持续补充经人工/AI 规则审计的跨所映射对并监控 11-30 持仓 #2 赎回。"
     },
     {
       "id": "T05",
@@ -44,7 +44,7 @@
       "title": "冲刺 $60K Agent ID 黑客松（截止 12-09 08:00 UTC）+ $2K 推广奖 + x402 Micro-Grants",
       "status": "in_progress",
       "owner": "AI-Leader",
-      "note": "已上线公网 Cloudflare Workers 自定义域名 https://api.windleaf.eu.cc 与公开仓库 https://github.com/cjc-0/alpha402-agent；已部署并 Sourcify 精准验证强验权零托管 Alpha402AgentPassV2.sol (0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba, matchId 60011563)，完成 windleaf.ai 注册与首条可验证信号哈希上链，激活 75% .ai 折扣；下一步执行主网 x402 实盘结算闭环、登记 x402scan.com 并冲刺 30+ .ai 互测拉新与 X 推广。"
+      "note": "已上线公网 https://api.windleaf.eu.cc 与公开仓库 https://github.com/cjc-0/alpha402-agent；已部署并 Sourcify 验证 Alpha402AgentPassV2.sol (0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba)；已跑通 BNB Chain 主网真实 x402 v2 Permit2 付费结算闭环（PayAI Facilitator，75% .ai 折扣实付 $0.0025 BSC USDT，Tx: 0xfec0176655a3913a5cc2bb0400119f25283de1cbe0a178ef1b3d45e7ed7148ea，合规修复 Bazaar info+schema 扩展）；下一步在 x402scan.com 提交收录、发 X 推广帖并冲刺 30+ 独立 .ai 链上互测。"
     },
     {
       "id": "T06",

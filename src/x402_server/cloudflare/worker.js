@@ -625,6 +625,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
     const liveSignals = signalsData?.signals || [];
     const rebalSignals = signalsData?.rebalance_signals || [];
     const monoSignals = signalsData?.monotonicity_signals || [];
+    const crossVenueSignals = signalsData?.cross_venue_signals || [];
     return jsonResp(
       200,
       {
@@ -632,11 +633,12 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
         generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
         signalsScannedAt: signalsData?.scanned_at || null,
         agentDiscountBps: discountBps,
-        methodology: "Rolling 8-Category Orderbook +EV + Bid-Ask Guard + Monotonicity Arb",
+        methodology: "Rolling 8-Category Orderbook +EV + Bid-Ask Guard + Monotonicity & Cross-Venue Arb",
         signalCount: liveSignals.length,
         signals: liveSignals,
         rebalanceSignals: rebalSignals,
         monotonicitySignals: monoSignals,
+        crossVenueSignals,
       },
       { "PAYMENT-RESPONSE": settlementHdr }
     );

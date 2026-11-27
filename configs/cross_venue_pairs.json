@@ -1,0 +1,5 @@
+{
+  "schema_version": "1.0.0",
+  "note": "Explicitly audited Polymarket <-> Predict.fun market mappings. Fail-closed: only entries with verified=true and audited resolution_delta_buffer can qualify for live execution.",
+  "pairs": []
+}

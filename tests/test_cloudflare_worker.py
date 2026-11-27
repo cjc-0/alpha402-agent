@@ -68,7 +68,7 @@ const rPaidSig = await handleRequest(
   deps
 );
 const paidSigBody = await rPaidSig.json();
-if (rPaidSig.status !== 200 || !Array.isArray(paidSigBody.monotonicitySignals) || !Array.isArray(paidSigBody.rebalanceSignals)) throw new Error("paid_sig_failed");
+if (rPaidSig.status !== 200 || !Array.isArray(paidSigBody.monotonicitySignals) || !Array.isArray(paidSigBody.rebalanceSignals) || !Array.isArray(paidSigBody.crossVenueSignals)) throw new Error("paid_sig_failed");
 
 console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct }}));
 """

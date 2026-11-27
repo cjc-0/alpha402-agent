@@ -30,6 +30,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from arb_engine import evaluate_monotonicity_pair  # noqa: E402
+from cross_venue import load_verified_pairs, scan_verified_cross_venue_pairs  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_SIGNALS_PATH = PROJECT_ROOT / "data" / "live_signals.json"
@@ -735,6 +736,7 @@ def merge_live_signals_payload(
         "signals": list(new_payload.get("signals") or []),
         "rebalance_signals": list(new_payload.get("rebalance_signals") or []),
         "monotonicity_signals": list(new_payload.get("monotonicity_signals") or []),
+        "cross_venue_signals": list(new_payload.get("cross_venue_signals") or []),
         "event_radar": list(new_payload.get("event_radar") or []),
     }
 
@@ -742,6 +744,8 @@ def merge_live_signals_payload(
     merged_signals: list[dict[str, Any]] = []
     merged_rebal: list[dict[str, Any]] = []
     merged_mono: list[dict[str, Any]] = []
+    merged_cv: list[dict[str, Any]] = []
+    seen_cv: set[str] = set()
     seen_radar: set[str] = set()
     merged_radar: list[dict[str, Any]] = []
 
@@ -755,6 +759,13 @@ def merge_live_signals_payload(
             merged_signals.append(s)
         merged_rebal.extend(slice_data.get("rebalance_signals") or [])
         merged_mono.extend(slice_data.get("monotonicity_signals") or [])
+        for cv in slice_data.get("cross_venue_signals") or []:
+            pid = str(cv.get("pair_id") or "")
+            if pid and pid in seen_cv:
+                continue
+            if pid:
+                seen_cv.add(pid)
+            merged_cv.append(cv)
         for r in slice_data.get("event_radar") or []:
             tid = str(r.get("tokenId") or "")
             if tid and tid in seen_radar:
@@ -782,6 +793,8 @@ def merge_live_signals_payload(
         "rebalance_signals": merged_rebal,
         "monotonicity_candidates_found": len(merged_mono),
         "monotonicity_signals": merged_mono,
+        "cross_venue_candidates_found": len(merged_cv),
+        "cross_venue_signals": merged_cv,
         "event_radar_count": len(merged_radar[:12]),
         "event_radar": merged_radar[:12],
         "by_category": by_cat,
@@ -808,6 +821,19 @@ def main() -> int:
         rebal_signals = enrich_binary_rebalance(rebal_cands, max_checks=4)
         mono_cands = extract_monotonicity_candidates(result["markets"])
         mono_signals = enrich_monotonicity_arbs(mono_cands, max_checks=4)
+        verified_pairs = load_verified_pairs()
+        def _pf_book_lookup(mid: str, tid: str) -> tuple[Decimal | None, Decimal | None]:
+            ob = run_baw(["prediction", "market", "order-book", "--marketId", mid, "--tokenId", tid])
+            if not ob.get("success"):
+                return None, None
+            bid, _ = parse_best_bid(ob)
+            ask, _ = parse_best_ask(ob)
+            return bid, ask
+        cross_venue_signals = (
+            scan_verified_cross_venue_pairs(verified_pairs, _pf_book_lookup)
+            if verified_pairs
+            else []
+        )
         event_radar = extract_event_radar_candidates(result["markets"])
         raw_payload = {
             "scanned_at": result["scanned_at"],
@@ -819,6 +845,7 @@ def main() -> int:
             "rebalance_signals": rebal_signals,
             "monotonicity_candidates_found": len(mono_cands),
             "monotonicity_signals": mono_signals,
+            "cross_venue_signals": cross_venue_signals,
             "event_radar_count": len(event_radar),
             "event_radar": event_radar,
         }

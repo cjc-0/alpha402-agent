@@ -801,6 +801,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                 live_signals: list[Any] = []
                 rebal_signals: list[Any] = []
                 mono_signals: list[Any] = []
+                cross_venue_signals: list[Any] = []
                 scanned_at: str | None = None
                 if os.path.exists(signals_path):
                     try:
@@ -809,6 +810,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                             live_signals = sdata.get("signals") or []
                             rebal_signals = sdata.get("rebalance_signals") or []
                             mono_signals = sdata.get("monotonicity_signals") or []
+                            cross_venue_signals = sdata.get("cross_venue_signals") or []
                             scanned_at = sdata.get("scanned_at")
                     except Exception:
                         live_signals = []
@@ -820,11 +822,12 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "signalsScannedAt": scanned_at,
                         "agentDiscountBps": discount_bps,
-                        "methodology": "Rolling 8-Category Orderbook +EV + Bid-Ask Guard + Monotonicity Arb",
+                        "methodology": "Rolling 8-Category Orderbook +EV + Bid-Ask Guard + Monotonicity & Cross-Venue Arb",
                         "signalCount": len(live_signals),
                         "signals": live_signals,
                         "rebalanceSignals": rebal_signals,
                         "monotonicitySignals": mono_signals,
+                        "crossVenueSignals": cross_venue_signals,
                     },
                     extra_headers={"PAYMENT-RESPONSE": settlement_hdr},
                 )
