@@ -7,6 +7,7 @@ audit before adding any entry to `configs/cross_venue_pairs.json`.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -20,8 +21,14 @@ import scanner  # noqa: E402
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Discover Predict.fun vs Polymarket cross-venue overlaps")
+    parser.add_argument("--category", default=None, help="Optional Predict.fun category (e.g. crypto, politics, economy)")
+    parser.add_argument("--limit", type=int, default=30, help="Predict.fun topics to fetch")
+    parser.add_argument("--min-jaccard", type=float, default=0.40, help="Minimum title token Jaccard similarity")
+    args = parser.parse_args()
+
     # 1. Fetch top Predict.fun markets using scanner.scan_live_markets (exact CLI schema)
-    res = scanner.scan_live_markets(limit=30)
+    res = scanner.scan_live_markets(limit=args.limit, category=args.category)
     if not res.get("success"):
         print(json.dumps({"error": "predict_fun_fetch_failed", "detail": res}, indent=2))
         return 1
@@ -59,7 +66,7 @@ def main() -> int:
         print(json.dumps({"error": "polymarket_fetch_failed"}, indent=2))
         return 1
 
-    watchlist = cross_venue.discover_unverified_watchlist(pf_flat, poly_markets, min_jaccard=0.40)
+    watchlist = cross_venue.discover_unverified_watchlist(pf_flat, poly_markets, min_jaccard=args.min_jaccard)
     # Attach Predict.fun token info for easy auditing
     by_mid = {p["marketId"]: p for p in pf_flat}
     for item in watchlist:
