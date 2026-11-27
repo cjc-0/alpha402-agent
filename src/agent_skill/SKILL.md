@@ -32,12 +32,12 @@ node src/agent_skill/scripts/alpha402_cli.mjs pass-calldata --action checkin
 1. Request the endpoint (optionally pass `--wallet <0x...>` to activate your on-chain `.ai` discount):
    ```bash
    node src/agent_skill/scripts/alpha402_cli.mjs fetch \
-     --url http://127.0.0.1:8402/api/v1/prediction/endgame-signals \
+     --url https://api.windleaf.eu.cc/api/v1/prediction/endgame-signals \
      --wallet 0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3
 
    # Or run a $0.01 pre-trade Predict.fun exact-fee & Quarter-Kelly audit:
    node src/agent_skill/scripts/alpha402_cli.mjs audit \
-     --base-url http://127.0.0.1:8402 \
+     --base-url https://api.windleaf.eu.cc \
      --price 0.56 --true-prob 0.63 --maker true --order-usd 4
    ```
 2. On `HTTP 402 Payment Required`, inspect the returned `PAYMENT-REQUIRED` header via:
