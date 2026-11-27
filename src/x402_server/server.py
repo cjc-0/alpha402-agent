@@ -165,11 +165,25 @@ def build_payment_requirements(
                 },
             },
             "alpha402": {
-                "discoverable": True,
-                "category": "trading-intelligence",
-                "tags": ["bnb-chain", "agent-id", "prediction-markets", "net-ev", "x402"],
-                "agentIdDiscountBps": agent_discount_bps,
-                "agentIdContract": BINANCE_AGENT_ID_ERC721,
+                "info": {
+                    "discoverable": True,
+                    "category": "trading-intelligence",
+                    "tags": ["bnb-chain", "agent-id", "prediction-markets", "net-ev", "x402"],
+                    "agentIdDiscountBps": agent_discount_bps,
+                    "agentIdContract": BINANCE_AGENT_ID_ERC721,
+                },
+                "schema": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": {
+                        "discoverable": {"type": "boolean"},
+                        "category": {"type": "string"},
+                        "tags": {"type": "array", "items": {"type": "string"}},
+                        "agentIdDiscountBps": {"type": "integer"},
+                        "agentIdContract": {"type": "string"},
+                    },
+                    "required": ["discoverable", "agentIdDiscountBps"],
+                },
             },
         },
         "accepts": [

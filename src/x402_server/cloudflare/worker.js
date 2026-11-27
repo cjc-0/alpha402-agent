@@ -104,11 +104,25 @@ export function buildPaymentRequirements({
         },
       },
       alpha402: {
-        discoverable: true,
-        category: "trading-intelligence",
-        tags: ["bnb-chain", "agent-id", "prediction-markets", "net-ev", "x402"],
-        agentIdDiscountBps: agentDiscountBps,
-        agentIdContract: BINANCE_AGENT_ID_ERC721,
+        info: {
+          discoverable: true,
+          category: "trading-intelligence",
+          tags: ["bnb-chain", "agent-id", "prediction-markets", "net-ev", "x402"],
+          agentIdDiscountBps: agentDiscountBps,
+          agentIdContract: BINANCE_AGENT_ID_ERC721,
+        },
+        schema: {
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          type: "object",
+          properties: {
+            discoverable: { type: "boolean" },
+            category: { type: "string" },
+            tags: { type: "array", items: { type: "string" } },
+            agentIdDiscountBps: { type: "integer" },
+            agentIdContract: { type: "string" },
+          },
+          required: ["discoverable", "agentIdDiscountBps"],
+        },
       },
     },
     accepts: [

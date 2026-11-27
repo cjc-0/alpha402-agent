@@ -97,7 +97,7 @@ class TestX402Server(unittest.TestCase):
             self.assertEqual(len(manifest["resources"]), 2)
             self.assertIn("info", manifest["resources"][0]["extensions"]["bazaar"])
             self.assertIn("schema", manifest["resources"][0]["extensions"]["bazaar"])
-            self.assertTrue(manifest["resources"][0]["extensions"]["alpha402"]["discoverable"])
+            self.assertTrue(manifest["resources"][0]["extensions"]["alpha402"]["info"]["discoverable"])
 
         with urlopen(f"http://127.0.0.1:{self.port}/openapi.json") as resp:
             self.assertEqual(resp.status, 200)
@@ -129,7 +129,7 @@ class TestX402Server(unittest.TestCase):
             self.assertEqual(ctx.exception.code, 402)
             decoded = x402_server.b64_decode_json(ctx.exception.headers.get("PAYMENT-REQUIRED"))
             self.assertEqual(decoded["accepts"][0]["amount"], "10000000000000000")
-            self.assertEqual(decoded["extensions"]["alpha402"]["agentIdDiscountBps"], 5000)
+            self.assertEqual(decoded["extensions"]["alpha402"]["info"]["agentIdDiscountBps"], 5000)
             self.assertIn("info", decoded["extensions"]["bazaar"])
 
             # 2. Paid $0.01 EV audit endpoint evaluates Predict.fun exact fee & returns JSON
