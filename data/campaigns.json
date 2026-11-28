@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-26T10:40:00Z",
+  "updated_at": "2026-11-28T03:24:30Z",
   "active_positions": [
     {
       "position_id": 27096449,
@@ -24,9 +24,41 @@
       "to_win_usd": 5.16,
       "end_date_ms": 1796101140000,
       "redeemed": false
+    },
+    {
+      "type": "defi_earn",
+      "protocol": "Plume (NestCredit)",
+      "investment_id": "dca20c822a4acb93eec143498a34dfcabfdf3e36e956a6d380a93ebad46d5759",
+      "asset": "USDT -> nOPAL",
+      "cost_usd": 15.0,
+      "shares": 13.396612,
+      "apy_pct": 10.99,
+      "tx_hash": "0x295d7ce45cdaeb409280464462143ac9017bf7e57de75252a9e9fc7f7f4f478e",
+      "redeemed": false
+    },
+    {
+      "type": "spot_momentum",
+      "pool": "satellite_high_rr",
+      "symbol": "STX (Stoxes.fun)",
+      "token_address": "0x95c7bd108fd67ae14705577ead2361c3abfb9999",
+      "cost_usd": 3.0,
+      "qty": 1759.8173364490976,
+      "entry_price_usd": 0.00170472,
+      "order_id": "26112800002115619617",
+      "closed": false
     }
   ],
-  "open_limit_orders": [],
+  "open_limit_orders": [
+    {
+      "strategy_id": "14099473",
+      "symbol": "STX",
+      "side": "SELL",
+      "qty": 880,
+      "trigger_price_usd": 0.00215,
+      "to_token": "USDT",
+      "note": "TP1 +26% on 50% of STX position"
+    }
+  ],
   "campaigns": [
     {
       "id": "campaign_a_prediction_202611",
