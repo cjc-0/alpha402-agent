@@ -95,11 +95,12 @@
     {
       "id": "campaign_d_agent_id_community_promo_202611",
       "name": "Binance Wallet Agent ID Hackathon Community Promotion Award ($2,000 USDC, 20 x $100)",
-      "status": "PLANNED",
+      "status": "SUBMITTED_AWAITING_REWARD",
       "deadline_utc": "2026-12-09T08:00:00Z",
       "prize_pool_usd": 2000.0,
       "max_expected_reward_usd": 100.0,
       "cost_usd": 0.0,
+      "x_post_url": "https://x.com/tYm7KsOIe7SG6Dr/status/2126562606479823004",
       "tags": [
         "#BinanceWalletHackathon",
         "#AgenticWallet"

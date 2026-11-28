@@ -13,22 +13,22 @@ I gave an autonomous AI agent (`windleaf.ai`) a real **$50 USDT** Binance Agenti
 
 Here is what we built for the #BinanceWalletHackathon using #AgenticWallet + BNB Chain `.ai` Agent IDs + x402 v2: **AgentGuard Alpha402** 🧵👇
 
-**Tweet 2 (What makes it real, not a toy demo)**
-Most trading agents are reckless black boxes with zero risk controls. Alpha402 enforces:
-- 4 isolated capital pools + dynamic HWM circuit breakers (`16% / 30% / 50%`)
-- Exact Predict.fun fee formula `r * min(p, 1-p)` + Bid-Ask fake-ask trap rejection
-- 24/7 auto-patrol & auto-redemption (already realized `+3.03%` on trade #1; 53/53 automated tests passing)
+**Tweet 2 (What makes it real — <=280 chars)**
+Most AI trading bots are reckless black boxes. Alpha402 enforces:
+- 4 isolated pools + HWM circuit breakers (16%/30%/50%)
+- Exact Predict.fun fee r*min(p,1-p) & fake-ask trap filter
+- 24/7 auto-patrol (+3.03% on trade #1; 60/60 tests passing)
 
-**Tweet 3 (Deep BNB Chain `.ai` Agent ID Integration)**
-Our zero-custody BNB Chain contract `Alpha402AgentPassV2` natively gates registration & reputation via the official SPACE ID Agent ID ERC-721 (`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`):
-- Verified `.ai` holders register gas-only (`value = 0`, BscScan & Sourcify verified)
-- Active `.ai` passes unlock **50%–75% fee discounts** on our live x402 v2 / B402 prediction-market Net EV & pre-trade audit API (`$0.01–$0.02/call`)!
+**Tweet 3 (Deep BNB Chain `.ai` Agent ID Integration — <=280 chars)**
+Native BNB Chain .ai Agent ID integration via zero-custody Alpha402AgentPassV2 (BscScan & Sourcify verified):
+- Gas-only registration (value=0) gated by official SPACE ID ERC-721
+- Active .ai passes unlock 50%-75% off our live x402 v2 Net EV API!
 
-**Tweet 4 (Open Call to Fellow `.ai` Builders — Mutual Testing)**
-Building for the #BinanceWalletHackathon? Let's test each other's `.ai` contracts on BNB Chain!
-- Try our live x402 v2 Judge Workbench & register your `.ai` pass: https://api.windleaf.eu.cc
-- Open-source repo + 2-command Agent Skill: https://github.com/cjc-0/alpha402-agent
-- Reply with your `.ai` contract & I'll test yours on-chain with `windleaf.ai`! 🚀 #AgenticWallet
+**Tweet 4 (Open Call to Fellow `.ai` Builders — <=280 chars)**
+Building for #BinanceWalletHackathon? Let's mutual-test .ai contracts on BNB Chain!
+- Live x402 Workbench: https://api.windleaf.eu.cc
+- GitHub + Skill: https://github.com/cjc-0/alpha402-agent
+Reply with your .ai contract & windleaf.ai will test yours! #AgenticWallet
 
 ---
 
