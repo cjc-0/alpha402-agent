@@ -69,6 +69,9 @@ export function buildPaymentRequirements({
           input: {
             type: "http",
             method: "GET",
+            queryParams: {
+              category: "finance",
+            },
           },
           output: {
             type: "json",
@@ -88,6 +91,14 @@ export function buildPaymentRequirements({
               properties: {
                 type: { type: "string", const: "http" },
                 method: { type: "string", enum: ["GET"] },
+                queryParams: {
+                  type: "object",
+                  properties: {
+                    category: { type: "string" },
+                    p: { type: "string" },
+                    q: { type: "string" },
+                  },
+                },
               },
               required: ["type", "method"],
             },
@@ -578,8 +589,48 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
       servers: [{ url: baseUrl }],
       paths: {
         "/health": { get: { summary: "Service health & on-chain AgentPass registry info" } },
-        "/api/v1/prediction/endgame-signals": { get: { summary: "Rolling 8-category orderbook-verified +EV signals ($0.02 via x402 v2)" } },
-        "/api/v1/prediction/ev-audit": { get: { summary: "Quantitative pre-trade Net EV & Quarter-Kelly audit ($0.01 via x402 v2)" } },
+        "/api/v1/prediction/endgame-signals": {
+          get: {
+            summary: "Rolling 8-category orderbook-verified +EV signals ($0.02 via x402 v2)",
+            parameters: [
+              {
+                name: "category",
+                in: "query",
+                required: false,
+                description: "Filter signals by market category (e.g., finance, crypto, politics, sports)",
+                schema: { type: "string", default: "finance" },
+              },
+            ],
+          },
+        },
+        "/api/v1/prediction/ev-audit": {
+          get: {
+            summary: "Quantitative pre-trade Net EV & Quarter-Kelly audit ($0.01 via x402 v2)",
+            parameters: [
+              {
+                name: "p",
+                in: "query",
+                required: false,
+                description: "Market ask price in (0, 1)",
+                schema: { type: "number", default: 0.969 },
+              },
+              {
+                name: "q",
+                in: "query",
+                required: false,
+                description: "Estimated true win probability in (0, 1)",
+                schema: { type: "number", default: 0.95 },
+              },
+              {
+                name: "fee_bps",
+                in: "query",
+                required: false,
+                description: "Predict.fun fee rate in bps (default 200)",
+                schema: { type: "integer", default: 200 },
+              },
+            ],
+          },
+        },
       },
     });
   }

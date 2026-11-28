@@ -130,6 +130,9 @@ def build_payment_requirements(
                     "input": {
                         "type": "http",
                         "method": "GET",
+                        "queryParams": {
+                            "category": "finance",
+                        },
                     },
                     "output": {
                         "type": "json",
@@ -149,6 +152,14 @@ def build_payment_requirements(
                             "properties": {
                                 "type": {"type": "string", "const": "http"},
                                 "method": {"type": "string", "enum": ["GET"]},
+                                "queryParams": {
+                                    "type": "object",
+                                    "properties": {
+                                        "category": {"type": "string"},
+                                        "p": {"type": "string"},
+                                        "q": {"type": "string"},
+                                    },
+                                },
                             },
                             "required": ["type", "method"],
                         },
