@@ -39,3 +39,16 @@ Instead of treating x402 as a toy paywall demo, Alpha402 demonstrates a complete
 1. **Multi-Chain x402 Settlement Telemetry**: Add Base Mainnet USDC EIP-3009 live settlement proof alongside BSC Permit2 and publish public latency/settlement metrics on `/health`.
 2. **Expanded Paid Quant SKUs**: Launch `/api/v1/prediction/cross-venue-arb` (verified Polymarket ↔ Predict.fun lag feed) and `/api/v1/risk/hwm-check` (reusable HWM circuit-breaker audit API for third-party trading agents).
 3. **Open-Source Reference Template**: Extract our zero-dependency Cloudflare Workers x402 v2 + Bazaar `info+schema` + on-chain NFT discount middleware into a reusable starter template for x402 builders.
+
+---
+
+## 4. X / Twitter Demo Video Post Copy (<= 280 chars)
+
+```text
+Built AgentGuard Alpha402: a live x402 v2 prediction-market Net EV & risk-gate API on @base & BNB Chain (real mainnet settlement + 60/60 tests).
+
+Workbench: https://api.windleaf.eu.cc
+Code: https://github.com/cjc-0/alpha402-agent
+
+Applying for x402 / Builder Grants @coinbaseDev @base
+```
