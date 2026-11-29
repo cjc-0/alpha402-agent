@@ -109,6 +109,102 @@
       "fee_rate_bps": 200,
       "audited_at": "2026-11-27T16:33:00Z",
       "notes": "Exact title + endDate (2027-01-01T04:59:00Z) match for AI solving P vs NP in 2026."
+    },
+    {
+      "id": "eth-dip-1500-nov2026",
+      "verified": true,
+      "poly_slug": "will-ethereum-dip-to-1500-in-november-2026",
+      "predict_market_id": "20771276",
+      "predict_token_id": "41178435061372326562396670903486895709126575070616250370561181295800091988022",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-29T04:15:00Z",
+      "notes": "Exact title + endDate (2026-12-01T05:00:00Z) match for ETH dipping to $1,500 in Nov 2026."
+    },
+    {
+      "id": "tech-h100-dec2026-above-2pt90",
+      "verified": true,
+      "poly_slug": "h100-average-rental-price-in-december-2026-above-2pt90",
+      "predict_market_id": "25621122",
+      "predict_token_id": "102363822224954637631010725115478142894891045592625566847543750285327020756390",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-29T04:15:00Z",
+      "notes": "Exact title + endDate (2027-01-01T04:59:00Z) match for Ornn H100 Dec 2026 > $2.90."
+    },
+    {
+      "id": "tech-riemann-2026",
+      "verified": true,
+      "poly_slug": "will-ai-solve-the-riemann-hypothesis-in-2026",
+      "predict_market_id": "25606368",
+      "predict_token_id": "57966653988623792515892924229526397937380590193710458817035109449627483998383",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-29T04:15:00Z",
+      "notes": "Exact title + endDate (2027-01-01T04:59:00Z) match for AI solving Riemann Hypothesis in 2026."
+    },
+    {
+      "id": "spain-pm-sanchez",
+      "verified": true,
+      "poly_slug": "will-pedro-sanchez-be-the-next-prime-minister-of-spain-20260625005710096",
+      "predict_market_id": "14261840",
+      "predict_token_id": "80695813251347538659956713017324205559915959862750230829070682971856060442658",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-29T04:15:00Z",
+      "notes": "Exact title match for Pedro Sanchez next PM of Spain."
+    },
+    {
+      "id": "spain-pm-abascal",
+      "verified": true,
+      "poly_slug": "will-santiago-abascal-be-the-next-prime-minister-of-spain-20260625005710104",
+      "predict_market_id": "14261848",
+      "predict_token_id": "51562588665221548731543929513082411929684848174821115154411620935078889894432",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-29T04:15:00Z",
+      "notes": "Exact title match for Santiago Abascal next PM of Spain."
+    },
+    {
+      "id": "spain-pm-feijoo",
+      "verified": true,
+      "poly_slug": "will-alberto-nunez-feijoo-be-the-next-prime-minister-of-spain-20260625005710103",
+      "predict_market_id": "14261847",
+      "predict_token_id": "32005739941770099322219492050323366019954136223457976928604624255134011290736",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-29T04:15:00Z",
+      "notes": "Exact title match for Alberto Nunez Feijoo next PM of Spain."
+    },
+    {
+      "id": "france-2027-lisnard",
+      "verified": true,
+      "poly_slug": "will-david-lisnard-win-the-2027-french-presidential-election",
+      "predict_market_id": "6774005",
+      "predict_token_id": "67352950535276420916285307483058144257359020976923857531684052868175466808332",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-29T04:15:00Z",
+      "notes": "Exact title match for David Lisnard 2027 French presidential election."
+    },
+    {
+      "id": "sweden-pm-kristersson",
+      "verified": true,
+      "poly_slug": "will-ulf-kristersson-be-the-next-prime-minister-of-sweden",
+      "predict_market_id": "9412297",
+      "predict_token_id": "80126403954325748948777160901919856823566194872673020790532366214399713130537",
+      "outcome": "Yes",
+      "resolution_delta_buffer": "0.015",
+      "fee_rate_bps": 200,
+      "audited_at": "2026-11-29T04:15:00Z",
+      "notes": "Exact title match for Ulf Kristersson next PM of Sweden."
     }
   ]
 }

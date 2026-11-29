@@ -65,9 +65,10 @@ def should_send_alert(
 
 
 def pick_scan_category(now_ts: float | None = None) -> str:
-    """Rotate across SCAN_CATEGORIES every 15-minute slot so all 4 verticals are covered hourly."""
+    """Rotate across SCAN_CATEGORIES every 15-minute slot without phase-locking on 2h crons."""
     slot = int((now_ts if now_ts is not None else time.time()) // 900)
-    return SCAN_CATEGORIES[slot % len(SCAN_CATEGORIES)]
+    n = len(SCAN_CATEGORIES)
+    return SCAN_CATEGORIES[(slot + (slot // n)) % n]
 
 
 def main() -> int:
