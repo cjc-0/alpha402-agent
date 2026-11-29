@@ -183,3 +183,124 @@ def evaluate_cross_venue_signal(
     ev["poly_bid"] = float(q4(poly_bid))
     ev["poly_spread"] = float(q4(poly_spread))
     return ev
+
+
+def evaluate_cross_venue_best_side(
+    *,
+    pf_ask: Decimal,
+    pf_bid: Decimal | None,
+    poly_bid: Decimal,
+    poly_ask: Decimal,
+    poly_bid_depth_usd: Decimal,
+    verified_pair: bool = False,
+    resolution_delta_buffer: Decimal = Decimal("0.01"),
+    fee_rate_bps: int = 200,
+    order_usd: Decimal = Decimal("4"),
+    max_poly_spread: Decimal = Decimal("0.02"),
+    min_poly_depth_usd: Decimal = Decimal("500"),
+    maker_tick: Decimal = Decimal("0.005"),
+    min_maker_spread: Decimal = Decimal("0.02"),
+) -> dict[str, Any]:
+    """Evaluate Taker/Maker across both YES and NO sides; return highest-Net-EV action."""
+    taker_yes = evaluate_cross_venue_signal(
+        pf_ask=pf_ask,
+        pf_bid=pf_bid,
+        poly_bid=poly_bid,
+        poly_ask=poly_ask,
+        poly_bid_depth_usd=poly_bid_depth_usd,
+        verified_pair=verified_pair,
+        resolution_delta_buffer=resolution_delta_buffer,
+        fee_rate_bps=fee_rate_bps,
+        is_maker=False,
+        order_usd=order_usd,
+        max_poly_spread=max_poly_spread,
+        min_poly_depth_usd=min_poly_depth_usd,
+    )
+    taker_yes["action_side"] = "YES"
+    taker_yes["execution_mode"] = "TAKER"
+    if not verified_pair or taker_yes.get("reason") in {
+        "invalid_poly_book",
+        "poly_spread_too_wide",
+        "poly_depth_insufficient",
+    }:
+        return taker_yes
+
+    candidates: list[dict[str, Any]] = [taker_yes]
+    pf_spread = (pf_ask - pf_bid) if pf_bid is not None else Decimal("0")
+
+    # Maker YES: bid slightly above pf_bid (0% maker fee) when book spread is wide
+    if pf_bid is not None and pf_spread >= min_maker_spread:
+        maker_yes_px = min(pf_bid + maker_tick, pf_ask - Decimal("0.001"))
+        if Decimal("0.01") <= maker_yes_px < pf_ask:
+            maker_yes = evaluate_cross_venue_signal(
+                pf_ask=pf_ask,
+                pf_bid=maker_yes_px,
+                poly_bid=poly_bid,
+                poly_ask=poly_ask,
+                poly_bid_depth_usd=poly_bid_depth_usd,
+                verified_pair=verified_pair,
+                resolution_delta_buffer=resolution_delta_buffer,
+                fee_rate_bps=fee_rate_bps,
+                is_maker=True,
+                order_usd=order_usd,
+                max_poly_spread=max_poly_spread,
+                min_poly_depth_usd=min_poly_depth_usd,
+            )
+            maker_yes["action_side"] = "YES"
+            maker_yes["execution_mode"] = "MAKER"
+            candidates.append(maker_yes)
+
+    # Taker & Maker NO: binary complement (NO_ask = 1 - YES_bid, NO_bid = 1 - YES_ask)
+    if pf_bid is not None and Decimal("0") < pf_bid < Decimal("1"):
+        pf_no_ask = Decimal("1") - pf_bid
+        pf_no_bid = Decimal("1") - pf_ask
+        poly_no_bid = Decimal("1") - poly_ask
+        poly_no_ask = Decimal("1") - poly_bid
+        if poly_no_bid > Decimal("0") and pf_no_ask < Decimal("1"):
+            taker_no = evaluate_cross_venue_signal(
+                pf_ask=pf_no_ask,
+                pf_bid=pf_no_bid,
+                poly_bid=poly_no_bid,
+                poly_ask=poly_no_ask,
+                poly_bid_depth_usd=poly_bid_depth_usd,
+                verified_pair=verified_pair,
+                resolution_delta_buffer=resolution_delta_buffer,
+                fee_rate_bps=fee_rate_bps,
+                is_maker=False,
+                order_usd=order_usd,
+                max_poly_spread=max_poly_spread,
+                min_poly_depth_usd=min_poly_depth_usd,
+            )
+            taker_no["action_side"] = "NO"
+            taker_no["execution_mode"] = "TAKER"
+            candidates.append(taker_no)
+
+            if pf_spread >= min_maker_spread:
+                maker_no_px = min(pf_no_bid + maker_tick, pf_no_ask - Decimal("0.001"))
+                if Decimal("0.01") <= maker_no_px < pf_no_ask:
+                    maker_no = evaluate_cross_venue_signal(
+                        pf_ask=pf_no_ask,
+                        pf_bid=maker_no_px,
+                        poly_bid=poly_no_bid,
+                        poly_ask=poly_no_ask,
+                        poly_bid_depth_usd=poly_bid_depth_usd,
+                        verified_pair=verified_pair,
+                        resolution_delta_buffer=resolution_delta_buffer,
+                        fee_rate_bps=fee_rate_bps,
+                        is_maker=True,
+                        order_usd=order_usd,
+                        max_poly_spread=max_poly_spread,
+                        min_poly_depth_usd=min_poly_depth_usd,
+                    )
+                    maker_no["action_side"] = "NO"
+                    maker_no["execution_mode"] = "MAKER"
+                    candidates.append(maker_no)
+
+    candidates.sort(
+        key=lambda c: (
+            0 if c.get("qualified") else 1,
+            0 if c.get("execution_mode") == "TAKER" else 1,
+            -float(c.get("net_ev_roi_pct") or -999),
+        )
+    )
+    return candidates[0]

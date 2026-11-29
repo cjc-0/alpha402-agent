@@ -24,7 +24,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from arb_engine import evaluate_cross_venue_signal  # noqa: E402
+from arb_engine import evaluate_cross_venue_best_side, evaluate_cross_venue_signal  # noqa: E402
 from pricing import d, q4  # noqa: E402
 
 PROJECT_ROOT = SCRIPT_DIR.parent.parent
@@ -178,7 +178,7 @@ def scan_verified_cross_venue_pairs(
         if poly is None or pf_ask is None:
             continue
 
-        ev = evaluate_cross_venue_signal(
+        ev = evaluate_cross_venue_best_side(
             pf_ask=pf_ask,
             pf_bid=pf_bid,
             poly_bid=poly["best_bid"],
@@ -187,7 +187,6 @@ def scan_verified_cross_venue_pairs(
             verified_pair=verified,
             resolution_delta_buffer=delta_buf,
             fee_rate_bps=fee_bps,
-            is_maker=False,
             order_usd=order_usd,
         )
         results.append(

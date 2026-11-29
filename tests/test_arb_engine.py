@@ -85,6 +85,34 @@ class TestArbEngine(unittest.TestCase):
         self.assertTrue(valid["qualified"])
         self.assertGreater(valid["net_ev_roi_pct"], 10.0)
 
+    def test_cross_venue_best_side_maker_and_no_side(self) -> None:
+        # Wide PF bid discount (0.532 / 0.68) while Poly is 0.66 / 0.67 -> Maker YES qualifies
+        maker_yes = arb_engine.evaluate_cross_venue_best_side(
+            pf_ask=Decimal("0.68"),
+            pf_bid=Decimal("0.532"),
+            poly_bid=Decimal("0.66"),
+            poly_ask=Decimal("0.67"),
+            poly_bid_depth_usd=Decimal("1200"),
+            verified_pair=True,
+        )
+        self.assertTrue(maker_yes["qualified"])
+        self.assertEqual(maker_yes["action_side"], "YES")
+        self.assertEqual(maker_yes["execution_mode"], "MAKER")
+        self.assertAlmostEqual(maker_yes["exec_price"], 0.537, places=3)
+
+        # PF overpriced on YES (0.70 / 0.72) while Poly is 0.50 / 0.51 -> Taker NO at 0.30 qualifies
+        taker_no = arb_engine.evaluate_cross_venue_best_side(
+            pf_ask=Decimal("0.72"),
+            pf_bid=Decimal("0.70"),
+            poly_bid=Decimal("0.50"),
+            poly_ask=Decimal("0.51"),
+            poly_bid_depth_usd=Decimal("2000"),
+            verified_pair=True,
+        )
+        self.assertTrue(taker_no["qualified"])
+        self.assertEqual(taker_no["action_side"], "NO")
+        self.assertEqual(taker_no["execution_mode"], "TAKER")
+
 
 if __name__ == "__main__":
     unittest.main()
