@@ -94,7 +94,7 @@ class TestX402Server(unittest.TestCase):
             manifest = json.loads(resp.read().decode("utf-8"))
             self.assertEqual(manifest["x402Version"], 2)
             self.assertEqual(manifest["onchainRegistry"]["contract"], "0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba")
-            self.assertEqual(len(manifest["resources"]), 2)
+            self.assertEqual(len(manifest["resources"]), 3)
             self.assertIn("info", manifest["resources"][0]["extensions"]["bazaar"])
             self.assertIn("schema", manifest["resources"][0]["extensions"]["bazaar"])
             self.assertTrue(manifest["resources"][0]["extensions"]["alpha402"]["info"]["discoverable"])
@@ -105,6 +105,7 @@ class TestX402Server(unittest.TestCase):
             self.assertEqual(spec["openapi"], "3.1.0")
             self.assertIn("/api/v1/prediction/endgame-signals", spec["paths"])
             self.assertIn("/api/v1/prediction/ev-audit", spec["paths"])
+            self.assertIn("/api/v1/risk/hwm-check", spec["paths"])
 
     def test_ev_audit_paid_sku_and_onchain_agent_discount(self) -> None:
         # Spin up a server with mocked 50% (5000 bps) verified .ai Agent ID discount
@@ -297,6 +298,58 @@ class TestProductionFacilitatorVerifier(unittest.TestCase):
             urlopen(Request(url, headers={"PAYMENT-SIGNATURE": sig}))
         self.assertEqual(ctx.exception.code, 402)
         self.assertEqual(json.loads(ctx.exception.read().decode("utf-8"))["reason"], "bad_eip712_sig")
+
+    def test_hwm_check_endpoint_and_tiers(self) -> None:
+        from x402_server.server import evaluate_hwm_check
+
+        green = evaluate_hwm_check(equity=50.06, hwm=50.06, order_usd=4.0, pool="steady_campaign")
+        self.assertTrue(green["allowed"])
+        self.assertEqual(green["tier"], "GREEN")
+
+        yellow_sat = evaluate_hwm_check(equity=41.5, hwm=50.0, order_usd=2.0, pool="satellite_high_rr")
+        self.assertFalse(yellow_sat["allowed"])
+        self.assertEqual(yellow_sat["tier"], "YELLOW")
+        self.assertEqual(yellow_sat["reason"], "yellow_satellite_frozen")
+
+        orange = evaluate_hwm_check(equity=35.0, hwm=50.0, order_usd=1.0, pool="steady_campaign")
+        self.assertFalse(orange["allowed"])
+        self.assertEqual(orange["tier"], "ORANGE")
+
+        red = evaluate_hwm_check(equity=24.5, hwm=50.0, order_usd=1.0, pool="steady_campaign")
+        self.assertFalse(red["allowed"])
+        self.assertEqual(red["tier"], "RED")
+
+        # Live x402 v2 HTTP 402 -> 200 flow on /api/v1/risk/hwm-check
+        srv = x402_server.create_server(
+            host="127.0.0.1",
+            port=0,
+            pay_to="0x1111111111111111111111111111111111111111",
+            price_usd="0.02",
+        )
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            url = f"http://127.0.0.1:{port}/api/v1/risk/hwm-check?equity=50.06&orderUsd=4&pool=steady_campaign"
+            with self.assertRaises(HTTPError) as ctx:
+                urlopen(Request(url))
+            self.assertEqual(ctx.exception.code, 402)
+
+            sig_payload = {
+                "x402Version": 2,
+                "payload": {"signature": "0xdeadbeef", "nonce": "hwm-1"},
+                "accepted": {"payTo": "0x1111111111111111111111111111111111111111", "amount": "10000000000000000"},
+            }
+            sig = x402_server.b64_encode_json(sig_payload)
+            with urlopen(Request(url, headers={"PAYMENT-SIGNATURE": sig})) as resp:
+                self.assertEqual(resp.status, 200)
+                body = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(body["success"])
+                self.assertTrue(body["hwmCheck"]["allowed"])
+                self.assertEqual(body["hwmCheck"]["tier"], "GREEN")
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
 
 if __name__ == "__main__":

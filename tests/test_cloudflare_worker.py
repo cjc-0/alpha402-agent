@@ -70,7 +70,17 @@ const rPaidSig = await handleRequest(
 const paidSigBody = await rPaidSig.json();
 if (rPaidSig.status !== 200 || !Array.isArray(paidSigBody.monotonicitySignals) || !Array.isArray(paidSigBody.rebalanceSignals) || !Array.isArray(paidSigBody.crossVenueSignals)) throw new Error("paid_sig_failed");
 
-console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct }}));
+const rHwm = await handleRequest(
+  new Request("https://alpha402.workers.dev/api/v1/risk/hwm-check?equity=41.5&hwm=50&orderUsd=2&pool=satellite_high_rr", {{
+    headers: {{ "PAYMENT-SIGNATURE": sig }},
+  }}),
+  env,
+  deps
+);
+const hwmBody = await rHwm.json();
+if (rHwm.status !== 200 || hwmBody.hwmCheck.tier !== "YELLOW" || hwmBody.hwmCheck.allowed !== false) throw new Error("hwm_check_failed");
+
+console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct, hwmReason: hwmBody.hwmCheck.reason }}));
 """
         proc = subprocess.run(
             ["node", "--input-type=module", "-e", script],

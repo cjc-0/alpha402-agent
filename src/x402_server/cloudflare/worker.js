@@ -194,6 +194,69 @@ export function evaluateEvAudit({
   };
 }
 
+const POOL_BASE_CAPS_USD = {
+  safety_gas: 0.0,
+  steady_campaign: 5.0,
+  satellite_high_rr: 5.0,
+  commercial_tools: 2.0,
+};
+
+export function evaluateHwmCheck({ equity, hwm = null, orderUsd = 3, pool = "steady_campaign" }) {
+  if (!(equity > 0) || !(orderUsd >= 0)) {
+    return { allowed: false, tier: "INVALID", reason: "invalid_equity_or_order_usd" };
+  }
+  const poolKey = String(pool || "").trim();
+  if (!(poolKey in POOL_BASE_CAPS_USD)) {
+    return { allowed: false, tier: "INVALID", reason: "unknown_pool" };
+  }
+  const effectiveHwm = Math.max(50.0, hwm !== null && hwm !== undefined ? Number(hwm) : 50.0, equity);
+  const drawdownPct = Math.max(0.0, ((effectiveHwm - equity) / effectiveHwm) * 100.0);
+  const scale = Math.max(1.0, equity / 50.0);
+  let poolCap = Number((POOL_BASE_CAPS_USD[poolKey] * scale).toFixed(4));
+
+  let tier = "GREEN";
+  let allowed = true;
+  let reason = "ok";
+
+  if (equity <= 25.0 || drawdownPct >= 50.0) {
+    tier = "RED";
+    allowed = false;
+    reason = "red_circuit_breaker_halt";
+  } else if (equity <= 35.0 || drawdownPct >= 30.0) {
+    tier = "ORANGE";
+    allowed = false;
+    reason = "orange_circuit_breaker_paused";
+  } else if (equity <= 42.0 || drawdownPct >= 16.0) {
+    tier = "YELLOW";
+    if (poolKey === "satellite_high_rr") {
+      poolCap = 0.0;
+      allowed = false;
+      reason = "yellow_satellite_frozen";
+    } else if (orderUsd > poolCap) {
+      allowed = false;
+      reason = "exceeds_pool_cap";
+    } else {
+      allowed = true;
+      reason = "ok_yellow_caution";
+    }
+  } else if (orderUsd > poolCap) {
+    allowed = false;
+    reason = "exceeds_pool_cap";
+  }
+
+  return {
+    allowed,
+    tier,
+    pool: poolKey,
+    equity_usd: Number(equity.toFixed(4)),
+    effective_hwm_usd: Number(effectiveHwm.toFixed(4)),
+    drawdown_pct: Number(drawdownPct.toFixed(4)),
+    order_usd: Number(orderUsd.toFixed(4)),
+    pool_cap_usd: poolCap,
+    reason,
+  };
+}
+
 async function queryOnchainDiscountBps(wallet, env, fetchImpl = fetch) {
   const clean = String(wallet || "").trim();
   const v2Contract = String(env.ALPHA402_PASS_V2_CONTRACT || "").trim();
@@ -578,6 +641,12 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
           priceUsd: auditPriceUsd,
           description: "Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit ($0.01/call)",
         }),
+        buildPaymentRequirements({
+          resourceUrl: `${baseUrl}/api/v1/risk/hwm-check`,
+          payTo,
+          priceUsd: auditPriceUsd,
+          description: "50U 3-tier HWM circuit-breaker & pool cap check ($0.01/call)",
+        }),
       ],
     });
   }
@@ -631,13 +700,29 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
             ],
           },
         },
+        "/api/v1/risk/hwm-check": {
+          get: {
+            summary: "50U 3-tier HWM circuit-breaker & pool cap check ($0.01 via x402 v2)",
+            parameters: [
+              { name: "equity", in: "query", required: false, description: "Current account equity USD", schema: { type: "number", default: 50.0 } },
+              { name: "hwm", in: "query", required: false, description: "Historical High-Water Mark USD", schema: { type: "number", default: 50.0 } },
+              { name: "orderUsd", in: "query", required: false, description: "Proposed order size USD", schema: { type: "number", default: 3.0 } },
+              { name: "pool", in: "query", required: false, description: "Capital pool name", schema: { type: "string", default: "steady_campaign" } },
+            ],
+          },
+        },
       },
     });
   }
 
-  if (url.pathname === "/api/v1/prediction/endgame-signals" || url.pathname === "/api/v1/prediction/ev-audit") {
+  if (
+    url.pathname === "/api/v1/prediction/endgame-signals" ||
+    url.pathname === "/api/v1/prediction/ev-audit" ||
+    url.pathname === "/api/v1/risk/hwm-check"
+  ) {
     const isAudit = url.pathname === "/api/v1/prediction/ev-audit";
-    const baseSkuPrice = isAudit ? auditPriceUsd : priceUsd;
+    const isHwm = url.pathname === "/api/v1/risk/hwm-check";
+    const baseSkuPrice = isAudit || isHwm ? auditPriceUsd : priceUsd;
     const agentWallet = (request.headers.get("X-AGENT-WALLET") || url.searchParams.get("wallet") || "").trim();
     const discountBps = agentWallet ? await discountFn(agentWallet) : 0;
     const reqObj = buildPaymentRequirements({
@@ -646,7 +731,9 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
       priceUsd: baseSkuPrice,
       description: isAudit
         ? "Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit"
-        : "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed",
+        : isHwm
+          ? "50U 3-tier HWM circuit-breaker & pool cap check"
+          : "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed",
       agentDiscountBps: discountBps,
     });
 
@@ -664,6 +751,20 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
       return jsonResp(402, { error: "Invalid Payment Signature", reason: verification.reason || "verification_failed" });
     }
     const settlementHdr = b64EncodeJson(verification.settlement);
+
+    if (isHwm) {
+      const equity = Number(url.searchParams.get("equity") ?? "50");
+      const hwmParam = url.searchParams.get("hwm");
+      const hwm = hwmParam !== null ? Number(hwmParam) : null;
+      const orderUsd = Number(url.searchParams.get("orderUsd") ?? "3");
+      const pool = url.searchParams.get("pool") ?? "steady_campaign";
+      const hwmCheck = evaluateHwmCheck({ equity, hwm, orderUsd, pool });
+      return jsonResp(
+        200,
+        { success: true, generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"), agentDiscountBps: discountBps, hwmCheck },
+        { "PAYMENT-RESPONSE": settlementHdr }
+      );
+    }
 
     if (isAudit) {
       const price = Number(url.searchParams.get("price") ?? "0.5");

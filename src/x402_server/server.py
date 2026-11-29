@@ -43,6 +43,74 @@ DEFAULT_PASS_CONTRACT = os.environ.get(
 )
 DEFAULT_BSC_RPC = os.environ.get("ALPHA402_BSC_RPC", "https://bsc-dataseed.binance.org/")
 
+POOL_BASE_CAPS_USD: dict[str, float] = {
+    "safety_gas": 0.0,
+    "steady_campaign": 5.0,
+    "satellite_high_rr": 5.0,
+    "commercial_tools": 2.0,
+}
+
+
+def evaluate_hwm_check(
+    *,
+    equity: float,
+    hwm: float | None = None,
+    order_usd: float = 3.0,
+    pool: str = "steady_campaign",
+) -> dict[str, Any]:
+    """Evaluate 50U 3-tier HWM circuit breaker & pool-level position cap."""
+    if equity <= 0 or order_usd < 0:
+        return {"allowed": False, "tier": "INVALID", "reason": "invalid_equity_or_order_usd"}
+    pool_key = (pool or "").strip()
+    if pool_key not in POOL_BASE_CAPS_USD:
+        return {"allowed": False, "tier": "INVALID", "reason": "unknown_pool"}
+
+    effective_hwm = max(50.0, float(hwm) if hwm is not None else 50.0, equity)
+    drawdown_pct = max(0.0, ((effective_hwm - equity) / effective_hwm) * 100.0)
+    scale = max(1.0, equity / 50.0)
+    pool_cap = round(POOL_BASE_CAPS_USD[pool_key] * scale, 4)
+
+    if equity <= 25.0 or drawdown_pct >= 50.0:
+        tier = "RED"
+        allowed = False
+        reason = "red_circuit_breaker_halt"
+    elif equity <= 35.0 or drawdown_pct >= 30.0:
+        tier = "ORANGE"
+        allowed = False
+        reason = "orange_circuit_breaker_paused"
+    elif equity <= 42.0 or drawdown_pct >= 16.0:
+        tier = "YELLOW"
+        if pool_key == "satellite_high_rr":
+            pool_cap = 0.0
+            allowed = False
+            reason = "yellow_satellite_frozen"
+        elif order_usd > pool_cap:
+            allowed = False
+            reason = "exceeds_pool_cap"
+        else:
+            allowed = True
+            reason = "ok_yellow_caution"
+    else:
+        tier = "GREEN"
+        if order_usd > pool_cap:
+            allowed = False
+            reason = "exceeds_pool_cap"
+        else:
+            allowed = True
+            reason = "ok"
+
+    return {
+        "allowed": allowed,
+        "tier": tier,
+        "pool": pool_key,
+        "equity_usd": round(equity, 4),
+        "effective_hwm_usd": round(effective_hwm, 4),
+        "drawdown_pct": round(drawdown_pct, 4),
+        "order_usd": round(order_usd, 4),
+        "pool_cap_usd": pool_cap,
+        "reason": reason,
+    }
+
 
 def query_onchain_agent_discount_bps(
     wallet: str,
@@ -660,6 +728,12 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                                 price_usd=audit_price_usd,
                                 description="Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit ($0.01/call)",
                             ),
+                            build_payment_requirements(
+                                resource_url=f"{base_url}/api/v1/risk/hwm-check",
+                                pay_to=pay_to,
+                                price_usd=audit_price_usd,
+                                description="50U 3-tier HWM circuit-breaker & pool cap check ($0.01/call)",
+                            ),
                         ],
                     },
                 )
@@ -725,14 +799,34 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                                     },
                                 }
                             },
+                            "/api/v1/risk/hwm-check": {
+                                "get": {
+                                    "summary": "50U 3-tier HWM circuit-breaker & pool cap check ($0.01 via x402 v2)",
+                                    "parameters": [
+                                        {"name": "equity", "in": "query", "required": True, "schema": {"type": "number"}},
+                                        {"name": "hwm", "in": "query", "required": False, "schema": {"type": "number"}},
+                                        {"name": "orderUsd", "in": "query", "required": False, "schema": {"type": "number"}},
+                                        {"name": "pool", "in": "query", "required": False, "schema": {"type": "string"}},
+                                    ],
+                                    "responses": {
+                                        "200": {"description": "HWM risk gate JSON + PAYMENT-RESPONSE header"},
+                                        "402": {"description": "Payment Required + PAYMENT-REQUIRED header"},
+                                    },
+                                }
+                            },
                         },
                     },
                 )
                 return
 
-            if parsed.path in ("/api/v1/prediction/endgame-signals", "/api/v1/prediction/ev-audit"):
+            if parsed.path in (
+                "/api/v1/prediction/endgame-signals",
+                "/api/v1/prediction/ev-audit",
+                "/api/v1/risk/hwm-check",
+            ):
                 is_audit = parsed.path == "/api/v1/prediction/ev-audit"
-                base_sku_price = audit_price_usd if is_audit else price_usd
+                is_hwm = parsed.path == "/api/v1/risk/hwm-check"
+                base_sku_price = audit_price_usd if (is_audit or is_hwm) else price_usd
                 sig = self.headers.get("PAYMENT-SIGNATURE")
                 proto = self.headers.get("X-Forwarded-Proto", "http")
                 resource_url = f"{proto}://{self.headers.get('Host', 'localhost')}{parsed.path}"
@@ -746,7 +840,11 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                         description=(
                             "Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit"
                             if is_audit
-                            else "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed"
+                            else (
+                                "50U 3-tier HWM circuit-breaker & pool cap check"
+                                if is_hwm
+                                else "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed"
+                            )
                         ),
                         agent_discount_bps=discount_bps,
                     )
@@ -775,6 +873,34 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                     return
 
                 settlement_hdr = b64_encode_json(verification["settlement"])
+                if is_hwm:
+                    try:
+                        eq_val = float((qs.get("equity") or ["50.0"])[0])
+                        hwm_raw = (qs.get("hwm") or [None])[0]
+                        hwm_val = float(hwm_raw) if hwm_raw is not None else None
+                        order_f = float((qs.get("orderUsd") or ["3.0"])[0])
+                        pool_val = (qs.get("pool") or ["steady_campaign"])[0]
+                    except Exception:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid numeric query parameters"})
+                        return
+                    hwm_res = evaluate_hwm_check(
+                        equity=eq_val,
+                        hwm=hwm_val,
+                        order_usd=order_f,
+                        pool=pool_val,
+                    )
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "success": True,
+                            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            "agentDiscountBps": discount_bps,
+                            "hwmCheck": hwm_res,
+                        },
+                        extra_headers={"PAYMENT-RESPONSE": settlement_hdr},
+                    )
+                    return
+
                 if is_audit:
                     try:
                         p_val = Decimal((qs.get("price") or ["0.5"])[0])
