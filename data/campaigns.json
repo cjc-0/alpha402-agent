@@ -41,24 +41,15 @@
       "pool": "satellite_high_rr",
       "symbol": "STX (Stoxes.fun)",
       "token_address": "0x95c7bd108fd67ae14705577ead2361c3abfb9999",
-      "cost_usd": 3.0,
-      "qty": 1759.8173364490976,
+      "cost_usd": 1.5,
+      "qty": 879.8173364490976,
       "entry_price_usd": 0.00170472,
       "order_id": "26112800002115619617",
-      "closed": false
+      "closed": false,
+      "note": "50% (880 STX) filled at TP1 $0.00215 (+$0.3632 net profit); 50% runner remaining"
     }
   ],
-  "open_limit_orders": [
-    {
-      "strategy_id": "14099473",
-      "symbol": "STX",
-      "side": "SELL",
-      "qty": 880,
-      "trigger_price_usd": 0.00215,
-      "to_token": "USDT",
-      "note": "TP1 +26% on 50% of STX position"
-    }
-  ],
+  "open_limit_orders": [],
   "campaigns": [
     {
       "id": "campaign_a_prediction_202611",
