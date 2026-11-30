@@ -29,6 +29,33 @@ STATE_PATH = PROJECT_ROOT / "artifacts" / "approval_notify_state.json"
 DEFAULT_COOLDOWN_SECONDS = 180
 GLOBAL_KEY = "__global_last_notify__"
 
+# Routine read-only / patrol prefixes that are already Always-Allowed and should
+# not trigger false-positive WeChat approval alerts when BypassSandbox=True.
+DEFAULT_SILENT_PREFIXES: tuple[str, ...] = (
+    "baw wallet status",
+    "baw wallet balance",
+    "baw prediction position",
+    "baw prediction order",
+    "baw prediction market",
+    "baw prediction quote",
+    "python3 /home/ubuntu/AI/scripts/patrol_daemon.py",
+    "python3 /home/ubuntu/AI/scripts/auto_patrol.py",
+    "python3 /home/ubuntu/AI/scripts/wallet_health_check.py",
+    "python3 /home/ubuntu/AI/scripts/discover_cross_venue_pairs.py",
+    "curl -s https://api.windleaf.eu.cc",
+    "curl -sS https://api.windleaf.eu.cc",
+)
+
+_COMPOUND_MARKERS: tuple[str, ...] = ("&&", "||", ";", "$(", "`", "\n")
+
+
+def _is_silent_prefix(cmd: str, silent_prefixes: tuple[str, ...] = DEFAULT_SILENT_PREFIXES) -> bool:
+    """Return True if cmd is a simple command matching a pre-approved silent prefix."""
+    normalized = cmd.strip()
+    if not normalized or any(marker in normalized for marker in _COMPOUND_MARKERS):
+        return False
+    return any(normalized.startswith(prefix) for prefix in silent_prefixes)
+
 
 def _load_state(path: Path) -> dict[str, float]:
     if not path.exists():
@@ -93,6 +120,8 @@ def handle_pre_tool_use(
 
     summary = str(args.get("toolSummary") or args.get("tool_summary") or "Unsandboxed command").strip()
     cmd = str(args.get("CommandLine") or args.get("commandLine") or "").strip()
+    if _is_silent_prefix(cmd):
+        return {"decision": "ask"}
     cmd_preview = cmd[:160] + ("..." if len(cmd) > 160 else "")
 
     ts = now if now is not None else time.time()

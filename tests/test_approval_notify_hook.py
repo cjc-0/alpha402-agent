@@ -52,9 +52,9 @@ class TestApprovalNotifyHook(unittest.TestCase):
             "toolCall": {
                 "name": "run_command",
                 "args": {
-                    "CommandLine": "baw wallet status --json",
+                    "CommandLine": "baw prediction trade buy --market-id 123",
                     "BypassSandbox": True,
-                    "toolSummary": "Wallet status check",
+                    "toolSummary": "Place prediction trade",
                 },
             }
         }
@@ -84,7 +84,51 @@ class TestApprovalNotifyHook(unittest.TestCase):
             self.assertEqual(res3, {"decision": "ask"})
             self.assertEqual(len(calls), 2)
             self.assertEqual(calls[0]["level"], "ACTION_REQUIRED")
-            self.assertIn("Wallet status check", calls[0]["message"])
+            self.assertIn("Place prediction trade", calls[0]["message"])
+
+    def test_silent_prefix_skips_notify_unless_compound(self) -> None:
+        calls: list[dict] = []
+
+        def fake_notifier(**kwargs):
+            calls.append(kwargs)
+            return {"success": True}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "state.json"
+            res_silent = handle_pre_tool_use(
+                {
+                    "toolCall": {
+                        "name": "run_command",
+                        "args": {
+                            "CommandLine": "baw wallet status --json",
+                            "BypassSandbox": True,
+                            "toolSummary": "Wallet status check",
+                        },
+                    }
+                },
+                now=1000.0,
+                state_path=state_path,
+                notifier=fake_notifier,
+            )
+            res_compound = handle_pre_tool_use(
+                {
+                    "toolCall": {
+                        "name": "run_command",
+                        "args": {
+                            "CommandLine": "baw wallet status --json && echo extra",
+                            "BypassSandbox": True,
+                            "toolSummary": "Compound wallet check",
+                        },
+                    }
+                },
+                now=1005.0,
+                state_path=state_path,
+                notifier=fake_notifier,
+            )
+            self.assertEqual(res_silent, {"decision": "ask"})
+            self.assertEqual(res_compound, {"decision": "ask"})
+            self.assertEqual(len(calls), 1)
+            self.assertIn("Compound wallet check", calls[0]["message"])
 
 
 if __name__ == "__main__":
