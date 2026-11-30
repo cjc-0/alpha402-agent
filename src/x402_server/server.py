@@ -739,6 +739,40 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch \\
                 )
                 return
 
+            if parsed.path == "/.well-known/agent-registration.json":
+                proto = self.headers.get("X-Forwarded-Proto", "http")
+                base_url = f"{proto}://{self.headers.get('Host', 'localhost')}"
+                agent_id = os.environ.get("ALPHA402_AGENT_ID", "windleaf.ai")
+                contract_addr = os.environ.get("ALPHA402_PASS_V2_CONTRACT") or DEFAULT_PASS_CONTRACT
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+                        "name": "AgentGuard Alpha402",
+                        "description": (
+                            "Autonomous Binance Agentic Wallet prediction market Net EV signal & pre-trade audit "
+                            "agent gated by BNB Chain .ai Agent IDs and x402 v2."
+                        ),
+                        "active": True,
+                        "x402Support": True,
+                        "agentId": agent_id,
+                        "services": [
+                            {"name": "x402", "endpoint": f"{base_url}/.well-known/x402.json", "version": "2.0"},
+                            {"name": "OpenAPI", "endpoint": f"{base_url}/openapi.json", "version": "3.1.0"},
+                            {"name": "health", "endpoint": f"{base_url}/health", "version": "2.0.0"},
+                        ],
+                        "registrations": [
+                            {
+                                "agentRegistry": f"eip155:56:{contract_addr}",
+                                "agentId": agent_id,
+                                "officialAgentIdNft": f"eip155:56:{BINANCE_AGENT_ID_ERC721}",
+                            }
+                        ],
+                        "supportedTrust": ["reputation", "crypto-economic"],
+                    },
+                )
+                return
+
             if parsed.path == "/openapi.json":
                 proto = self.headers.get("X-Forwarded-Proto", "http")
                 base_url = f"{proto}://{self.headers.get('Host', 'localhost')}"

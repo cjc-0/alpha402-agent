@@ -107,6 +107,19 @@ class TestX402Server(unittest.TestCase):
             self.assertIn("/api/v1/prediction/ev-audit", spec["paths"])
             self.assertIn("/api/v1/risk/hwm-check", spec["paths"])
 
+        with urlopen(f"http://127.0.0.1:{self.port}/.well-known/agent-registration.json") as resp:
+            self.assertEqual(resp.status, 200)
+            reg = json.loads(resp.read().decode("utf-8"))
+            self.assertEqual(reg["type"], "https://eips.ethereum.org/EIPS/eip-8004#registration-v1")
+            self.assertTrue(reg["x402Support"])
+            self.assertTrue(reg["active"])
+            self.assertEqual(reg["agentId"], "windleaf.ai")
+            self.assertEqual(len(reg["services"]), 3)
+            self.assertEqual(
+                reg["registrations"][0]["agentRegistry"],
+                "eip155:56:0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba",
+            )
+
     def test_ev_audit_paid_sku_and_onchain_agent_discount(self) -> None:
         # Spin up a server with mocked 50% (5000 bps) verified .ai Agent ID discount
         srv = x402_server.create_server(

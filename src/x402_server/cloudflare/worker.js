@@ -651,6 +651,31 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
     });
   }
 
+  if (url.pathname === "/.well-known/agent-registration.json") {
+    return jsonResp(200, {
+      type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+      name: "AgentGuard Alpha402",
+      description:
+        "Autonomous Binance Agentic Wallet prediction market Net EV signal & pre-trade audit agent gated by BNB Chain .ai Agent IDs and x402 v2.",
+      active: true,
+      x402Support: true,
+      agentId,
+      services: [
+        { name: "x402", endpoint: `${baseUrl}/.well-known/x402.json`, version: "2.0" },
+        { name: "OpenAPI", endpoint: `${baseUrl}/openapi.json`, version: "3.1.0" },
+        { name: "health", endpoint: `${baseUrl}/health`, version: "2.0.0" },
+      ],
+      registrations: [
+        {
+          agentRegistry: `eip155:56:${contractAddr}`,
+          agentId,
+          officialAgentIdNft: `eip155:56:${BINANCE_AGENT_ID_ERC721}`,
+        },
+      ],
+      supportedTrust: ["reputation", "crypto-economic"],
+    });
+  }
+
   if (url.pathname === "/openapi.json") {
     return jsonResp(200, {
       openapi: "3.1.0",

@@ -80,6 +80,10 @@ const rHwm = await handleRequest(
 const hwmBody = await rHwm.json();
 if (rHwm.status !== 200 || hwmBody.hwmCheck.tier !== "YELLOW" || hwmBody.hwmCheck.allowed !== false) throw new Error("hwm_check_failed");
 
+const rReg = await handleRequest(new Request("https://alpha402.workers.dev/.well-known/agent-registration.json"), env, deps);
+const regBody = await rReg.json();
+if (rReg.status !== 200 || regBody.type !== "https://eips.ethereum.org/EIPS/eip-8004#registration-v1" || !regBody.x402Support || regBody.registrations?.[0]?.agentId !== "windleaf.ai") throw new Error("erc8004_reg_failed");
+
 console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct, hwmReason: hwmBody.hwmCheck.reason }}));
 """
         proc = subprocess.run(
