@@ -13,7 +13,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR.parent) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR.parent))
 
-from delphi_miner.client import DelphiClient, EvidenceStateStore  # noqa: E402
+from delphi_miner.client import DelphiClient, EvidenceStateStore, load_delphi_api_key  # noqa: E402
 from delphi_miner.grounder import fetch_and_ground_url  # noqa: E402
 from delphi_miner.kl_gate import evaluate_evidence_candidate  # noqa: E402
 
@@ -46,7 +46,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.cmd == "status":
-        configured = bool(os.environ.get("DELPHI_API_ACCESS_KEY", "").strip())
+        configured = bool(load_delphi_api_key())
         store = EvidenceStateStore()
         print(
             json.dumps(

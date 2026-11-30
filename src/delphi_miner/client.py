@@ -11,8 +11,29 @@ from typing import Any, Callable
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-DEFAULT_BASE_URL = "https://api.delphi.fyi/v1"
-DEFAULT_STATE_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "delphi_miner_state.json"
+DEFAULT_BASE_URL = "https://api.delphi.fyi"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_STATE_PATH = PROJECT_ROOT / "data" / "delphi_miner_state.json"
+DEFAULT_ENV_PATH = PROJECT_ROOT / ".env"
+
+
+def load_delphi_api_key(env_path: Path = DEFAULT_ENV_PATH) -> str:
+    """Return DELPHI_API_ACCESS_KEY from environment or local .env file."""
+    env_val = os.environ.get("DELPHI_API_ACCESS_KEY", "").strip()
+    if env_val:
+        return env_val
+    if env_path.exists():
+        try:
+            for line in env_path.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if not stripped or stripped.startswith("#") or "=" not in stripped:
+                    continue
+                k, v = stripped.split("=", 1)
+                if k.strip() == "DELPHI_API_ACCESS_KEY":
+                    return v.strip().strip('"').strip("'")
+        except OSError:
+            pass
+    return ""
 
 
 def _utc_now() -> str:
@@ -104,7 +125,7 @@ class DelphiClient:
         base_url: str = DEFAULT_BASE_URL,
         http_fn: Callable[[str, str, dict[str, str], dict[str, Any] | None], dict[str, Any]] = default_http_json,
     ) -> None:
-        self.api_key = (api_key if api_key is not None else os.environ.get("DELPHI_API_ACCESS_KEY", "")).strip()
+        self.api_key = (api_key if api_key is not None else load_delphi_api_key()).strip()
         self.base_url = base_url.rstrip("/")
         self.http_fn = http_fn
 
