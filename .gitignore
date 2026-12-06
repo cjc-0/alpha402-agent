@@ -1,0 +1,28 @@
+# Secrets & local configs (NEVER commit)
+.env
+.env.*
+*.key
+*.pem
+configs/*.local.json
+!configs/*.example.json
+
+# Runtime & build artifacts
+artifacts/
+*.log
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

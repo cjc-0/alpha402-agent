@@ -1,0 +1,14 @@
+name = "alpha402-x402-api"
+main = "src/x402_server/cloudflare/worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALPHA402_AGENT_ID = "windleaf.ai"
+ALPHA402_PASS_CONTRACT = "0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba"
+ALPHA402_PASS_V2_CONTRACT = "0xB851e679A6Ee3CD64C59c5680dB4c987be5875Ba"
+X402_PAY_TO = "0xa6BC9805C9D6Cec7C08554eDD479c4AB2Ad9bFF3"
+X402_PRICE_USD = "0.02"
+X402_AUDIT_PRICE_USD = "0.01"
+X402_FACILITATOR_URL = "https://facilitator.payai.network"
+GITHUB_RAW_BASE = "https://raw.githubusercontent.com/cjc-0/alpha402-agent/master"
+ALPHA402_BSC_RPC = "https://bsc-dataseed.binance.org/"
