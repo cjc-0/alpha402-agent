@@ -84,7 +84,50 @@ const rReg = await handleRequest(new Request("https://alpha402.workers.dev/.well
 const regBody = await rReg.json();
 if (rReg.status !== 200 || regBody.type !== "https://eips.ethereum.org/EIPS/eip-8004#registration-v1" || !regBody.x402Support || regBody.registrations?.[0]?.agentId !== "windleaf.ai") throw new Error("erc8004_reg_failed");
 
-console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct, hwmReason: hwmBody.hwmCheck.reason }}));
+const rWk = await handleRequest(new Request("https://alpha402.workers.dev/.well-known/x402"), env, deps);
+const wkBody = await rWk.json();
+if (rWk.status !== 200 || wkBody.version !== 1 || !Array.isArray(wkBody.resources) || wkBody.resources.length < 5) throw new Error("well_known_x402_failed");
+
+const rOapi = await handleRequest(new Request("https://alpha402.workers.dev/openapi.json"), env, deps);
+const oapiBody = await rOapi.json();
+if (rOapi.status !== 200 || !oapiBody.paths?.["/api/v1/token/safety-check"]?.get?.["x-payment-info"] || !oapiBody.paths?.["/api/v1/prediction/live-spreads"]?.get?.responses?.["402"]) throw new Error("openapi_x_payment_info_failed");
+
+const mockFetch = async (u) => {{
+  const s = String(u);
+  if (s.includes("gopluslabs.io")) {{
+    return new Response(JSON.stringify({{ result: {{ "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {{ token_name: "USD Coin", token_symbol: "USDC", buy_tax: "0", sell_tax: "0", is_honeypot: "0", is_open_source: "1", holder_count: "100000" }} }} }}), {{ status: 200 }});
+  }}
+  if (s.includes("dexscreener.com")) {{
+    return new Response(JSON.stringify({{ pairs: [{{ dexId: "uniswap", pairAddress: "0xpair", priceUsd: "1.0", liquidity: {{ usd: 5000000 }}, volume: {{ h24: 1200000 }} }}] }}), {{ status: 200 }});
+  }}
+  if (s.includes("gamma-api.polymarket.com")) {{
+    return new Response(JSON.stringify([{{ title: "NBA", tags: [{{ slug: "nba" }}], markets: [{{ active: true, closed: false, question: "Spurs win?", slug: "spurs-win", volume24hr: 90000, liquidityNum: 40000, outcomes: "[\\"Yes\\",\\"No\\"]", outcomePrices: "[\\"0.85\\",\\"0.16\\"]" }}] }}]), {{ status: 200 }});
+  }}
+  return new Response("{{}}", {{ status: 404 }});
+}};
+
+const rSafe402 = await handleRequest(new Request("https://alpha402.workers.dev/api/v1/token/safety-check?chain=base&address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"), env, {{ ...deps, fetchImpl: mockFetch }});
+if (rSafe402.status !== 402) throw new Error("safety_expected_402");
+const safeReqHdr = JSON.parse(atob(rSafe402.headers.get("PAYMENT-REQUIRED")));
+if (!safeReqHdr.accepts.some((a) => a.network === "eip155:8453" && a.amount === "10000")) throw new Error("safety_base_usdc_missing");
+
+const rSafePaid = await handleRequest(
+  new Request("https://alpha402.workers.dev/api/v1/token/safety-check?chain=base&address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", {{ headers: {{ "PAYMENT-SIGNATURE": sig }} }}),
+  env,
+  {{ ...deps, fetchImpl: mockFetch }}
+);
+const safeBody = await rSafePaid.json();
+if (rSafePaid.status !== 200 || safeBody.verdict !== "SAFE" || safeBody.tokenSymbol !== "USDC") throw new Error("safety_paid_failed");
+
+const rSpreadPaid = await handleRequest(
+  new Request("https://alpha402.workers.dev/api/v1/prediction/live-spreads?category=nba&limit=5", {{ headers: {{ "PAYMENT-SIGNATURE": sig }} }}),
+  env,
+  {{ ...deps, fetchImpl: mockFetch }}
+);
+const spreadBody = await rSpreadPaid.json();
+if (rSpreadPaid.status !== 200 || spreadBody.count !== 1 || spreadBody.highConfidenceCount !== 1) throw new Error("spread_paid_failed");
+
+console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct, hwmReason: hwmBody.hwmCheck.reason, safetyVerdict: safeBody.verdict, spreadCount: spreadBody.count }}));
 """
         proc = subprocess.run(
             ["node", "--input-type=module", "-e", script],

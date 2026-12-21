@@ -71,6 +71,18 @@ export function buildPaymentRequirements({
   priceUsd = "0.02",
   description = "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed",
   agentDiscountBps = 0,
+  queryParams = { category: "finance" },
+  queryParamSchema = {
+    category: { type: "string" },
+    p: { type: "string" },
+    q: { type: "string" },
+  },
+  outputExample = {
+    service: "agentguard-alpha402",
+    agentId: "windleaf.ai",
+    qualified: true,
+  },
+  tags = ["bnb-chain", "base", "agent-id", "prediction-markets", "net-ev", "x402"],
 }) {
   const effectivePrice = applyDiscountUsd(priceUsd, agentDiscountBps);
   return {
@@ -86,17 +98,11 @@ export function buildPaymentRequirements({
           input: {
             type: "http",
             method: "GET",
-            queryParams: {
-              category: "finance",
-            },
+            queryParams,
           },
           output: {
             type: "json",
-            example: {
-              service: "agentguard-alpha402",
-              agentId: "windleaf.ai",
-              qualified: true,
-            },
+            example: outputExample,
           },
         },
         schema: {
@@ -110,11 +116,7 @@ export function buildPaymentRequirements({
                 method: { type: "string", enum: ["GET"] },
                 queryParams: {
                   type: "object",
-                  properties: {
-                    category: { type: "string" },
-                    p: { type: "string" },
-                    q: { type: "string" },
-                  },
+                  properties: queryParamSchema,
                 },
               },
               required: ["type", "method"],
@@ -135,7 +137,7 @@ export function buildPaymentRequirements({
         info: {
           discoverable: true,
           category: "trading-intelligence",
-          tags: ["bnb-chain", "agent-id", "prediction-markets", "net-ev", "x402"],
+          tags,
           agentIdDiscountBps: agentDiscountBps,
           agentIdContract: BINANCE_AGENT_ID_ERC721,
         },
@@ -423,18 +425,195 @@ async function fetchJsonSnapshot(url, fetchImpl = fetch) {
   }
 }
 
+const CHAIN_ID_MAP = {
+  base: "8453",
+  "8453": "8453",
+  "eip155:8453": "8453",
+  bsc: "56",
+  bnb: "56",
+  "56": "56",
+  "eip155:56": "56",
+  eth: "1",
+  ethereum: "1",
+  "1": "1",
+  "eip155:1": "1",
+  arb: "42161",
+  arbitrum: "42161",
+  "42161": "42161",
+  polygon: "137",
+  matic: "137",
+  "137": "137",
+};
+
+export async function fetchLiveTokenSafety({ chain = "base", address = "" }, fetchImpl = fetch) {
+  const cleanAddr = String(address || "").trim();
+  const chainKey = String(chain || "base").trim().toLowerCase();
+  const chainId = CHAIN_ID_MAP[chainKey];
+  if (!chainId) {
+    return { ok: false, error: `unsupported_chain:${chainKey}`, supportedChains: ["base", "bsc", "eth", "arb", "polygon"] };
+  }
+  if (!/^0x[a-fA-F0-9]{40}$/.test(cleanAddr)) {
+    return { ok: false, error: "invalid_evm_address" };
+  }
+  const addrLower = cleanAddr.toLowerCase();
+  const [gpData, dsData] = await Promise.all([
+    fetchJsonSnapshot(`https://api.gopluslabs.io/api/v1/token_security/${chainId}?contract_addresses=${addrLower}`, fetchImpl),
+    fetchJsonSnapshot(`https://api.dexscreener.com/latest/dex/tokens/${cleanAddr}`, fetchImpl),
+  ]);
+
+  const sec = gpData?.result?.[addrLower] || null;
+  const pairs = Array.isArray(dsData?.pairs) ? dsData.pairs : [];
+  const topPair = pairs.sort((a, b) => Number(b?.liquidity?.usd || 0) - Number(a?.liquidity?.usd || 0))[0] || null;
+
+  const warnings = [];
+  let riskScore = 0;
+  const buyTaxPct = sec?.buy_tax !== undefined && sec?.buy_tax !== "" ? Number(sec.buy_tax) * 100 : null;
+  const sellTaxPct = sec?.sell_tax !== undefined && sec?.sell_tax !== "" ? Number(sec.sell_tax) * 100 : null;
+  const isHoneypot = sec?.is_honeypot === "1";
+  const isMintable = sec?.is_mintable === "1";
+  const isProxy = sec?.is_proxy === "1";
+  const canTakeBackOwnership = sec?.can_take_back_ownership === "1";
+  const hiddenOwner = sec?.hidden_owner === "1";
+  const cannotSellAll = sec?.cannot_sell_all === "1";
+  const isOpenSource = sec?.is_open_source === "1";
+  const liquidityUsd = topPair ? Number(topPair?.liquidity?.usd || 0) : null;
+  const volume24hUsd = topPair ? Number(topPair?.volume?.h24 || 0) : null;
+  const priceUsd = topPair?.priceUsd ? Number(topPair.priceUsd) : null;
+
+  if (!sec) {
+    warnings.push("goplus_unavailable_or_unindexed");
+    riskScore += 30;
+  } else {
+    if (isHoneypot) { warnings.push("honeypot_detected"); riskScore += 80; }
+    if (cannotSellAll) { warnings.push("cannot_sell_all"); riskScore += 50; }
+    if (buyTaxPct !== null && buyTaxPct > 5) { warnings.push(`high_buy_tax_${buyTaxPct.toFixed(1)}pct`); riskScore += 25; }
+    if (sellTaxPct !== null && sellTaxPct > 5) { warnings.push(`high_sell_tax_${sellTaxPct.toFixed(1)}pct`); riskScore += 30; }
+    if (canTakeBackOwnership) { warnings.push("can_take_back_ownership"); riskScore += 20; }
+    if (hiddenOwner) { warnings.push("hidden_owner"); riskScore += 20; }
+    if (isMintable) { warnings.push("mintable_supply"); riskScore += 10; }
+    if (!isOpenSource) { warnings.push("unverified_source_code"); riskScore += 20; }
+  }
+  if (liquidityUsd !== null && liquidityUsd < 10000) {
+    warnings.push("low_dex_liquidity_under_10k");
+    riskScore += 15;
+  }
+  riskScore = Math.min(100, riskScore);
+  const verdict = riskScore >= 50 || isHoneypot ? "HIGH_RISK_OR_HONEYPOT" : riskScore >= 20 ? "CAUTION" : "SAFE";
+
+  return {
+    ok: true,
+    chain: chainKey,
+    chainId: Number(chainId),
+    address: cleanAddr,
+    tokenName: sec?.token_name || topPair?.baseToken?.name || null,
+    tokenSymbol: sec?.token_symbol || topPair?.baseToken?.symbol || null,
+    verdict,
+    riskScore,
+    warnings,
+    security: {
+      isHoneypot,
+      isOpenSource,
+      isProxy,
+      isMintable,
+      canTakeBackOwnership,
+      hiddenOwner,
+      cannotSellAll,
+      buyTaxPct: buyTaxPct !== null ? Number(buyTaxPct.toFixed(2)) : null,
+      sellTaxPct: sellTaxPct !== null ? Number(sellTaxPct.toFixed(2)) : null,
+      holderCount: sec?.holder_count ? Number(sec.holder_count) : null,
+    },
+    market: {
+      priceUsd,
+      liquidityUsd: liquidityUsd !== null ? Number(liquidityUsd.toFixed(2)) : null,
+      volume24hUsd: volume24hUsd !== null ? Number(volume24hUsd.toFixed(2)) : null,
+      topDex: topPair?.dexId || null,
+      pairAddress: topPair?.pairAddress || null,
+    },
+  };
+}
+
+export async function fetchLivePredictionSpreads({ limit = 12, minVol = 10000, category = "all" }, fetchImpl = fetch) {
+  const safeLimit = Math.min(30, Math.max(1, Number(limit) || 12));
+  const safeMinVol = Math.max(0, Number(minVol) || 0);
+  const catFilter = String(category || "all").trim().toLowerCase();
+  const events = await fetchJsonSnapshot(
+    "https://gamma-api.polymarket.com/events?active=true&closed=false&order=volume24hr&ascending=false&limit=30",
+    fetchImpl
+  );
+  if (!Array.isArray(events)) {
+    return { ok: false, error: "polymarket_gamma_unavailable", markets: [] };
+  }
+  const markets = [];
+  for (const ev of events) {
+    const tags = (ev.tags || []).map((t) => String(t?.slug || t?.label || "").toLowerCase());
+    if (catFilter !== "all" && !tags.some((t) => t.includes(catFilter)) && !String(ev.title || "").toLowerCase().includes(catFilter)) {
+      continue;
+    }
+    for (const m of ev.markets || []) {
+      if (m.closed || !m.active) continue;
+      const vol24h = Number(m.volume24hr || 0);
+      if (vol24h < safeMinVol) continue;
+      let prices = [];
+      let outcomes = [];
+      try { prices = JSON.parse(m.outcomePrices || "[]").map(Number); } catch { prices = []; }
+      try { outcomes = JSON.parse(m.outcomes || "[]"); } catch { outcomes = []; }
+      if (prices.length < 2 || !Number.isFinite(prices[0]) || !Number.isFinite(prices[1])) continue;
+      const yesPrice = Number(prices[0].toFixed(4));
+      const noPrice = Number(prices[1].toFixed(4));
+      const overroundBps = Math.round((yesPrice + noPrice - 1) * 10000);
+      const favProb = Math.max(yesPrice, noPrice);
+      const favOutcome = yesPrice >= noPrice ? (outcomes[0] || "Yes") : (outcomes[1] || "No");
+      markets.push({
+        eventTitle: ev.title,
+        question: m.question,
+        slug: m.slug,
+        endDate: m.endDate || ev.endDate || null,
+        volume24hUsd: Math.round(vol24h),
+        liquidityUsd: Math.round(Number(m.liquidityNum || m.liquidity || 0)),
+        yesPrice,
+        noPrice,
+        overroundBps,
+        favoriteOutcome: favOutcome,
+        favoriteProb: favProb,
+        highConfidenceFlag: favProb >= 0.8 && vol24h >= 50000,
+      });
+      if (markets.length >= safeLimit) break;
+    }
+    if (markets.length >= safeLimit) break;
+  }
+  return {
+    ok: true,
+    source: "polymarket_gamma_live",
+    count: markets.length,
+    highConfidenceCount: markets.filter((m) => m.highConfidenceFlag).length,
+    markets,
+  };
+}
+
 function jsonResp(status, body, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-IDEMPOTENCY-REPLAY",
       ...extraHeaders,
     },
   });
 }
 
 export async function handleRequest(request, env = {}, deps = {}) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, PAYMENT-SIGNATURE, X-AGENT-WALLET, SIGN-IN-WITH-X",
+        "Access-Control-Expose-Headers": "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-IDEMPOTENCY-REPLAY",
+      },
+    });
+  }
   const fetchImpl = deps.fetchImpl || fetch;
   const discountFn = deps.discountLookup || ((w) => queryOnchainDiscountBps(w, env, fetchImpl));
   const url = new URL(request.url);
@@ -638,27 +817,86 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
     });
   }
 
+  if (url.pathname === "/.well-known/x402") {
+    return jsonResp(200, {
+      version: 1,
+      resources: [
+        `${baseUrl}/api/v1/token/safety-check`,
+        `${baseUrl}/api/v1/prediction/live-spreads`,
+        `${baseUrl}/api/v1/prediction/endgame-signals`,
+        `${baseUrl}/api/v1/prediction/ev-audit`,
+        `${baseUrl}/api/v1/risk/hwm-check`,
+      ],
+      instructions:
+        "AgentGuard Alpha402 x402 v2 paid agent intelligence API (Base USDC eip155:8453 & BSC USDT eip155:56). Provides live multi-chain token safety/honeypot quick-checks (GoPlus + DexScreener), live Polymarket probability/spread radar, Net EV fee audit, and HWM drawdown risk checks.",
+    });
+  }
+
   if (url.pathname === "/.well-known/x402.json") {
     return jsonResp(200, {
       x402Version: 2,
       name: "AgentGuard Alpha402",
-      description: "Live Binance Agentic Wallet prediction market Net EV signals & pre-trade audit API gated by BNB Chain .ai Agent IDs.",
+      description: "Live multi-chain token safety quick-check, Polymarket live spread radar, prediction market Net EV signals & pre-trade audit API gated by x402 v2 (Base USDC & BSC USDT).",
       agentId,
       onchainRegistry: { chain: "eip155:56", contract: contractAddr, officialAgentIdNft: BINANCE_AGENT_ID_ERC721 },
       openapi: `${baseUrl}/openapi.json`,
       resources: [
+        buildPaymentRequirements({
+          resourceUrl: `${baseUrl}/api/v1/token/safety-check`,
+          payTo,
+          priceUsd: auditPriceUsd,
+          description: "Live multi-chain token safety & rug-pull quick-check (Base/BSC/ETH/Arb/Polygon via GoPlus + DexScreener, $0.01/call)",
+          queryParams: { chain: "base", address: BASE_USDC },
+          queryParamSchema: {
+            chain: { type: "string", description: "Chain slug or ID: base, bsc, eth, arb, polygon" },
+            address: { type: "string", description: "0x EVM token contract address" },
+          },
+          outputExample: { ok: true, verdict: "SAFE", riskScore: 0, tokenSymbol: "USDC", buyTaxPct: 0, sellTaxPct: 0, isHoneypot: false },
+          tags: ["base", "bsc", "token-safety", "honeypot", "rug-check", "goplus", "dexscreener", "x402"],
+        }),
+        buildPaymentRequirements({
+          resourceUrl: `${baseUrl}/api/v1/prediction/live-spreads`,
+          payTo,
+          priceUsd: auditPriceUsd,
+          description: "Live Polymarket top-volume markets, implied probabilities, overround spread & >=80% favorite radar ($0.01/call)",
+          queryParams: { category: "all", limit: "12", minVol: "10000" },
+          queryParamSchema: {
+            category: { type: "string", description: "Optional tag/title filter (e.g. nba, crypto, politics, all)" },
+            limit: { type: "string", description: "Max markets to return (1-30)" },
+            minVol: { type: "string", description: "Minimum 24h volume in USD" },
+          },
+          outputExample: { ok: true, source: "polymarket_gamma_live", count: 12, highConfidenceCount: 4, markets: [] },
+          tags: ["polymarket", "prediction-markets", "spreads", "arbitrage", "base", "x402"],
+        }),
         buildPaymentRequirements({ resourceUrl: `${baseUrl}/api/v1/prediction/endgame-signals`, payTo, priceUsd }),
         buildPaymentRequirements({
           resourceUrl: `${baseUrl}/api/v1/prediction/ev-audit`,
           payTo,
           priceUsd: auditPriceUsd,
           description: "Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit ($0.01/call)",
+          queryParams: { price: "0.56", trueProb: "0.63", feeBps: "200", orderUsd: "10" },
+          queryParamSchema: {
+            price: { type: "string" },
+            trueProb: { type: "string" },
+            feeBps: { type: "string" },
+            orderUsd: { type: "string" },
+            maker: { type: "string" },
+          },
+          outputExample: { success: true, audit: { qualified: true, net_ev_roi_pct: 12.5, quarter_kelly_usd: 2.0 } },
         }),
         buildPaymentRequirements({
           resourceUrl: `${baseUrl}/api/v1/risk/hwm-check`,
           payTo,
           priceUsd: auditPriceUsd,
           description: "Dynamic 3-tier drawdown circuit-breaker & risk cap check ($0.01/call)",
+          queryParams: { equity: "50", hwm: "50", orderUsd: "3", pool: "steady_campaign" },
+          queryParamSchema: {
+            equity: { type: "string" },
+            hwm: { type: "string" },
+            orderUsd: { type: "string" },
+            pool: { type: "string" },
+          },
+          outputExample: { success: true, hwmCheck: { allowed: true, tier: "GREEN", drawdown_pct: 0 } },
         }),
       ],
     });
@@ -690,15 +928,59 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
   }
 
   if (url.pathname === "/openapi.json") {
+    const xPay01 = { protocols: [{ x402: {} }], price: { fixed: { mode: "fixed", currency: "USD", amount: auditPriceUsd } } };
+    const xPay02 = { protocols: [{ x402: {} }], price: { fixed: { mode: "fixed", currency: "USD", amount: priceUsd } } };
+    const stdResponses = (desc) => ({
+      "200": { description: desc, content: { "application/json": { schema: { type: "object" } } } },
+      "402": { description: "Payment Required — x402 v2 PAYMENT-REQUIRED challenge (Base USDC eip155:8453 & BSC USDT eip155:56)" },
+    });
     return jsonResp(200, {
       openapi: "3.1.0",
-      info: { title: "AgentGuard Alpha402 x402 Signal & Audit API", version: "2.0.0" },
+      info: {
+        title: "AgentGuard Alpha402 x402 Trading & Token Safety API",
+        version: "2.1.0",
+        description:
+          "Pay-per-call AI agent intelligence endpoints settled via x402 v2 (Base USDC & BSC USDT): live multi-chain token safety/honeypot check, live Polymarket spread radar, Net EV pre-trade audit, and HWM drawdown guard.",
+        "x-guidance":
+          "All /api/v1/* GET endpoints return HTTP 402 with a Base64-encoded x402 v2 PAYMENT-REQUIRED header supporting Base USDC (eip155:8453) and BSC USDT (eip155:56). Pass the signed payload in PAYMENT-SIGNATURE.",
+      },
       servers: [{ url: baseUrl }],
       paths: {
-        "/health": { get: { summary: "Service health & on-chain AgentPass registry info" } },
+        "/health": {
+          get: {
+            summary: "Service health & on-chain AgentPass registry info",
+            responses: { "200": { description: "Health status JSON" } },
+          },
+        },
+        "/api/v1/token/safety-check": {
+          get: {
+            summary: "Live multi-chain token safety & rug-pull quick-check ($0.01 via x402 v2)",
+            description: "Aggregates GoPlus token security & DexScreener liquidity/volume in real time for Base, BSC, Ethereum, Arbitrum, and Polygon.",
+            "x-payment-info": xPay01,
+            parameters: [
+              { name: "chain", in: "query", required: false, description: "Chain: base, bsc, eth, arb, polygon", schema: { type: "string", default: "base" } },
+              { name: "address", in: "query", required: true, description: "0x EVM token contract address", schema: { type: "string", default: BASE_USDC } },
+            ],
+            responses: stdResponses("Deterministic token safety verdict (SAFE/CAUTION/HIGH_RISK_OR_HONEYPOT), taxes, honeypot flags, and DEX liquidity"),
+          },
+        },
+        "/api/v1/prediction/live-spreads": {
+          get: {
+            summary: "Live Polymarket top-volume markets, implied probabilities & >=80% favorite radar ($0.01 via x402 v2)",
+            description: "Fetches live active Polymarket Gamma events sorted by 24h volume with implied Yes/No probabilities, overround bps, and high-confidence flags.",
+            "x-payment-info": xPay01,
+            parameters: [
+              { name: "category", in: "query", required: false, description: "Tag/title filter (all, nba, crypto, politics)", schema: { type: "string", default: "all" } },
+              { name: "limit", in: "query", required: false, description: "Max markets returned (1-30)", schema: { type: "integer", default: 12 } },
+              { name: "minVol", in: "query", required: false, description: "Minimum 24h volume USD", schema: { type: "number", default: 10000 } },
+            ],
+            responses: stdResponses("Live Polymarket markets with implied probabilities and spread metrics"),
+          },
+        },
         "/api/v1/prediction/endgame-signals": {
           get: {
             summary: "Rolling 8-category orderbook-verified +EV signals ($0.02 via x402 v2)",
+            "x-payment-info": xPay02,
             parameters: [
               {
                 name: "category",
@@ -708,45 +990,33 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
                 schema: { type: "string", default: "finance" },
               },
             ],
+            responses: stdResponses("Rolling orderbook-verified prediction market signals"),
           },
         },
         "/api/v1/prediction/ev-audit": {
           get: {
             summary: "Quantitative pre-trade Net EV & Quarter-Kelly audit ($0.01 via x402 v2)",
+            "x-payment-info": xPay01,
             parameters: [
-              {
-                name: "p",
-                in: "query",
-                required: false,
-                description: "Market ask price in (0, 1)",
-                schema: { type: "number", default: 0.969 },
-              },
-              {
-                name: "q",
-                in: "query",
-                required: false,
-                description: "Estimated true win probability in (0, 1)",
-                schema: { type: "number", default: 0.95 },
-              },
-              {
-                name: "fee_bps",
-                in: "query",
-                required: false,
-                description: "Predict.fun fee rate in bps (default 200)",
-                schema: { type: "integer", default: 200 },
-              },
+              { name: "price", in: "query", required: false, description: "Market ask price in (0, 1)", schema: { type: "number", default: 0.56 } },
+              { name: "trueProb", in: "query", required: false, description: "Estimated true win probability in (0, 1)", schema: { type: "number", default: 0.63 } },
+              { name: "feeBps", in: "query", required: false, description: "Predict.fun fee rate in bps (default 200)", schema: { type: "integer", default: 200 } },
+              { name: "orderUsd", in: "query", required: false, description: "Order size in USD", schema: { type: "number", default: 10 } },
             ],
+            responses: stdResponses("Net EV ROI, breakeven probability, and Quarter-Kelly sizing"),
           },
         },
         "/api/v1/risk/hwm-check": {
           get: {
             summary: "Dynamic 3-tier drawdown circuit-breaker & risk cap check ($0.01 via x402 v2)",
+            "x-payment-info": xPay01,
             parameters: [
               { name: "equity", in: "query", required: false, description: "Current account equity USD", schema: { type: "number", default: 50.0 } },
               { name: "hwm", in: "query", required: false, description: "Historical High-Water Mark USD", schema: { type: "number", default: 50.0 } },
               { name: "orderUsd", in: "query", required: false, description: "Proposed order size USD", schema: { type: "number", default: 3.0 } },
               { name: "pool", in: "query", required: false, description: "Capital pool name", schema: { type: "string", default: "steady_campaign" } },
             ],
+            responses: stdResponses("Drawdown tier (GREEN/YELLOW/ORANGE/RED) and pool cap verdict"),
           },
         },
       },
@@ -756,23 +1026,46 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
   if (
     url.pathname === "/api/v1/prediction/endgame-signals" ||
     url.pathname === "/api/v1/prediction/ev-audit" ||
-    url.pathname === "/api/v1/risk/hwm-check"
+    url.pathname === "/api/v1/risk/hwm-check" ||
+    url.pathname === "/api/v1/token/safety-check" ||
+    url.pathname === "/api/v1/prediction/live-spreads"
   ) {
     const isAudit = url.pathname === "/api/v1/prediction/ev-audit";
     const isHwm = url.pathname === "/api/v1/risk/hwm-check";
-    const baseSkuPrice = isAudit || isHwm ? auditPriceUsd : priceUsd;
+    const isTokenSafety = url.pathname === "/api/v1/token/safety-check";
+    const isLiveSpreads = url.pathname === "/api/v1/prediction/live-spreads";
+    const baseSkuPrice = isAudit || isHwm || isTokenSafety || isLiveSpreads ? auditPriceUsd : priceUsd;
     const agentWallet = (request.headers.get("X-AGENT-WALLET") || url.searchParams.get("wallet") || "").trim();
     const discountBps = agentWallet ? await discountFn(agentWallet) : 0;
+    const reqMeta = isTokenSafety
+      ? {
+          description: "Live multi-chain token safety & rug-pull quick-check (Base/BSC/ETH/Arb/Polygon via GoPlus + DexScreener)",
+          queryParams: { chain: "base", address: BASE_USDC },
+          queryParamSchema: { chain: { type: "string" }, address: { type: "string" } },
+          outputExample: { ok: true, verdict: "SAFE", riskScore: 0, tokenSymbol: "USDC" },
+          tags: ["base", "bsc", "token-safety", "honeypot", "rug-check", "x402"],
+        }
+      : isLiveSpreads
+        ? {
+            description: "Live Polymarket top-volume markets, implied probabilities & >=80% favorite radar",
+            queryParams: { category: "all", limit: "12", minVol: "10000" },
+            queryParamSchema: { category: { type: "string" }, limit: { type: "string" }, minVol: { type: "string" } },
+            outputExample: { ok: true, source: "polymarket_gamma_live", count: 12, highConfidenceCount: 4 },
+            tags: ["polymarket", "prediction-markets", "spreads", "arbitrage", "x402"],
+          }
+        : {
+            description: isAudit
+              ? "Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit"
+              : isHwm
+                ? "Dynamic 3-tier drawdown circuit-breaker & risk cap check"
+                : "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed",
+          };
     const reqObj = buildPaymentRequirements({
       resourceUrl: `${baseUrl}${url.pathname}`,
       payTo,
       priceUsd: baseSkuPrice,
-      description: isAudit
-        ? "Pre-trade Predict.fun exact fee, Quarter-Kelly & Net EV audit"
-        : isHwm
-          ? "Dynamic 3-tier drawdown circuit-breaker & risk cap check"
-          : "AgentGuard Alpha402 — Prediction Market & Risk Intelligence Feed",
       agentDiscountBps: discountBps,
+      ...reqMeta,
     });
 
     const sig = request.headers.get("PAYMENT-SIGNATURE");
@@ -798,6 +1091,25 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
       return jsonResp(402, { error: "Invalid Payment Signature", reason: verification.reason || "verification_failed" });
     }
     const settlementHdr = b64EncodeJson(verification.settlement);
+
+    if (isTokenSafety) {
+      const chain = url.searchParams.get("chain") || "base";
+      const address = url.searchParams.get("address") || BASE_USDC;
+      const safety = await fetchLiveTokenSafety({ chain, address }, fetchImpl);
+      const body = { success: safety.ok, generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"), agentDiscountBps: discountBps, ...safety };
+      setCachedReceipt(receiptKey, body, settlementHdr);
+      return jsonResp(200, body, { "PAYMENT-RESPONSE": settlementHdr });
+    }
+
+    if (isLiveSpreads) {
+      const category = url.searchParams.get("category") || "all";
+      const limit = Number(url.searchParams.get("limit") ?? "12");
+      const minVol = Number(url.searchParams.get("minVol") ?? "10000");
+      const radar = await fetchLivePredictionSpreads({ category, limit, minVol }, fetchImpl);
+      const body = { success: radar.ok, generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"), agentDiscountBps: discountBps, ...radar };
+      setCachedReceipt(receiptKey, body, settlementHdr);
+      return jsonResp(200, body, { "PAYMENT-RESPONSE": settlementHdr });
+    }
 
     if (isHwm) {
       const equity = Number(url.searchParams.get("equity") ?? "50");
