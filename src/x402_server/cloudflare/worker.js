@@ -158,21 +158,21 @@ export function buildPaymentRequirements({
     accepts: [
       {
         scheme: "exact",
-        network: "eip155:56",
-        asset: BSC_USDT,
-        amount: usdToAtomic(effectivePrice, 18),
-        payTo,
-        maxTimeoutSeconds: 300,
-        extra: { name: "Tether USD", version: "1", assetTransferMethod: "permit2" },
-      },
-      {
-        scheme: "exact",
         network: "eip155:8453",
         asset: BASE_USDC,
         amount: usdToAtomic(effectivePrice, 6),
         payTo,
         maxTimeoutSeconds: 300,
         extra: { name: "USD Coin", version: "2", assetTransferMethod: "eip3009" },
+      },
+      {
+        scheme: "exact",
+        network: "eip155:56",
+        asset: BSC_USDT,
+        amount: usdToAtomic(effectivePrice, 18),
+        payTo,
+        maxTimeoutSeconds: 300,
+        extra: { name: "Tether USD", version: "1", assetTransferMethod: "permit2" },
       },
     ],
   };
