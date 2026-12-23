@@ -1199,7 +1199,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
           type: "object",
           properties: {
             chain: { type: "string", description: "base | bsc | eth | arb | polygon", default: "base" },
-            address: { type: "string", description: "0x EVM token contract address" },
+            address: { type: "string", description: "0x EVM token contract address", examples: ["0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"] },
           },
           required: ["address"],
         },
@@ -1297,7 +1297,13 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
         }
         const verification = await verifyPayment(sig, reqObj, env, fetchImpl);
         if (!verification.verified) {
-          return jsonResp(402, { jsonrpc: "2.0", id, error: { code: -32002, message: "Invalid Payment Signature", data: { reason: verification.reason || "verification_failed" } } });
+          const rejectReason = verification.reason || "invalid_payment_signature";
+          const rejectReq = { ...reqObj, error: rejectReason };
+          return jsonResp(
+            402,
+            { jsonrpc: "2.0", id, error: { code: -32002, message: "Invalid Payment Signature", data: { reason: rejectReason } } },
+            { "PAYMENT-REQUIRED": b64EncodeJson(rejectReq) }
+          );
         }
         const settlementHdr = b64EncodeJson(verification.settlement);
         const data =
