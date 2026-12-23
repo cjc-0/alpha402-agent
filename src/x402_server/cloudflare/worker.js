@@ -913,6 +913,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
       agentId,
       services: [
         { name: "x402", endpoint: `${baseUrl}/.well-known/x402.json`, version: "2.0" },
+        { name: "MCP", endpoint: `${baseUrl}/mcp`, version: "2025-03-26" },
         { name: "OpenAPI", endpoint: `${baseUrl}/openapi.json`, version: "3.1.0" },
         { name: "health", endpoint: `${baseUrl}/health`, version: "2.0.0" },
       ],
@@ -1156,6 +1157,162 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
     };
     setCachedReceipt(receiptKey, body, settlementHdr);
     return jsonResp(200, body, { "PAYMENT-RESPONSE": settlementHdr });
+  }
+
+  if (url.pathname === "/mcp") {
+    const mcpTools = [
+      {
+        name: "ev_audit",
+        description: "Free pre-trade prediction market Net EV, breakeven probability, and Quarter-Kelly sizing calculator.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            price: { type: "number", description: "Ask price in (0, 1)" },
+            trueProb: { type: "number", description: "Estimated true win probability in (0, 1)" },
+            feeBps: { type: "integer", description: "Fee rate in bps (default 200)" },
+            orderUsd: { type: "number", description: "Proposed order size in USD (default 10)" },
+            maker: { type: "boolean", description: "True if zero-fee maker order" },
+          },
+          required: ["price", "trueProb"],
+        },
+        annotations: { readOnlyHint: true, openWorldHint: false },
+      },
+      {
+        name: "hwm_risk_check",
+        description: "Free 3-tier High-Water-Mark drawdown circuit-breaker and pool cap risk guard.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            equity: { type: "number", description: "Current account equity USD" },
+            hwm: { type: "number", description: "Historical High-Water Mark USD" },
+            orderUsd: { type: "number", description: "Proposed order size USD" },
+            pool: { type: "string", description: "steady_campaign | satellite_high_rr | commercial_tools | safety_gas" },
+          },
+          required: ["equity"],
+        },
+        annotations: { readOnlyHint: true, openWorldHint: false },
+      },
+      {
+        name: "token_safety_check",
+        description: "Paid ($0.01 Base USDC or BSC USDT via x402 v2): live multi-chain GoPlus + DexScreener honeypot, tax & liquidity check.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            chain: { type: "string", description: "base | bsc | eth | arb | polygon", default: "base" },
+            address: { type: "string", description: "0x EVM token contract address" },
+          },
+          required: ["address"],
+        },
+        annotations: { readOnlyHint: true, openWorldHint: true },
+      },
+      {
+        name: "live_prediction_spreads",
+        description: "Paid ($0.01 Base USDC or BSC USDT via x402 v2): live Polymarket top-volume markets, implied probabilities & >=80% favorite radar.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            category: { type: "string", description: "all | nba | crypto | politics", default: "all" },
+            limit: { type: "integer", description: "Max markets (1-30)", default: 12 },
+            minVol: { type: "number", description: "Minimum 24h volume USD", default: 10000 },
+          },
+        },
+        annotations: { readOnlyHint: true, openWorldHint: true },
+      },
+    ];
+    if (request.method === "GET") {
+      return jsonResp(200, {
+        name: "agentguard-alpha402-mcp",
+        version: "2.2.0",
+        transport: "streamable-http",
+        protocolVersion: "2025-03-26",
+        endpoint: `${baseUrl}/mcp`,
+        x402Support: true,
+        payTo,
+        networks: ["eip155:8453", "eip155:56"],
+        tools: mcpTools.map((t) => ({ name: t.name, description: t.description })),
+      });
+    }
+    if (request.method !== "POST") return jsonResp(405, { error: "Method Not Allowed" });
+    let rpc;
+    try {
+      rpc = await request.json();
+    } catch {
+      return jsonResp(400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
+    }
+    const id = rpc?.id ?? null;
+    const method = rpc?.method;
+    if (method === "notifications/initialized") return new Response(null, { status: 202 });
+    if (method === "ping") return jsonResp(200, { jsonrpc: "2.0", id, result: {} });
+    if (method === "initialize") {
+      return jsonResp(200, {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          protocolVersion: "2025-03-26",
+          capabilities: { tools: {} },
+          serverInfo: { name: "agentguard-alpha402-mcp", version: "2.2.0" },
+        },
+      });
+    }
+    if (method === "tools/list") {
+      return jsonResp(200, { jsonrpc: "2.0", id, result: { tools: mcpTools } });
+    }
+    if (method === "tools/call") {
+      const toolName = rpc?.params?.name;
+      const args = rpc?.params?.arguments || {};
+      if (toolName === "ev_audit") {
+        const audit = evaluateEvAudit({
+          price: Number(args.price ?? 0.5),
+          trueProb: Number(args.trueProb ?? 0.55),
+          feeBps: Number(args.feeBps ?? 200),
+          isMaker: Boolean(args.maker),
+          orderUsd: Number(args.orderUsd ?? 10),
+        });
+        return jsonResp(200, { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(audit) }], structuredContent: audit } });
+      }
+      if (toolName === "hwm_risk_check") {
+        const hwmCheck = evaluateHwmCheck({
+          equity: Number(args.equity ?? 50),
+          hwm: args.hwm !== undefined ? Number(args.hwm) : null,
+          orderUsd: Number(args.orderUsd ?? 3),
+          pool: String(args.pool ?? "steady_campaign"),
+        });
+        return jsonResp(200, { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(hwmCheck) }], structuredContent: hwmCheck } });
+      }
+      if (toolName === "token_safety_check" || toolName === "live_prediction_spreads") {
+        const resourcePath = toolName === "token_safety_check" ? "/api/v1/token/safety-check" : "/api/v1/prediction/live-spreads";
+        const reqObj = buildPaymentRequirements({
+          resourceUrl: `${baseUrl}${resourcePath}`,
+          payTo,
+          priceUsd: auditPriceUsd,
+          description: toolName === "token_safety_check" ? "Live multi-chain token safety check ($0.01)" : "Live Polymarket spread radar ($0.01)",
+        });
+        const sig = request.headers.get("PAYMENT-SIGNATURE") || rpc?.params?._meta?.["x402/payment"] || "";
+        if (!sig) {
+          return jsonResp(
+            402,
+            { jsonrpc: "2.0", id, error: { code: -32002, message: "Payment Required (x402 v2)", data: { paymentRequirements: reqObj } } },
+            { "PAYMENT-REQUIRED": b64EncodeJson(reqObj) }
+          );
+        }
+        const verification = await verifyPayment(sig, reqObj, env, fetchImpl);
+        if (!verification.verified) {
+          return jsonResp(402, { jsonrpc: "2.0", id, error: { code: -32002, message: "Invalid Payment Signature", data: { reason: verification.reason || "verification_failed" } } });
+        }
+        const settlementHdr = b64EncodeJson(verification.settlement);
+        const data =
+          toolName === "token_safety_check"
+            ? await fetchLiveTokenSafety({ chain: String(args.chain || "base"), address: String(args.address || BASE_USDC) }, fetchImpl)
+            : await fetchLivePredictionSpreads({ category: String(args.category || "all"), limit: Number(args.limit ?? 12), minVol: Number(args.minVol ?? 10000) }, fetchImpl);
+        return jsonResp(
+          200,
+          { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data } },
+          { "PAYMENT-RESPONSE": settlementHdr }
+        );
+      }
+      return jsonResp(200, { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown tool: ${String(toolName)}` } });
+    }
+    return jsonResp(200, { jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${String(method)}` } });
   }
 
   return jsonResp(404, { error: "Not Found" });

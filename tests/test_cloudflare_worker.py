@@ -127,7 +127,42 @@ const rSpreadPaid = await handleRequest(
 const spreadBody = await rSpreadPaid.json();
 if (rSpreadPaid.status !== 200 || spreadBody.count !== 1 || spreadBody.highConfidenceCount !== 1) throw new Error("spread_paid_failed");
 
-console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct, hwmReason: hwmBody.hwmCheck.reason, safetyVerdict: safeBody.verdict, spreadCount: spreadBody.count }}));
+const rMcpGet = await handleRequest(new Request("https://alpha402.workers.dev/mcp"), env, deps);
+const mcpGetBody = await rMcpGet.json();
+if (rMcpGet.status !== 200 || mcpGetBody.transport !== "streamable-http" || mcpGetBody.tools.length !== 4) throw new Error("mcp_get_failed");
+
+const rMcpInit = await handleRequest(
+  new Request("https://alpha402.workers.dev/mcp", {{ method: "POST", headers: {{ "Content-Type": "application/json" }}, body: JSON.stringify({{ jsonrpc: "2.0", id: 1, method: "initialize", params: {{}} }}) }}),
+  env,
+  deps
+);
+const mcpInitBody = await rMcpInit.json();
+if (rMcpInit.status !== 200 || mcpInitBody.result?.protocolVersion !== "2025-03-26") throw new Error("mcp_init_failed");
+
+const rMcpFree = await handleRequest(
+  new Request("https://alpha402.workers.dev/mcp", {{ method: "POST", headers: {{ "Content-Type": "application/json" }}, body: JSON.stringify({{ jsonrpc: "2.0", id: 2, method: "tools/call", params: {{ name: "ev_audit", arguments: {{ price: 0.56, trueProb: 0.63, maker: true, orderUsd: 10 }} }} }}) }}),
+  env,
+  deps
+);
+const mcpFreeBody = await rMcpFree.json();
+if (rMcpFree.status !== 200 || !mcpFreeBody.result?.structuredContent?.qualified) throw new Error("mcp_free_tool_failed");
+
+const rMcp402 = await handleRequest(
+  new Request("https://alpha402.workers.dev/mcp", {{ method: "POST", headers: {{ "Content-Type": "application/json" }}, body: JSON.stringify({{ jsonrpc: "2.0", id: 3, method: "tools/call", params: {{ name: "token_safety_check", arguments: {{ chain: "base", address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }} }} }}) }}),
+  env,
+  {{ ...deps, fetchImpl: mockFetch }}
+);
+if (rMcp402.status !== 402 || !rMcp402.headers.get("PAYMENT-REQUIRED")) throw new Error("mcp_paid_402_failed");
+
+const rMcpPaid = await handleRequest(
+  new Request("https://alpha402.workers.dev/mcp", {{ method: "POST", headers: {{ "Content-Type": "application/json", "PAYMENT-SIGNATURE": sig }}, body: JSON.stringify({{ jsonrpc: "2.0", id: 4, method: "tools/call", params: {{ name: "token_safety_check", arguments: {{ chain: "base", address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }} }} }}) }}),
+  env,
+  {{ ...deps, fetchImpl: mockFetch }}
+);
+const mcpPaidBody = await rMcpPaid.json();
+if (rMcpPaid.status !== 200 || mcpPaidBody.result?.structuredContent?.verdict !== "SAFE" || !rMcpPaid.headers.get("PAYMENT-RESPONSE")) throw new Error("mcp_paid_200_failed");
+
+console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct, hwmReason: hwmBody.hwmCheck.reason, safetyVerdict: safeBody.verdict, spreadCount: spreadBody.count, mcpTools: mcpGetBody.tools.length }}));
 """
         proc = subprocess.run(
             ["node", "--input-type=module", "-e", script],
