@@ -38,6 +38,16 @@ function setCachedReceipt(cacheKey, body, settlementHdr, now = Date.now()) {
   });
 }
 
+function timingSafeEqualStr(a, b) {
+  const enc = new TextEncoder();
+  const ba = enc.encode(String(a));
+  const bb = enc.encode(String(b));
+  if (ba.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ba.length; i += 1) diff |= ba[i] ^ bb[i];
+  return diff === 0;
+}
+
 function b64EncodeJson(obj) {
   const bytes = new TextEncoder().encode(JSON.stringify(obj));
   let bin = "";
@@ -1159,7 +1169,18 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
     return jsonResp(200, body, { "PAYMENT-RESPONSE": settlementHdr });
   }
 
-  if (url.pathname === "/mcp") {
+  const isFiatDockPrefix = url.pathname.startsWith("/mcp-fd/");
+  let isFiatDockGateway = false;
+  if (isFiatDockPrefix) {
+    const expectedSecret = String(env.FIATDOCK_GW_SECRET || "").trim();
+    const providedSecret = url.pathname.slice("/mcp-fd/".length);
+    if (!expectedSecret || !providedSecret || !timingSafeEqualStr(providedSecret, expectedSecret)) {
+      return jsonResp(404, { error: "Not Found" });
+    }
+    isFiatDockGateway = true;
+  }
+
+  if (url.pathname === "/mcp" || isFiatDockGateway) {
     const mcpTools = [
       {
         name: "ev_audit",
@@ -1226,6 +1247,7 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
         transport: "streamable-http",
         protocolVersion: "2025-03-26",
         endpoint: `${baseUrl}/mcp`,
+        ...(isFiatDockGateway ? { gatewayMode: "fiatdock-prepaid" } : {}),
         x402Support: true,
         payTo,
         networks: ["eip155:8453", "eip155:56"],
@@ -1280,40 +1302,51 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
         return jsonResp(200, { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(hwmCheck) }], structuredContent: hwmCheck } });
       }
       if (toolName === "token_safety_check" || toolName === "live_prediction_spreads") {
-        const resourcePath = toolName === "token_safety_check" ? "/api/v1/token/safety-check" : "/api/v1/prediction/live-spreads";
-        const reqObj = buildPaymentRequirements({
-          resourceUrl: `${baseUrl}${resourcePath}`,
-          payTo,
-          priceUsd: auditPriceUsd,
-          description: toolName === "token_safety_check" ? "Live multi-chain token safety check ($0.01)" : "Live Polymarket spread radar ($0.01)",
-        });
-        const sig = request.headers.get("PAYMENT-SIGNATURE") || rpc?.params?._meta?.["x402/payment"] || "";
-        if (!sig) {
-          return jsonResp(
-            402,
-            { jsonrpc: "2.0", id, error: { code: -32002, message: "Payment Required (x402 v2)", data: { paymentRequirements: reqObj } } },
-            { "PAYMENT-REQUIRED": b64EncodeJson(reqObj) }
-          );
+        let settlementHdr = null;
+        if (!isFiatDockGateway) {
+          const resourcePath = toolName === "token_safety_check" ? "/api/v1/token/safety-check" : "/api/v1/prediction/live-spreads";
+          const reqObj = buildPaymentRequirements({
+            resourceUrl: `${baseUrl}${resourcePath}`,
+            payTo,
+            priceUsd: auditPriceUsd,
+            description: toolName === "token_safety_check" ? "Live multi-chain token safety check ($0.01)" : "Live Polymarket spread radar ($0.01)",
+          });
+          const sig = request.headers.get("PAYMENT-SIGNATURE") || rpc?.params?._meta?.["x402/payment"] || "";
+          if (!sig) {
+            return jsonResp(
+              402,
+              { jsonrpc: "2.0", id, error: { code: -32002, message: "Payment Required (x402 v2)", data: { paymentRequirements: reqObj } } },
+              { "PAYMENT-REQUIRED": b64EncodeJson(reqObj) }
+            );
+          }
+          const verification = await verifyPayment(sig, reqObj, env, fetchImpl);
+          if (!verification.verified) {
+            const rejectReason = verification.reason || "invalid_payment_signature";
+            const rejectReq = { ...reqObj, error: rejectReason };
+            return jsonResp(
+              402,
+              { jsonrpc: "2.0", id, error: { code: -32002, message: "Invalid Payment Signature", data: { reason: rejectReason } } },
+              { "PAYMENT-REQUIRED": b64EncodeJson(rejectReq) }
+            );
+          }
+          settlementHdr = b64EncodeJson(verification.settlement);
         }
-        const verification = await verifyPayment(sig, reqObj, env, fetchImpl);
-        if (!verification.verified) {
-          const rejectReason = verification.reason || "invalid_payment_signature";
-          const rejectReq = { ...reqObj, error: rejectReason };
-          return jsonResp(
-            402,
-            { jsonrpc: "2.0", id, error: { code: -32002, message: "Invalid Payment Signature", data: { reason: rejectReason } } },
-            { "PAYMENT-REQUIRED": b64EncodeJson(rejectReq) }
-          );
-        }
-        const settlementHdr = b64EncodeJson(verification.settlement);
         const data =
           toolName === "token_safety_check"
             ? await fetchLiveTokenSafety({ chain: String(args.chain || "base"), address: String(args.address || BASE_USDC) }, fetchImpl)
             : await fetchLivePredictionSpreads({ category: String(args.category || "all"), limit: Number(args.limit ?? 12), minVol: Number(args.minVol ?? 10000) }, fetchImpl);
+        const respHeaders = settlementHdr
+          ? { "PAYMENT-RESPONSE": settlementHdr }
+          : { "X-FiatDock-Gateway": "verified", "Cache-Control": "no-store" };
+        const mcpResult = {
+          content: [{ type: "text", text: JSON.stringify(data) }],
+          structuredContent: data,
+          ...(data?.ok === false ? { isError: true } : {}),
+        };
         return jsonResp(
           200,
-          { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data } },
-          { "PAYMENT-RESPONSE": settlementHdr }
+          { jsonrpc: "2.0", id, result: mcpResult },
+          respHeaders
         );
       }
       return jsonResp(200, { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown tool: ${String(toolName)}` } });

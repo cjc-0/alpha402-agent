@@ -45,7 +45,8 @@ const r402 = await handleRequest(
 );
 if (r402.status !== 402) throw new Error("expected_402");
 const reqHdr = JSON.parse(atob(r402.headers.get("PAYMENT-REQUIRED")));
-if (reqHdr.accepts[0].amount !== "10000000000000000") throw new Error("discount_mismatch");
+if (reqHdr.accepts[0].network !== "eip155:8453" || reqHdr.accepts[0].amount !== "10000") throw new Error("discount_mismatch_base");
+if (reqHdr.accepts[1].network !== "eip155:56" || reqHdr.accepts[1].amount !== "10000000000000000") throw new Error("discount_mismatch_bsc");
 if (!reqHdr.extensions.bazaar.info || !reqHdr.extensions.bazaar.schema) throw new Error("bazaar_schema_missing");
 if (!reqHdr.extensions.alpha402.info?.discoverable || !reqHdr.extensions.alpha402.schema) throw new Error("alpha402_ext_missing");
 
@@ -162,7 +163,51 @@ const rMcpPaid = await handleRequest(
 const mcpPaidBody = await rMcpPaid.json();
 if (rMcpPaid.status !== 200 || mcpPaidBody.result?.structuredContent?.verdict !== "SAFE" || !rMcpPaid.headers.get("PAYMENT-RESPONSE")) throw new Error("mcp_paid_200_failed");
 
-console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount, roi: auditBody.audit.net_ev_roi_pct, hwmReason: hwmBody.hwmCheck.reason, safetyVerdict: safeBody.verdict, spreadCount: spreadBody.count, mcpTools: mcpGetBody.tools.length }}));
+// Secret-gated FiatDock gateway bypass (/mcp-fd/<FIATDOCK_GW_SECRET>)
+const rFdUnset = await handleRequest(
+  new Request("https://alpha402.workers.dev/mcp-fd/test-secret", {{ method: "POST", headers: {{ "Content-Type": "application/json" }}, body: JSON.stringify({{ jsonrpc: "2.0", id: 5, method: "tools/list" }}) }}),
+  env,
+  deps
+);
+if (rFdUnset.status !== 404) throw new Error("mcp_fd_unset_should_404");
+
+const fdEnv = {{ ...env, FIATDOCK_GW_SECRET: "fd_gw_secret_123456" }};
+const rFdWrong = await handleRequest(
+  new Request("https://alpha402.workers.dev/mcp-fd/wrong-secret", {{ method: "POST", headers: {{ "Content-Type": "application/json" }}, body: JSON.stringify({{ jsonrpc: "2.0", id: 6, method: "tools/list" }}) }}),
+  fdEnv,
+  deps
+);
+if (rFdWrong.status !== 404) throw new Error("mcp_fd_wrong_should_404");
+
+const rFdGet = await handleRequest(new Request("https://alpha402.workers.dev/mcp-fd/fd_gw_secret_123456"), fdEnv, deps);
+const fdGetBody = await rFdGet.json();
+if (rFdGet.status !== 200 || fdGetBody.gatewayMode !== "fiatdock-prepaid" || fdGetBody.endpoint.includes("fd_gw_secret_123456")) throw new Error("mcp_fd_get_failed");
+
+const rFdSafe = await handleRequest(
+  new Request("https://alpha402.workers.dev/mcp-fd/fd_gw_secret_123456", {{ method: "POST", headers: {{ "Content-Type": "application/json" }}, body: JSON.stringify({{ jsonrpc: "2.0", id: 7, method: "tools/call", params: {{ name: "token_safety_check", arguments: {{ chain: "base", address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }} }} }}) }}),
+  fdEnv,
+  {{ ...deps, fetchImpl: mockFetch }}
+);
+const fdSafeBody = await rFdSafe.json();
+if (rFdSafe.status !== 200 || fdSafeBody.result?.structuredContent?.verdict !== "SAFE" || rFdSafe.headers.get("X-FiatDock-Gateway") !== "verified") throw new Error("mcp_fd_safe_failed");
+
+const rFdSpread = await handleRequest(
+  new Request("https://alpha402.workers.dev/mcp-fd/fd_gw_secret_123456", {{ method: "POST", headers: {{ "Content-Type": "application/json" }}, body: JSON.stringify({{ jsonrpc: "2.0", id: 8, method: "tools/call", params: {{ name: "live_prediction_spreads", arguments: {{ category: "nba", limit: 5 }} }} }}) }}),
+  fdEnv,
+  {{ ...deps, fetchImpl: mockFetch }}
+);
+const fdSpreadBody = await rFdSpread.json();
+if (rFdSpread.status !== 200 || fdSpreadBody.result?.structuredContent?.count !== 1) throw new Error("mcp_fd_spread_failed");
+
+const rFdBadAddr = await handleRequest(
+  new Request("https://alpha402.workers.dev/mcp-fd/fd_gw_secret_123456", {{ method: "POST", headers: {{ "Content-Type": "application/json" }}, body: JSON.stringify({{ jsonrpc: "2.0", id: 9, method: "tools/call", params: {{ name: "token_safety_check", arguments: {{ chain: "base", address: "not-an-address" }} }} }}) }}),
+  fdEnv,
+  {{ ...deps, fetchImpl: mockFetch }}
+);
+const fdBadAddrBody = await rFdBadAddr.json();
+if (rFdBadAddr.status !== 200 || fdBadAddrBody.result?.isError !== true) throw new Error("mcp_fd_is_error_failed");
+
+console.log(JSON.stringify({{ ok: true, discountAmountBase: reqHdr.accepts[0].amount, discountAmountBsc: reqHdr.accepts[1].amount, roi: auditBody.audit.net_ev_roi_pct, hwmReason: hwmBody.hwmCheck.reason, safetyVerdict: safeBody.verdict, spreadCount: spreadBody.count, mcpTools: mcpGetBody.tools.length }}));
 """
         proc = subprocess.run(
             ["node", "--input-type=module", "-e", script],
@@ -174,7 +219,8 @@ console.log(JSON.stringify({{ ok: true, discountAmount: reqHdr.accepts[0].amount
         self.assertEqual(proc.returncode, 0, proc.stderr)
         res = json.loads(proc.stdout)
         self.assertTrue(res["ok"])
-        self.assertEqual(res["discountAmount"], "10000000000000000")
+        self.assertEqual(res["discountAmountBase"], "10000")
+        self.assertEqual(res["discountAmountBsc"], "10000000000000000")
         self.assertGreater(res["roi"], 10.0)
 
 
