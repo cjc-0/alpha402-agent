@@ -945,6 +945,33 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
     });
   }
 
+  if (url.pathname === "/.well-known/mcp/server-card.json") {
+    return jsonResp(200, {
+      $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+      name: "cc.eu.windleaf/agentguard-alpha402",
+      version: "2.0.0",
+      title: "AgentGuard Alpha402",
+      description:
+        "Live multi-chain token safety quick-check (Base/BSC/ETH/Arb/Polygon via GoPlus + DexScreener), live Polymarket probability/spread radar, Predict.fun Net EV fee audit, and HWM drawdown risk check. Pay-per-call via x402 v2 in USDC on Base (eip155:8453) or USDT on BSC (eip155:56), $0.01-$0.02/call, no API keys required.",
+      websiteUrl: baseUrl,
+      serverInfo: {
+        name: "agentguard-alpha402",
+        version: "2.0.0",
+      },
+      capabilities: {
+        tools: true,
+        resources: false,
+        prompts: false,
+      },
+      remotes: [
+        {
+          type: "streamable-http",
+          url: `${baseUrl}/mcp`,
+        },
+      ],
+    });
+  }
+
   if (url.pathname === "/openapi.json") {
     const xPay01 = { protocols: [{ x402: {} }], price: { fixed: { mode: "fixed", currency: "USD", amount: auditPriceUsd } } };
     const xPay02 = { protocols: [{ x402: {} }], price: { fixed: { mode: "fixed", currency: "USD", amount: priceUsd } } };
