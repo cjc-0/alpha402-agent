@@ -827,6 +827,13 @@ node src/agent_skill/scripts/alpha402_cli.mjs fetch --wallet ${payTo} --url ${ba
     });
   }
 
+  if (url.pathname === "/.well-known/402index-verify.txt") {
+    return new Response("487bae6ef864e20df00c22fd728169421d120605e28ac98709c3076d05034c9e", {
+      status: 200,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+
   if (url.pathname === "/.well-known/x402") {
     return jsonResp(200, {
       version: 1,
